@@ -1,10 +1,11 @@
 import path from "node:path";
+import type { SpecVersion } from "../format.js";
 import { loadYaml } from "../load.js";
 import { fault } from "../messages.js";
 import { asArray, embed, hasKey, isMap, rubyInspect } from "../util.js";
 import type { SpecError } from "../types.js";
 
-export function validateArchitecture(root: string): SpecError[] {
+export function validateArchitecture(root: string, version: SpecVersion = 1): SpecError[] {
   const errors: SpecError[] = [];
   const doc = loadYaml(path.join(root, "design", "architecture.yaml"), errors);
   if (!isMap(doc)) return errors;
@@ -12,7 +13,7 @@ export function validateArchitecture(root: string): SpecError[] {
   if (doc.kind !== "architecture") errors.push(fault("design/architecture.yaml", "archKind", { kind: rubyInspect(doc.kind) }));
   if (doc.stage !== "software_architecture") errors.push(fault("design/architecture.yaml", "archStage", { stage: rubyInspect(doc.stage) }));
   if (embed(doc.milestone).trim() === "") errors.push(fault("design/architecture.yaml", "archMissingMilestone"));
-  if (doc.stores_done !== false) errors.push(fault("design/architecture.yaml", "archStoresDone"));
+  if (version === 1 && doc.stores_done !== false) errors.push(fault("design/architecture.yaml", "archStoresDone"));
   for (const key of ["done", "implemented"]) {
     if (hasKey(doc, key)) errors.push(fault("design/architecture.yaml", "archBuildState", { key }));
   }

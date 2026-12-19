@@ -6,6 +6,11 @@ import path from "node:path";
 import test from "node:test";
 import { runCli } from "./cli-run.js";
 import { copyExample, edit, removeCopy, repoRoot } from "./mutate.js";
+import { writeV2App } from "./v2-spec.js";
+
+function tempApp(): string {
+  return mkdtempSync(path.join(tmpdir(), "prodstead-spec-v2-"));
+}
 
 test("P5.1 format prodstead-spec/99 fails check and names 99", () => {
   const dir = copyExample();
@@ -31,6 +36,57 @@ test("P5.2 the notice-board example at commit 6587d74 passes check", () => {
     const cli = runCli(["check", example], example);
     assert.equal(cli.code, 0, cli.err);
     assert.match(cli.out, /ok /);
+  } finally {
+    rmSync(dir, { recursive: true, force: true });
+  }
+});
+
+test("P4.1 a version 2 spec with no Prodstead fields and no house lists passes", () => {
+  const dir = tempApp();
+  try {
+    writeV2App(dir, [{ id: "P1", cases: [{ id: "P1.1", refuted_when: "The page shows the word missing" }] }]);
+    const cli = runCli(["check", dir], dir);
+    assert.equal(cli.code, 0, cli.err);
+  } finally {
+    rmSync(dir, { recursive: true, force: true });
+  }
+});
+
+test("P4.2 the word slow fails when names.yaml has no names.cases", () => {
+  const dir = tempApp();
+  try {
+    writeV2App(dir, [{ id: "P1", cases: [{ id: "P1.1", refuted_when: "The page is slow" }] }]);
+    const cli = runCli(["check", dir], dir);
+    assert.equal(cli.code, 1);
+    assert.match(cli.err, /P1\.1/);
+    assert.match(cli.err, /slow/);
+  } finally {
+    rmSync(dir, { recursive: true, force: true });
+  }
+});
+
+test("P4.3 an added vague word snappy is refused", () => {
+  const dir = tempApp();
+  try {
+    writeV2App(dir, [{ id: "P1", cases: [{ id: "P1.1", refuted_when: "The page is not snappy" }] }], {
+      vagueWords: ["snappy"],
+    });
+    const cli = runCli(["check", dir], dir);
+    assert.equal(cli.code, 1);
+    assert.match(cli.err, /snappy/);
+  } finally {
+    rmSync(dir, { recursive: true, force: true });
+  }
+});
+
+test("version 2 ignores render, stores_done and show, and does not ask for plan.yaml", () => {
+  const dir = tempApp();
+  try {
+    writeV2App(dir, [{ id: "P1", cases: [{ id: "P1.1", refuted_when: "The page shows the word missing" }] }], {
+      prodsteadFields: true,
+    });
+    const cli = runCli(["check", dir], dir);
+    assert.equal(cli.code, 0, cli.err);
   } finally {
     rmSync(dir, { recursive: true, force: true });
   }

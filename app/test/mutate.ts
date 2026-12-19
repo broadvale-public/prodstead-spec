@@ -177,6 +177,10 @@ const setups: Record<string, Apply> = {
   researchClaimId: (dir) => edit(dir, "spec/research/note.md", "## Question", "P1 is a claim\n## Question"),
   themeNoSource: (dir) => writeRel(dir, "spec/research/theme.md", "## Colors\n## Type\n## Shapes\nNo link here\n"),
   unknownFormat: (dir) => edit(dir, "spec/idea.yaml", "kind: idea\n", "kind: idea\nformat: prodstead-spec/99\n"),
+  vagueRemoved: (dir) => {
+    edit(dir, "spec/idea.yaml", "kind: idea\n", "kind: idea\nformat: prodstead-spec/2\n");
+    edit(dir, "spec/features/names.yaml", "      - slow\n", "");
+  },
   ideaKind: (dir) => edit(dir, "spec/idea.yaml", "kind: idea", "kind: features"),
   ideaMissing: (dir) => edit(dir, "spec/idea.yaml", "problem: >", "topic: >"),
   ideaBuildState: (dir) => edit(dir, "spec/idea.yaml", "kind: idea", "kind: idea\ndone: true"),
@@ -375,6 +379,7 @@ const keyToSetup: Record<CheckMessageId, string> = {
   noNamesCases: "noNamesCases",
   checkersEmpty: "checkersEmpty",
   vagueEmpty: "vagueEmpty",
+  vagueRemoved: "vagueRemoved",
   noCases: "noCases",
   notACase: "notACase",
   caseId: "caseId",

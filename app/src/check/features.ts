@@ -1,21 +1,25 @@
 import { existsSync } from "node:fs";
 import path from "node:path";
+import type { SpecVersion } from "../format.js";
 import { loadYaml } from "../load.js";
 import { fault } from "../messages.js";
 import { asArray, comma, embed, hasKey, isMap, rubyToI } from "../util.js";
 import type { SpecError } from "../types.js";
+import { builtInCheckedBy, builtInVagueWords, mergeListedWords } from "./lists.js";
 
 const CASE_FIELDS = ["id", "given", "do", "refuted_when", "checked_by"];
 const ITEM_KEYS = ["id", "action", "title", "proposition", "reason"];
 
-export function validateFeatures(root: string): { errors: SpecError[]; ids: string[] } {
+export function validateFeatures(root: string, version: SpecVersion = 1): { errors: SpecError[]; ids: string[] } {
   const errors: SpecError[] = [];
   const ids: string[] = [];
-  const rules = caseRules(root, errors);
+  const rules = caseRules(root, errors, version);
   const index = loadYaml(path.join(root, "features", "index.yaml"), errors);
   if (isMap(index)) {
     const checklist = isMap(index.checklist) ? index.checklist : undefined;
-    if (!checklist || checklist.stores_done !== false) errors.push(fault("features/index.yaml", "indexStoresDone"));
+    if (version === 1 && (!checklist || checklist.stores_done !== false)) {
+      errors.push(fault("features/index.yaml", "indexStoresDone"));
+    }
     const order = index.order;
     if (!Array.isArray(order) || order.length === 0) errors.push(fault("features/index.yaml", "indexNoOrder"));
     for (const entry of asArray(order)) {
@@ -23,9 +27,10 @@ export function validateFeatures(root: string): { errors: SpecError[]; ids: stri
       const file = embed(entry.file);
       const doc = loadYaml(path.join(root, "features", file), errors);
       if (!isMap(doc)) continue;
-      ids.push(...checkFeatureGroup(doc, file, rules, errors, rubyToI(entry.items)));
+      ids.push(...checkFeatureGroup(doc, file, rules, errors, rubyToI(entry.items), version));
     }
-    for (const file of ["names.yaml", "plan.yaml"]) {
+    const requiredFiles = version === 1 ? ["names.yaml", "plan.yaml"] : ["names.yaml"];
+    for (const file of requiredFiles) {
       if (!existsSync(path.join(root, "features", file))) {
         errors.push(fault(`features/${file}`, "missingFeaturesFile", { file }));
       }
@@ -57,10 +62,11 @@ export function checkFeatureGroup(
   rules: CaseRuleLists,
   errors: SpecError[],
   expectedCount?: number,
+  version: SpecVersion = 1,
 ): string[] {
   const ids: string[] = [];
-  if (doc.render !== "checklist") errors.push(fault(file, "renderChecklist", { file }));
-  if (doc.stores_done !== false) errors.push(fault(file, "groupStoresDone", { file }));
+  if (version === 1 && doc.render !== "checklist") errors.push(fault(file, "renderChecklist", { file }));
+  if (version === 1 && doc.stores_done !== false) errors.push(fault(file, "groupStoresDone", { file }));
   const items = asArray(doc.items);
   if (expectedCount !== undefined && expectedCount !== items.length) {
     errors.push(fault(file, "itemCount", { file, actual: items.length, expected: expectedCount }));
@@ -80,7 +86,8 @@ export function checkFeatureGroup(
   return ids;
 }
 
-function caseRules(root: string, errors: SpecError[]): CaseRuleLists {
+function caseRules(root: string, errors: SpecError[], version: SpecVersion): CaseRuleLists {
+  if (version === 2) return caseRulesV2(root, errors);
   const filePath = path.join(root, "features", "names.yaml");
   if (!existsSync(filePath)) return { checkers: [], vague: [] };
   const names = loadYaml(filePath, errors);
@@ -94,6 +101,32 @@ function caseRules(root: string, errors: SpecError[]): CaseRuleLists {
   if (checkers.length === 0) errors.push(fault("features/names.yaml", "checkersEmpty"));
   if (vague.length === 0) errors.push(fault("features/names.yaml", "vagueEmpty"));
   return { checkers, vague };
+}
+
+function caseRulesV2(root: string, errors: SpecError[]): CaseRuleLists {
+  const checkers = [...builtInCheckedBy];
+  const vague = builtInVagueWords.map((word) => word.toLowerCase());
+  const filePath = path.join(root, "features", "names.yaml");
+  if (!existsSync(filePath)) return { checkers, vague };
+  const names = loadYaml(filePath, errors);
+  const block = isMap(names) && isMap(names.names) ? names.names.cases : undefined;
+  if (!isMap(block)) return { checkers, vague };
+  let checkerList = checkers;
+  if (hasKey(block, "checked_by")) {
+    const listed = asArray(block.checked_by).map((item) => embed(item)).filter((item) => item !== "");
+    if (listed.length === 0) errors.push(fault("features/names.yaml", "checkersEmpty"));
+    else checkerList = listed;
+  }
+  let vagueList = vague;
+  if (hasKey(block, "vague_words")) {
+    const listed = asArray(block.vague_words).map((item) => embed(item));
+    const merged = mergeListedWords(builtInVagueWords, listed);
+    for (const word of merged.removed) {
+      errors.push(fault("features/names.yaml", "vagueRemoved", { word }));
+    }
+    vagueList = merged.words;
+  }
+  return { checkers: checkerList, vague: vagueList };
 }
 
 function validateCases(

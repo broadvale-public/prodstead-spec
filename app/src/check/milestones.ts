@@ -1,4 +1,5 @@
 import path from "node:path";
+import type { SpecVersion } from "../format.js";
 import { loadYaml } from "../load.js";
 import { fault } from "../messages.js";
 import { asArray, blank, embed, hasKey, isMap } from "../util.js";
@@ -10,11 +11,12 @@ export type ClaimKind = "whole" | "part";
 export function validateMilestones(
   root: string,
   claimIds?: string[],
+  version: SpecVersion = 1,
 ): { errors: SpecError[]; seen: Map<string, ClaimKind[]>; count: number } {
   const errors: SpecError[] = [];
   let known = claimIds;
   if (known === undefined) {
-    const features = validateFeatures(root);
+    const features = validateFeatures(root, version);
     errors.push(...features.errors);
     known = features.ids;
   }
@@ -22,7 +24,7 @@ export function validateMilestones(
   const index = loadYaml(path.join(root, "milestones", "index.yaml"), errors);
   if (!isMap(index)) return { errors, seen, count: 0 };
 
-  if (index.stores_done !== false) errors.push(fault("milestones/index.yaml", "milestonesStoresDone"));
+  if (version === 1 && index.stores_done !== false) errors.push(fault("milestones/index.yaml", "milestonesStoresDone"));
   const order = index.order;
   if (!Array.isArray(order) || order.length === 0) errors.push(fault("milestones/index.yaml", "milestonesNoOrder"));
   let count = 0;
@@ -34,7 +36,7 @@ export function validateMilestones(
     if (!isMap(milestone)) continue;
     const id = embed(milestone.id);
     if (id !== embed(entry.id)) errors.push(fault(file, "milestoneId", { file, id, expected: embed(entry.id) }));
-    if (milestone.stores_done !== false) errors.push(fault("milestones", "recordStoresDone", { id }));
+    if (version === 1 && milestone.stores_done !== false) errors.push(fault("milestones", "recordStoresDone", { id }));
     if (!Array.isArray(milestone.delivers) || milestone.delivers.length === 0) {
       errors.push(fault("milestones", "milestoneNoDelivers", { id }));
     }

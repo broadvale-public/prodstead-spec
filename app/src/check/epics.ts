@@ -1,11 +1,12 @@
 import { existsSync } from "node:fs";
 import path from "node:path";
+import type { SpecVersion } from "../format.js";
 import { loadYaml } from "../load.js";
 import { fault } from "../messages.js";
 import { asArray, embed, hasKey, isMap } from "../util.js";
 import type { SpecError } from "../types.js";
 
-export function validateEpics(root: string): { errors: SpecError[]; count: number } {
+export function validateEpics(root: string, version: SpecVersion = 1): { errors: SpecError[]; count: number } {
   const errors: SpecError[] = [];
   let count = 0;
   const index = loadYaml(path.join(root, "milestones", "index.yaml"), errors);
@@ -28,7 +29,7 @@ export function validateEpics(root: string): { errors: SpecError[]; count: numbe
       }
       if (embed(epic.milestone) !== mid) errors.push(fault("milestones", "epicMilestone", { id, milestone: embed(epic.milestone) }));
       if (embed(epic.goal).trim() === "") errors.push(fault("milestones", "epicMissingGoal", { id }));
-      if (epic.stores_done !== false) errors.push(fault("milestones", "recordStoresDone", { id }));
+      if (version === 1 && epic.stores_done !== false) errors.push(fault("milestones", "recordStoresDone", { id }));
       for (const key of ["build", "how", "proves", "refuted_if"]) {
         if (hasKey(epic, key)) errors.push(fault("milestones", "epicHasBuild", { id, key }));
       }

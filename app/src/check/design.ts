@@ -1,10 +1,11 @@
 import path from "node:path";
+import type { SpecVersion } from "../format.js";
 import { loadYaml } from "../load.js";
 import { fault } from "../messages.js";
 import { asArray, embed, hasKey, isMap, rubyInspect } from "../util.js";
 import type { SpecError } from "../types.js";
 
-export function validateDesign(root: string): SpecError[] {
+export function validateDesign(root: string, version: SpecVersion = 1): SpecError[] {
   const errors: SpecError[] = [];
   const design = loadYaml(path.join(root, "design", "design.yaml"), errors);
   if (!isMap(design)) return errors;
@@ -12,7 +13,7 @@ export function validateDesign(root: string): SpecError[] {
   if (design.kind !== "design") errors.push(fault("design/design.yaml", "designKind", { kind: rubyInspect(design.kind) }));
   if (design.stage !== "software_design") errors.push(fault("design/design.yaml", "designStage", { stage: rubyInspect(design.stage) }));
   if (embed(design.milestone).trim() === "") errors.push(fault("design/design.yaml", "designMissingMilestone"));
-  if (design.stores_done !== false) errors.push(fault("design/design.yaml", "designStoresDone"));
+  if (version === 1 && design.stores_done !== false) errors.push(fault("design/design.yaml", "designStoresDone"));
   for (const key of ["done", "implemented"]) {
     if (hasKey(design, key)) errors.push(fault("design/design.yaml", "designBuildState", { key }));
   }

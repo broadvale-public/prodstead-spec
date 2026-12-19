@@ -1,4 +1,5 @@
 import path from "node:path";
+import type { SpecVersion } from "../format.js";
 import { loadYaml } from "../load.js";
 import { fault } from "../messages.js";
 import { asArray, comma, embed, hasKey, isMap, rubyInspect } from "../util.js";
@@ -25,13 +26,13 @@ function contrast(a: string, b: string): number {
   return ((values[0] ?? 0) + 0.05) / ((values[1] ?? 0) + 0.05);
 }
 
-export function validateUi(root: string): SpecError[] {
+export function validateUi(root: string, version: SpecVersion = 1): SpecError[] {
   const errors: SpecError[] = [];
   const ui = loadYaml(path.join(root, "design", "ui.yaml"), errors);
   if (!isMap(ui)) return errors;
 
   if (ui.kind !== "ui") errors.push(fault("design/ui.yaml", "uiKind", { kind: rubyInspect(ui.kind) }));
-  if (ui.stores_done !== false) errors.push(fault("design/ui.yaml", "uiStoresDone"));
+  if (version === 1 && ui.stores_done !== false) errors.push(fault("design/ui.yaml", "uiStoresDone"));
   for (const key of ["done", "implemented"]) {
     if (hasKey(ui, key)) errors.push(fault("design/ui.yaml", "uiBuildState", { key }));
   }

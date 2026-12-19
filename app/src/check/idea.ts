@@ -1,9 +1,11 @@
 import { existsSync } from "node:fs";
 import path from "node:path";
+import type { SpecVersion } from "../format.js";
 import { loadYaml } from "../load.js";
 import { fault } from "../messages.js";
 import { asArray, blank, comma, embed, fieldEmpty, hasKey, isMap, rubyInspect } from "../util.js";
 import type { SpecError } from "../types.js";
+import { builtInBetSources } from "./lists.js";
 
 const IDEA_KEYS = ["problem", "who", "outcome", "how_a_claim_is_written", "constraints", "non_goals", "unknowns", "next"];
 const BET_FIELDS = ["id", "bet", "features", "metric", "source", "kill_if", "review_by"];
@@ -14,11 +16,11 @@ export type BetLists = {
   groups: string[] | null;
 };
 
-export function validateIdea(root: string): SpecError[] {
+export function validateIdea(root: string, version: SpecVersion = 1): SpecError[] {
   const errors: SpecError[] = [];
   const idea = loadYaml(path.join(root, "idea.yaml"), errors);
   if (!isMap(idea)) return errors;
-  checkIdeaDocument(idea, errors, () => betLists(root, errors));
+  checkIdeaDocument(idea, errors, () => betLists(root, errors, version));
   return errors;
 }
 
@@ -95,7 +97,7 @@ export function checkIdeaDocument(
   });
 }
 
-function betLists(root: string, errors: SpecError[]): BetLists {
+function betLists(root: string, errors: SpecError[], version: SpecVersion): BetLists {
   let groups: string[] = [];
   let sources: string[] = [];
   const indexPath = path.join(root, "features", "index.yaml");
@@ -113,5 +115,6 @@ function betLists(root: string, errors: SpecError[]): BetLists {
       if (isMap(betsBlock)) sources = asArray(betsBlock.sources).map((item) => embed(item));
     }
   }
+  if (version === 2 && sources.length === 0) sources = [...builtInBetSources];
   return { sources, groups };
 }

@@ -2,7 +2,7 @@ import { cpSync, existsSync, mkdirSync, mkdtempSync, readFileSync, readdirSync, 
 import { tmpdir } from "node:os";
 import path from "node:path";
 import { parse } from "yaml";
-import { formatOf } from "../format.js";
+import { formatOf, type SpecVersion } from "../format.js";
 import { checkNotes, checkWarnings, fault } from "../messages.js";
 import { SpecToolError, type SpecError } from "../types.js";
 import { asArray, embed, fill, isMap, normalizeYaml, relocate } from "../util.js";
@@ -56,21 +56,22 @@ export function check(targetInput: string, options?: { change?: string }): Check
       }
     }
 
-    const format = formatOf(peek(path.join(tmp, "idea.yaml")));
-    if ("unknown" in format) errors.push(fault("idea.yaml", "unknownFormat", { format: format.unknown }));
+    const found = formatOf(peek(path.join(tmp, "idea.yaml")));
+    const version: SpecVersion = "unknown" in found ? 1 : found.version;
+    if ("unknown" in found) errors.push(fault("idea.yaml", "unknownFormat", { format: found.unknown }));
 
     errors.push(...validateResearch(tmp));
-    errors.push(...validateIdea(tmp));
-    const features = validateFeatures(tmp);
+    errors.push(...validateIdea(tmp, version));
+    const features = validateFeatures(tmp, version);
     errors.push(...features.errors);
     let milestones = 0;
     let epics = 0;
     let stories = 0;
     if (existsSync(path.join(tmp, "milestones")) && statSync(path.join(tmp, "milestones")).isDirectory()) {
-      const milestoneResult = validateMilestones(tmp, features.ids);
+      const milestoneResult = validateMilestones(tmp, features.ids, version);
       errors.push(...milestoneResult.errors);
       milestones = milestoneResult.count;
-      const epicResult = validateEpics(tmp);
+      const epicResult = validateEpics(tmp, version);
       errors.push(...epicResult.errors);
       epics = epicResult.count;
       const storyResult = validateStories(tmp);
@@ -86,14 +87,14 @@ export function check(targetInput: string, options?: { change?: string }): Check
       epics,
       stories,
     }));
-    const stages: Array<[string, string, (root: string) => SpecError[]]> = [
+    const stages: Array<[string, string, (root: string, version: SpecVersion) => SpecError[]]> = [
       ["design", "design.yaml", validateDesign],
       ["architecture", "architecture.yaml", validateArchitecture],
       ["ui", "ui.yaml", validateUi],
     ];
     for (const [stage, file, fn] of stages) {
       if (existsSync(path.join(tmp, "design", file)) && statSync(path.join(tmp, "design", file)).isFile()) {
-        errors.push(...fn(tmp));
+        errors.push(...fn(tmp, version));
       } else {
         notes.push(fill(checkNotes.skipped, { stage, file }));
       }

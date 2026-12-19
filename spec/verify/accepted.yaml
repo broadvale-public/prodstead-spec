@@ -1,14 +1,5 @@
 # Cases this commit does not prove. A case leaves this file in the commit that adds its test.
 cases:
-  - id: P4.1
-    person: grok-build
-    reason: Format version 2 is milestone M2. This commit builds M1.
-  - id: P4.2
-    person: grok-build
-    reason: Format version 2 is milestone M2. This commit builds M1.
-  - id: P4.3
-    person: grok-build
-    reason: Format version 2 is milestone M2. This commit builds M1.
   - id: P5.3
     person: grok-build
     reason: Format version 2 is milestone M2. This commit builds M1.
