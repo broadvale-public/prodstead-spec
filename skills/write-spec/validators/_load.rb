@@ -4,9 +4,9 @@
 
 require "yaml"
 
-# The app folder holds spec/ and app/. These scripts live in app/scripts.
-APP_ROOT = File.expand_path("../..", __dir__)
-SPEC_ROOT = File.expand_path("../../../spec", __dir__)
+# The spec root a validator uses when it is run alone with no argument. A caller that knows where the spec is,
+# such as Prodstead's own scripts, sets SPEC_ROOT before it loads a validator.
+SPEC_ROOT = Dir.pwd unless defined?(SPEC_ROOT)
 
 def load_yaml(path, errors)
   unless File.file?(path)

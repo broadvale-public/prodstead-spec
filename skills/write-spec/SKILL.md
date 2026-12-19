@@ -1,5 +1,5 @@
 ---
-name: prodstead-spec
+name: write-spec
 description: Write or change a spec in Prodstead's format for an app (idea with bets, claims as falsifiable cases, milestones, epics, stories, runtime.yaml) and check it with the validators.
 ---
 
@@ -18,8 +18,9 @@ it. If you were pointed here, read this file, then the worked example in `exampl
 
 To bring an existing app's code into the layout first, use the `import-app` skill beside this one.
 
-Do not use this skill for Prodstead's own spec. Prodstead's repo has its own prompts and its own change script. The
-format is the same.
+Prodstead's own spec uses the same format and these same validators. Prodstead's repo adds its own change prompts and its
+own change script on top, because it also keeps an archive and guides. To change Prodstead's own spec, follow the
+prompts in that repo.
 
 ## Rules that are never broken
 
@@ -243,8 +244,8 @@ It copies the spec to a temp folder (never edits it), runs research, idea, featu
 design, architecture and ui when those files exist. It also checks `runtime.yaml` and warns about extra files at the app's
 top. It prints `ok` and exits 0, or prints one `error:` line per problem and exits 1. Fix every error; warnings are advice.
 
-The validators are a copy of Prodstead's (see `validators/README.md`). To use another copy, set
-`PRODSTEAD_VALIDATORS=<folder>`.
+The validators in `validators/` are the only copy. Prodstead runs these same files (see `validators/README.md`). To use
+another copy, set `PRODSTEAD_VALIDATORS=<folder>`.
 
 ## Before you say it is done
 
