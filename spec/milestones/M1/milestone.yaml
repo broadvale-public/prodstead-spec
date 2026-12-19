@@ -21,7 +21,7 @@ delivers:
   - id: P26
     part: "The check, verify and report commands. The change apply command is M2 and the init command is M4."
   - id: P27
-    part: "The functions check, cases, verify, claimVerdict and report. The function applyChange is M2."
+    part: "The functions check, cases, verify, claimVerdict and report, and the skill files in the package. The function applyChange is M2."
 epics:
   - id: M1-E1
     title: "The package and the check command"

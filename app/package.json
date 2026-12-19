@@ -14,13 +14,15 @@
     ".": {
       "types": "./dist/src/index.d.ts",
       "import": "./dist/src/index.js"
-    }
+    },
+    "./skills/*": "./skills/*"
   },
   "files": [
-    "dist/src"
+    "dist/src",
+    "skills"
   ],
   "scripts": {
-    "build": "tsc -p tsconfig.json",
+    "build": "tsc -p tsconfig.json && node -e \"const f=require('node:fs');f.rmSync('skills',{recursive:true,force:true});f.cpSync('../skills','skills',{recursive:true})\"",
     "test": "mkdir -p test-results && node --test --test-reporter=junit --test-reporter-destination=test-results/junit.xml dist/test/*.test.js"
   },
   "dependencies": {

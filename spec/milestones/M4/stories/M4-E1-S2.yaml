@@ -9,6 +9,6 @@ build:
   - "For each agent in names.agents, the file that agent reads, written by init."
   - "Each file holds the steps to write a spec, to write a change and to write a script, taken from the skills in this repo."
 how:
-  - "The text of the skills is packed into the npm package when it is built, so there is one source."
+  - "The skill files are already in the package from M1-E1-S8. Init reads them from there, so there is one source."
   - "When an agent file already exists, init adds a marked section and leaves the rest as it is."
 refuted_if: "After init the file of an agent in names.agents is missing, or a file does not name the check and verify commands."

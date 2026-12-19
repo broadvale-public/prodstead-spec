@@ -1,6 +1,6 @@
 # Spec file schemas
 
-What each file must hold for the validators to pass. Paths are inside the app's `spec/`. The worked example in
+What each file must hold for the check command to pass. Paths are inside the app's `spec/`. The worked example in
 `../example/notice-board/` shows every file up to stories filled in.
 
 ## research/note.md

@@ -38,6 +38,8 @@ names:
       gives: The report text for a set of verdict rows, as text or as markdown.
     - id: applyChange
       gives: The same result as the command change apply.
+  package_files:
+    skills: Every file under skills/ in this repo, at the same path inside the package, so a platform reads prodstead-spec/skills/<name>/SKILL.md from the installed package.
   verdicts:
     - id: proven
       means: The check ran and did not see the observation in refuted_when.

@@ -16,4 +16,4 @@ how:
   - "The tests write JUnit XML with the reporter built into the Node test runner."
 out_of_scope:
   - "The init command. It is M4-E1-S1."
-refuted_if: "On a machine with Node 22 and no Ruby, the command exits with a status other than 2 for check, verify or report."
+refuted_if: "On a machine with Node 22 and no Ruby, the command exits with status 2 for check, verify or report called with arguments it knows, or does not exit with status 2 for a command it does not know."

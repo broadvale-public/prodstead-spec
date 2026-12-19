@@ -19,3 +19,5 @@ stories:
     file: "../stories/M1-E1-S6.yaml"
   - id: M1-E1-S7
     file: "../stories/M1-E1-S7.yaml"
+  - id: M1-E1-S8
+    file: "../stories/M1-E1-S8.yaml"

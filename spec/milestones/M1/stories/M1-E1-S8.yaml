@@ -1,0 +1,16 @@
+kind: story
+id: M1-E1-S8
+epic: M1-E1
+milestone: M1
+title: "The package holds the skill files"
+claim: P27
+part: "The skill files in the package."
+stores_done: false
+build:
+  - "The build copies every file under skills/ at the top of the repo into the package, at the same path, as names.package_files says."
+  - "The package exports the path prodstead-spec/skills/*, so a program can import or read a skill file by that name."
+  - "A test that packs the package with npm pack and compares each skill file in it with the file in the repo."
+how:
+  - "skills/ at the top of the repo stays the one source. The copy inside app/ is made by the build and is git-ignored."
+  - "Prodstead reads skills/import-app/SKILL.md from the installed package. That is why this is in M1 and not M4."
+refuted_if: "A skill file is missing from the packed package, or differs from the file in the repo."

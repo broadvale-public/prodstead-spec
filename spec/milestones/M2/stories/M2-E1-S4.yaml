@@ -7,7 +7,7 @@ claim: P6
 stores_done: false
 build:
   - "Check with no add-on does not read runtime.yaml and prints nothing about it."
-  - "Check with the add-on prodstead from names.addons applies the runtime.yaml rules that check_spec.rb has today."
+  - "Check with the add-on prodstead from names.addons applies the runtime.yaml rules that the check command has in M1."
   - "The add-on also applies the rule for the top of an app folder that names runtime.yaml."
 how:
   - "The add-on is asked for with a flag on the command line."

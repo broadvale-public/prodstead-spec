@@ -65,7 +65,7 @@ items:
   - id: P27
     action: add
     title: The package is a library that a platform imports
-    proposition: The package exports the functions in names.library. A program imports them and gets data back, with no command line. A command and its function apply the same rules, because the command calls the function. A function does not end the process and does not print. The package ships its TypeScript types.
+    proposition: The package exports the functions in names.library, and holds the skill files as names.package_files says. A program imports them and gets data back, with no command line. A command and its function apply the same rules, because the command calls the function. A function does not end the process and does not print. The package ships its TypeScript types.
     reason: A platform that copies the rules, or reads the text a command prints, drifts from the format. Prodstead had four copies of the case rules before this.
     cases:
       - id: P27.1
@@ -92,4 +92,9 @@ items:
         given: A TypeScript project in strict mode that imports each function in names.library
         do: Run the TypeScript type check
         refuted_when: The type check reports 1 or more errors
+        checked_by: build
+      - id: P27.6
+        given: The package packed with npm pack from the newest commit
+        do: Read skills/import-app/SKILL.md and skills/write-spec/SKILL.md from the packed package, and compare each with the same file in the repo
+        refuted_when: A file is missing from the package, or differs from the file in the repo
         checked_by: build

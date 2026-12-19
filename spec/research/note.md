@@ -9,8 +9,8 @@ do today, what do people say is wrong with them, and which differences can becom
 
 Read in this repo and in Prodstead's repo, 2026-12-19:
 
-- skills/write-spec/SKILL.md, skills/write-spec/reference/schemas.md, skills/write-spec/scripts/check_spec.rb and
-  skills/write-spec/validators/README.md. The format and the checker as they are today.
+- skills/write-spec/SKILL.md, skills/write-spec/reference/schemas.md, and the Ruby checker that was then at
+  skills/write-spec/scripts/check_spec.rb (removed in M1-E1-S7). The format and the checker as they were then.
 - Prodstead's app/src/lib/server/verifier.ts and build_cases.ts (private repo broadvale/software-prodstead). How a case
   gets a verdict in Prodstead today.
 
