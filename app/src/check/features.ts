@@ -15,6 +15,13 @@ export function validateFeatures(root: string, version: SpecVersion = 1): { erro
   const ids: string[] = [];
   const rules = caseRules(root, errors, version);
   const index = loadYaml(path.join(root, "features", "index.yaml"), errors);
+  const retiredNumbers: number[] = [];
+  if (isMap(index) && version === 2) {
+    for (const item of asArray(index.retired)) {
+      const found = /^P(\d+)$/.exec(embed(item).trim());
+      if (found?.[1] !== undefined) retiredNumbers.push(Number(found[1]));
+    }
+  }
   if (isMap(index)) {
     const checklist = isMap(index.checklist) ? index.checklist : undefined;
     if (version === 1 && (!checklist || checklist.stores_done !== false)) {
@@ -45,10 +52,20 @@ export function validateFeatures(root: string, version: SpecVersion = 1): { erro
     errors.push(fault("features", "claimIdShape"));
   } else {
     const ordered = numbers.map((value) => Number(value)).sort((a, b) => a - b);
-    const max = ordered[ordered.length - 1] ?? 0;
-    const full = Array.from({ length: max }, (_item, index) => index + 1);
-    if (ordered.length !== full.length || ordered.some((value, index) => value !== full[index])) {
-      errors.push(fault("features", "claimIdGaps", { max }));
+    if (version === 2) {
+      const retired = new Set(retiredNumbers);
+      for (const value of ordered) {
+        if (retired.has(value)) errors.push(fault("features", "claimRetired", { id: `P${value}` }));
+      }
+      const max = Math.max(0, ...ordered, ...retiredNumbers);
+      const gap = Array.from({ length: max }, (_item, index) => index + 1).some((value) => !ordered.includes(value) && !retired.has(value));
+      if (gap) errors.push(fault("features", "claimIdGaps", { max }));
+    } else {
+      const max = ordered[ordered.length - 1] ?? 0;
+      const full = Array.from({ length: max }, (_item, index) => index + 1);
+      if (ordered.length !== full.length || ordered.some((value, index) => value !== full[index])) {
+        errors.push(fault("features", "claimIdGaps", { max }));
+      }
     }
   }
   return { errors, ids };

@@ -1,6 +1,6 @@
 import { cpSync, existsSync, mkdirSync, readdirSync, readFileSync, statSync, writeFileSync } from "node:fs";
 import path from "node:path";
-import { stringify } from "yaml";
+import { parse, stringify } from "yaml";
 import { loadYaml } from "../load.js";
 import { fault } from "../messages.js";
 import type { SpecError } from "../types.js";
@@ -41,6 +41,7 @@ export function applyClaims(specDir: string, changeDir: string, errors: SpecErro
     return;
   }
   const groups = groupFiles(specDir, errors);
+  const removed: string[] = [];
   for (const row of doc.items) {
     if (!isMap(row)) {
       errors.push(fault(where, "claimsRow", { path: where, detail: "has a row that is not a claim" }));
@@ -79,6 +80,7 @@ export function applyClaims(specDir: string, changeDir: string, errors: SpecErro
         continue;
       }
       writeFileSync(full, next.text);
+      removed.push(id);
       continue;
     }
     const body = claimBody(row);
@@ -101,6 +103,99 @@ export function applyClaims(specDir: string, changeDir: string, errors: SpecErro
     const next = replaceClaimText(text, id, rendered);
     writeFileSync(full, next.text);
   }
+  syncIndex(specDir, removed);
+}
+
+function syncIndex(specDir: string, removed: string[]): void {
+  const indexPath = path.join(specDir, "features", "index.yaml");
+  if (!existsSync(indexPath)) return;
+  const original = readFileSync(indexPath, "utf8");
+  let text = original;
+  let doc: unknown;
+  try {
+    doc = parse(original);
+  } catch {
+    return;
+  }
+  if (!isMap(doc)) return;
+  for (const entry of asArray(doc.order)) {
+    if (!isMap(entry)) continue;
+    const id = embed(entry.id).trim();
+    const file = embed(entry.file).trim();
+    if (id === "" || file === "") continue;
+    const full = path.join(specDir, "features", file);
+    if (!existsSync(full)) continue;
+    const count = countClaims(readFileSync(full, "utf8"));
+    if (Number(entry.items) !== count) text = replaceItems(text, id, count);
+  }
+  if (removed.length > 0) text = addRetired(text, removed);
+  if (text !== original) writeFileSync(indexPath, text);
+}
+
+function countClaims(text: string): number {
+  return text.split("\n").filter((line) => /^\s*- id: P\d+\s*$/.test(line)).length;
+}
+
+function replaceItems(text: string, group: string, count: number): string {
+  const lines = text.split("\n");
+  for (let i = 0; i < lines.length; i++) {
+    const match = new RegExp(`^(\\s*)id: ${group}\\s*$`).exec(lines[i] ?? "");
+    if (match?.[1] === undefined) continue;
+    const indent = match[1].length;
+    for (let j = i + 1; j < lines.length; j++) {
+      const line = lines[j] ?? "";
+      if (line.trim() === "") continue;
+      const lineIndent = line.length - line.trimStart().length;
+      if (lineIndent < indent) break;
+      if (/^\s*items:/.test(line)) {
+        lines[j] = line.replace(/items:\s*\S+/, `items: ${count}`);
+        return lines.join("\n");
+      }
+    }
+  }
+  return lines.join("\n");
+}
+
+function addRetired(text: string, ids: string[]): string {
+  const have = new Set<string>();
+  try {
+    const doc = parse(text);
+    if (isMap(doc)) {
+      for (const item of asArray(doc.retired)) {
+        const id = embed(item).trim();
+        if (id !== "") have.add(id);
+      }
+    }
+  } catch {
+    return text;
+  }
+  const fresh = ids.filter((id) => !have.has(id));
+  if (fresh.length === 0) return text;
+  if (!/^retired:/m.test(text)) {
+    const block = ["retired:", ...fresh.map((id) => `  - ${id}`)].join("\n");
+    return `${text.endsWith("\n") ? text : `${text}\n`}${block}\n`;
+  }
+  const lines = text.split("\n");
+  const start = lines.findIndex((line) => /^retired:\s*(\[.*\])?\s*$/.test(line));
+  if (start < 0) return text;
+  const inline = /^retired:\s*\[(.*)\]\s*$/.exec(lines[start] ?? "");
+  if (inline?.[1] !== undefined) {
+    const existing = inline[1].split(",").map((item) => item.trim().replace(/^['"]|['"]$/g, "")).filter((item) => item !== "");
+    lines[start] = "retired:";
+    lines.splice(start + 1, 0, ...[...existing, ...fresh].map((id) => `  - ${id}`));
+    return lines.join("\n");
+  }
+  let end = start + 1;
+  while (end < lines.length) {
+    const line = lines[end] ?? "";
+    if (line.trim() === "" || /^\s+-\s+/.test(line)) {
+      end += 1;
+      continue;
+    }
+    break;
+  }
+  lines.splice(end, 0, ...fresh.map((id) => `  - ${id}`));
+  return lines.join("\n");
 }
 
 function groupFiles(specDir: string, errors: SpecError[]): Map<string, string> {

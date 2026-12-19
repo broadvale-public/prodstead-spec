@@ -363,6 +363,10 @@ const setups: Record<string, Apply> = {
     writeRel(dir, "spec/changes/bad/change.yaml", "id: bad\nsentence: A bad claims row\nstatus: draft\n");
     writeRel(dir, "spec/changes/bad/claims.yaml", "items:\n  - action: change\n");
   },
+  claimRetired: (dir) => {
+    edit(dir, "spec/idea.yaml", "kind: idea\n", "kind: idea\nformat: prodstead-spec/2\n");
+    edit(dir, "spec/features/index.yaml", "order:\n", "retired:\n  - P1\norder:\n");
+  },
 };
 
 const keyToSetup: Record<CheckMessageId, string> = {
@@ -395,6 +399,7 @@ const keyToSetup: Record<CheckMessageId, string> = {
   vagueEmpty: "vagueEmpty",
   vagueRemoved: "vagueRemoved",
   claimsRow: "claimsRow",
+  claimRetired: "claimRetired",
   noCases: "noCases",
   notACase: "notACase",
   caseId: "caseId",

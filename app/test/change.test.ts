@@ -1,10 +1,11 @@
 import assert from "node:assert/strict";
-import { mkdtempSync, readdirSync, readFileSync, rmSync, statSync } from "node:fs";
+import { mkdtempSync, readdirSync, readFileSync, rmSync, statSync, writeFileSync } from "node:fs";
 import { tmpdir } from "node:os";
 import path from "node:path";
 import test from "node:test";
 import { runCli } from "./cli-run.js";
 import { copyExample, removeCopy, writeRel } from "./mutate.js";
+import { junit } from "./spec-files.js";
 import { writeV2App } from "./v2-spec.js";
 
 function fiveClaims() {
@@ -222,6 +223,75 @@ test("P18.4 change apply refuses a change that is already applied", () => {
     assert.equal(first.code, 0, first.err);
     const second = runCli(["change", "apply", "edit-p2", dir], dir);
     assert.notEqual(second.code, 0);
+  } finally {
+    rmSync(dir, { recursive: true, force: true });
+  }
+});
+
+function removeP3(dir: string): void {
+  writeChange(dir, "drop-p3", [
+    "items:",
+    "  - id: P3",
+    "    action: remove",
+    "    group: app",
+    "",
+  ].join("\n"));
+}
+
+test("P19.1 check passes after an applied change removes P3", () => {
+  const dir = mkdtempSync(path.join(tmpdir(), "prodstead-spec-retire-"));
+  try {
+    writeV2App(dir, fiveClaims());
+    removeP3(dir);
+    const applied = runCli(["change", "apply", "drop-p3", dir], dir);
+    assert.equal(applied.code, 0, applied.err);
+    const live = readFileSync(path.join(dir, "spec/features/app.yaml"), "utf8");
+    assert.equal(/^\s*- id: P3\s*$/m.test(live), false);
+    const index = readFileSync(path.join(dir, "spec/features/index.yaml"), "utf8");
+    assert.match(index, /retired:[\s\S]*P3/);
+    const cli = runCli(["check", dir], dir);
+    assert.equal(cli.code, 0, cli.err);
+  } finally {
+    rmSync(dir, { recursive: true, force: true });
+  }
+});
+
+test("P19.2 check refuses a new claim that reuses retired id P3", () => {
+  const dir = mkdtempSync(path.join(tmpdir(), "prodstead-spec-retire-"));
+  try {
+    writeV2App(dir, fiveClaims());
+    removeP3(dir);
+    const applied = runCli(["change", "apply", "drop-p3", dir], dir);
+    assert.equal(applied.code, 0, applied.err);
+    writeChange(dir, "reuse-p3", [
+      "items:",
+      "  - id: P3",
+      "    action: add",
+      "    group: app",
+      claimBody("P3", "The sample page shows word 3 again.", oneCase("P3.1", "The page hides word 3")).replace("      action: change", "      action: add"),
+      "",
+    ].join("\n"));
+    const cli = runCli(["check", dir, "--change", "reuse-p3"], dir);
+    assert.notEqual(cli.code, 0);
+    assert.match(cli.err, /P3/);
+    assert.match(cli.err, /retired/);
+  } finally {
+    rmSync(dir, { recursive: true, force: true });
+  }
+});
+
+test("P19.3 verify rejects a test that names case P3.1 of a retired claim", () => {
+  const dir = mkdtempSync(path.join(tmpdir(), "prodstead-spec-retire-"));
+  try {
+    writeV2App(dir, fiveClaims());
+    removeP3(dir);
+    const applied = runCli(["change", "apply", "drop-p3", dir], dir);
+    assert.equal(applied.code, 0, applied.err);
+    const results = path.join(dir, "results.xml");
+    writeFileSync(results, junit([{ name: "P3.1 still named", status: "passed" }]));
+    const cli = runCli(["verify", results], dir);
+    assert.notEqual(cli.code, 0);
+    assert.match(cli.err, /P3\.1/);
   } finally {
     rmSync(dir, { recursive: true, force: true });
   }

@@ -231,7 +231,8 @@ Never edit the live files for a change. Make `spec/changes/<id>/` with:
   as it is. This is the only file beside `change.yaml` when the change is claims alone.
 - A whole file at the live path when the change also edits the idea, the names or the delivery part
   (`changes/<id>/idea.yaml`, `changes/<id>/milestones/M3/...`).
-- New claim ids continue after the last P number. Never renumber or reuse an id.
+- New claim ids continue after the highest id ever used, live or retired. Never renumber or reuse an id.
+- `action: remove` takes the claim out. Apply records the id under `retired` in `features/index.yaml`. Check allows that gap. Check refuses a claim that uses a retired id, and a gap that is not retired. When the spec has milestones, the change must also update the milestone that delivered the claim, or apply writes nothing.
 
 Check the live spec with the change laid over it, then apply it:
 
