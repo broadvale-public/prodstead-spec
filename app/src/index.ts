@@ -3,6 +3,7 @@ export { cases, caseHash, caseIdsIn, readSpec } from "./cases.js";
 export { checkDocument } from "./check/document.js";
 export { check, type CheckResult } from "./check/run.js";
 export { checkCodes, checkMessages } from "./messages.js";
+export { progress, type ProgressResult } from "./progress.js";
 export { report } from "./report.js";
 export {
   type SpecError,

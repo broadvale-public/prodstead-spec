@@ -8,6 +8,7 @@ import { specDirectory } from "./cases.js";
 import { check, type CheckResult } from "./check/run.js";
 import { knownAgent } from "./init/agents.js";
 import { planInit } from "./init/run.js";
+import { formatNext, formatStatus, progress } from "./progress.js";
 import { report } from "./report.js";
 import { SpecToolError, type VerdictFile } from "./types.js";
 import { TEST_RUNNERS, writeTests } from "./tests/write.js";
@@ -20,6 +21,8 @@ const USAGE = [
   "usage: prodstead-spec change apply <id> [app folder]",
   "usage: prodstead-spec init [folder] [--agents <id,id|all>]",
   "usage: prodstead-spec tests --runner <id> --out <folder> [app folder]",
+  "usage: prodstead-spec next [app folder]",
+  "usage: prodstead-spec status [app folder]",
 ].join("\n");
 
 function main(argv: string[]): void {
@@ -30,6 +33,8 @@ function main(argv: string[]): void {
   if (command === "report") return runReport(args);
   if (command === "change") return runChange(args);
   if (command === "tests") return runTests(args);
+  if (command === "next") return runProgress("next", args);
+  if (command === "status") return runProgress("status", args);
   failUsage();
 }
 
@@ -281,6 +286,26 @@ function runReport(args: string[]): void {
     const message = error instanceof Error ? error.message : String(error);
     console.error(`error: ${message}`);
     process.exit(1);
+  }
+}
+
+function runProgress(kind: "next" | "status", args: string[]): void {
+  if (args.length > 1 || args.some((arg) => arg.startsWith("--"))) failUsage();
+  const folder = args[0] ?? process.cwd();
+  const target = path.resolve(folder);
+  if (!existsSync(target) || !statSync(target).isDirectory()) failUsage();
+  const verdictPath = path.join(target, ".prodstead", "verdicts.json");
+  const verdictText = existsSync(verdictPath) && statSync(verdictPath).isFile() ? readFileSync(verdictPath, "utf8") : null;
+  const commit = gitCommit(target);
+  try {
+    const result = progress({ dir: target, verdictText, commit: commit === "" ? null : commit });
+    process.stdout.write(kind === "next" ? formatNext(result) : formatStatus(result));
+  } catch (error) {
+    if (error instanceof SpecToolError) {
+      console.error(`error: ${error.message}`);
+      process.exit(1);
+    }
+    throw error;
   }
 }
 

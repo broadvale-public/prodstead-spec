@@ -24,24 +24,6 @@ cases:
   - id: P1.4
     person: claude
     reason: Milestone M6. Not built yet.
-  - id: P30.1
-    person: claude
-    reason: Milestone M6. Not built yet.
-  - id: P30.2
-    person: claude
-    reason: Milestone M6. Not built yet.
-  - id: P30.3
-    person: claude
-    reason: Milestone M6. Not built yet.
-  - id: P30.4
-    person: claude
-    reason: Milestone M6. Not built yet.
-  - id: P30.5
-    person: claude
-    reason: Milestone M6. Not built yet.
-  - id: P30.6
-    person: claude
-    reason: Milestone M6. Not built yet.
   - id: P30.7
     person: claude
     reason: Milestone M6. Not built yet.
