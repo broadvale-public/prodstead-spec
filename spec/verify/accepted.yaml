@@ -15,15 +15,9 @@ cases:
   - id: P12.5
     person: grok-build
     reason: Probe cases are milestone M5. This commit checks build cases only.
-  - id: P20.1
-    person: grok-build
-    reason: The init command is milestone M4. This commit has check, verify and report only.
   - id: P20.2
     person: grok-build
-    reason: The init command is milestone M4. This commit has check, verify and report only.
-  - id: P20.3
-    person: grok-build
-    reason: The init command is milestone M4. This commit has check, verify and report only.
+    reason: The time from npx on a clean machine cannot be measured in this session.
   - id: P21.1
     person: grok-build
     reason: Agent command files from init are milestone M4. This commit builds M1.

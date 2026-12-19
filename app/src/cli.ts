@@ -4,6 +4,7 @@ import { existsSync, mkdirSync, readFileSync, statSync, writeFileSync } from "no
 import path from "node:path";
 import { applyChange } from "./change/apply.js";
 import { check, type CheckResult } from "./check/run.js";
+import { planInit } from "./init/run.js";
 import { report } from "./report.js";
 import { SpecToolError, type VerdictFile } from "./types.js";
 import { verdictFile, verify } from "./verify.js";
@@ -13,15 +14,35 @@ const USAGE = [
   "usage: prodstead-spec verify [--strict] [--target <url>] [--probe <url>] <result file>...",
   "usage: prodstead-spec report [--markdown] [verdict file]",
   "usage: prodstead-spec change apply <id> [app folder]",
+  "usage: prodstead-spec init [folder]",
 ].join("\n");
 
 function main(argv: string[]): void {
   const [command, ...args] = argv;
   if (command === "check") return runCheck(args);
+  if (command === "init") return runInit(args);
   if (command === "verify") return runVerify(args);
   if (command === "report") return runReport(args);
   if (command === "change") return runChange(args);
   failUsage();
+}
+
+function runInit(args: string[]): void {
+  if (args.length > 1 || args.some((arg) => arg.startsWith("--"))) failUsage();
+  const folder = args[0] ?? process.cwd();
+  const target = path.resolve(folder);
+  if (!existsSync(target) || !statSync(target).isDirectory()) failUsage();
+  const plan = planInit(target);
+  if (plan.error) {
+    console.error(`error: ${plan.error}`);
+    process.exit(1);
+  }
+  for (const file of plan.files) {
+    const full = path.join(target, file.path);
+    mkdirSync(path.dirname(full), { recursive: true });
+    writeFileSync(full, file.text);
+  }
+  console.log(`ok ${target}`);
 }
 
 function runChange(args: string[]): void {
