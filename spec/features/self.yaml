@@ -65,7 +65,7 @@ items:
   - id: P27
     action: add
     title: The package is a library that a platform imports
-    proposition: The package exports the functions in names.library, and holds the skill files as names.package_files says. A program imports them and gets data back, with no command line. A command and its function apply the same rules, because the command calls the function. A function does not end the process and does not print. The package ships its TypeScript types.
+    proposition: The package exports the functions in names.library, and holds the skill files as names.package_files says. A program imports them and gets data back, with no command line. A command and its function apply the same rules, because the command calls the function. A function does not end the process, does not print, writes no file and runs no other program. What a command writes, it writes from the data the function returned. The package ships its TypeScript types.
     reason: A platform that copies the rules, or reads the text a command prints, drifts from the format. Prodstead had four copies of the case rules before this.
     cases:
       - id: P27.1
@@ -97,4 +97,19 @@ items:
         given: The package packed with npm pack from the newest commit
         do: Read skills/import-app/SKILL.md and skills/write-spec/SKILL.md from the packed package, and compare each with the same file in the repo
         refuted_when: A file is missing from the package, or differs from the file in the repo
+        checked_by: build
+      - id: P27.7
+        given: A spec folder and its test results that the user who runs the program may read but not write, in a folder that is not a git repo
+        do: Call the verify function with a commit id given as text
+        refuted_when: The call throws, a file or folder is created, or the returned commit id differs from the one given
+        checked_by: build
+      - id: P27.8
+        given: A spec with the build case P1.1, and the text of a TAP result in which 1 passed test names P1.1, held only in memory
+        do: Call the verify function with that text as the test result
+        refuted_when: The verdict of P1.1 is not proven
+        checked_by: build
+      - id: P27.9
+        given: The result of one verify call
+        do: Call verdictFile on it, and run the verify command with the same inputs, then compare the text with the file the command wrote
+        refuted_when: The two texts differ
         checked_by: build

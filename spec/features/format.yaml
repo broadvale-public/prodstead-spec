@@ -135,3 +135,34 @@ items:
         do: Run check on the app folder with the add-on prodstead
         refuted_when: The exit status is 0
         checked_by: build
+  - id: P28
+    action: add
+    title: One document can be checked alone
+    proposition: The function checkDocument from names.library checks one idea text or one feature group text with no spec folder. It applies the same idea, bet, claim and case rules as check, with the lists in names.format.built_in_lists. It does not ask for the files around the document, such as research or the features index. Each error has the fields in names.error_shape.
+    reason: A platform checks a document when a person publishes it, before the rest of the spec exists. It must keep only the errors of that document without reading the text of a message.
+    cases:
+      - id: P28.1
+        given: A feature group text in which claim P2 has an empty cases list, and no other file
+        do: Call checkDocument with the kind features and that text
+        refuted_when: The errors hold no error with the claim id P2 and a code, or the call reads a file
+        checked_by: build
+      - id: P28.2
+        given: A feature group text with one case whose refuted_when is the sentence The page is slow, and no names.yaml anywhere
+        do: Call checkDocument with the kind features and that text
+        refuted_when: The errors hold no error with the code for a vague word
+        checked_by: build
+      - id: P28.3
+        given: An idea text with one bet whose kill_if is the words too few people use it
+        do: Call checkDocument with the kind idea and that text
+        refuted_when: The errors hold no error with the code for a kill_if with no number
+        checked_by: build
+      - id: P28.4
+        given: The feature group file notices.yaml of the notice-board example, as text
+        do: Call checkDocument with the kind features and that text
+        refuted_when: The errors list is not empty
+        checked_by: build
+      - id: P28.5
+        given: A feature group text with 3 different errors
+        do: Call checkDocument, then call check on a spec folder that holds the same text as its only group file
+        refuted_when: An error code of checkDocument is not also a code of an error check returns for that file
+        checked_by: build

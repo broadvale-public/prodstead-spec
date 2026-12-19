@@ -18,7 +18,7 @@ order:
   - file: format.yaml
     id: format
     title: The format
-    items: 6
+    items: 7
   - file: verify.yaml
     id: verify
     title: Verdicts for every case

@@ -1,0 +1,17 @@
+kind: story
+id: M1-E1-S10
+epic: M1-E1
+milestone: M1
+title: "Check one idea or feature group text alone"
+claim: P28
+stores_done: false
+build:
+  - "The export checkDocument(kind, text), for the kinds idea and features, with its types."
+  - "The house lists names.cases.checked_by, names.cases.vague_words and names.bets.sources inside the package, used by checkDocument."
+  - "Every error of check and checkDocument has the fields in names.error_shape. Each code is a named constant beside its message."
+how:
+  - "checkDocument and check share the code of each rule. A rule is written once."
+  - "checkDocument does not check rules that need other files: claim ids across groups, the features index, feature groups named by a bet, or milestones."
+  - "check keeps reading names.cases and names.bets from the spec's names.yaml in this format version. Format version 2 moves check to the built-in lists in M2."
+  - "The command still prints each error as one line, as today. The line is built from the message, so the output does not change."
+refuted_if: "A feature group text with a claim with no cases, or a vague word in refuted_when, gives no error from checkDocument, or an error has no code."

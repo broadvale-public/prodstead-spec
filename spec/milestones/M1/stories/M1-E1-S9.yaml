@@ -1,0 +1,17 @@
+kind: story
+id: M1-E1-S9
+epic: M1-E1
+milestone: M1
+title: "The verify function only reads, and the command writes"
+claim: P27
+part: "The functions verify and verdictFile."
+stores_done: false
+build:
+  - "The verify function takes the commit id as input, and test results as file paths or as text with a name. It writes no file and does not run git."
+  - "The export verdictFile, which turns the result of verify into the text of the verdict file."
+  - "The verify command reads the commit id from git, calls verify, calls verdictFile, and writes .prodstead/verdicts.json."
+how:
+  - "Today verify writes the file and runs git rev-parse. Move both into the command."
+  - "A result given as text is read the same way as a file: JUnit XML or TAP, found by its content."
+  - "With no commit id given, the field is empty and a note says so."
+refuted_if: "Calling the verify function creates a file or runs a program, or the command and verdictFile give different text for the same inputs."

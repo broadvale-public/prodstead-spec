@@ -31,7 +31,11 @@ names:
     - id: cases
       gives: The list of cases in a features text, each with its claim id, its fields and its hash.
     - id: verify
-      gives: The verdict rows for every case and claim, from a spec, test results, a target URL and a probe URL.
+      gives: The verdict rows for every case and claim, from a spec, test results, a target URL and a probe URL. It writes no file and runs no other program. The caller gives the commit id. Test results may be file paths or text.
+    - id: verdictFile
+      gives: The text of the verdict file in names.verdict_file, from the result of verify. The command verify writes this text to the file.
+    - id: checkDocument
+      gives: The errors of one idea text or one feature group text, checked alone with the lists in names.format.built_in_lists. Each error has a file, a code and a message.
     - id: claimVerdict
       gives: The verdict of a claim from the verdicts of its cases.
     - id: report
@@ -47,6 +51,9 @@ names:
       means: The check ran and saw the observation in refuted_when.
     - id: not yet checked
       means: No check ran for this case on this commit.
+  error_shape:
+    fields: [file, code, message]
+    code: A short fixed name for the rule, such as case_missing_field or vague_word. The message may change. The code does not.
   claim_verdict: A claim is refuted when any of its cases is refuted. It is proven when every case is proven. Otherwise it is not yet checked.
   checkers:
     - id: build
