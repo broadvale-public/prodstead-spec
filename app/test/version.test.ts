@@ -1,6 +1,6 @@
 import assert from "node:assert/strict";
 import { execFileSync } from "node:child_process";
-import { mkdtempSync, rmSync } from "node:fs";
+import { mkdtempSync, rmSync, writeFileSync } from "node:fs";
 import { tmpdir } from "node:os";
 import path from "node:path";
 import test from "node:test";
@@ -87,6 +87,58 @@ test("version 2 ignores render, stores_done and show, and does not ask for plan.
     });
     const cli = runCli(["check", dir], dir);
     assert.equal(cli.code, 0, cli.err);
+  } finally {
+    rmSync(dir, { recursive: true, force: true });
+  }
+});
+
+const BAD_RUNTIME = [
+  "format: prodstead-app/1",
+  "app:",
+  "  id: sample",
+  "cloud: cloudflare",
+  "units:",
+  "  - id: web",
+  "    kind: worker",
+  "    path: app/web",
+  "data: []",
+  "secrets:",
+  "  - sk-live-secret",
+  "",
+].join("\n");
+
+test("P6.1 check with no add-on does not read runtime.yaml and does not say runtime", () => {
+  const dir = tempApp();
+  try {
+    writeV2App(dir, [{ id: "P1", cases: [{ id: "P1.1", refuted_when: "The page shows the word missing" }] }]);
+    const cli = runCli(["check", dir], dir);
+    assert.equal(cli.code, 0, cli.err);
+    assert.doesNotMatch(cli.out + cli.err, /runtime/i);
+  } finally {
+    rmSync(dir, { recursive: true, force: true });
+  }
+});
+
+test("P6.2 a bad runtime.yaml does not fail check when no add-on is set", () => {
+  const dir = tempApp();
+  try {
+    writeV2App(dir, [{ id: "P1", cases: [{ id: "P1.1", refuted_when: "The page shows the word missing" }] }]);
+    writeFileSync(path.join(dir, "runtime.yaml"), BAD_RUNTIME);
+    const cli = runCli(["check", dir], dir);
+    assert.equal(cli.code, 0, cli.err);
+  } finally {
+    rmSync(dir, { recursive: true, force: true });
+  }
+});
+
+test("P6.3 the prodstead add-on fails check when runtime.yaml holds a secret value", () => {
+  const dir = tempApp();
+  try {
+    writeV2App(dir, [{ id: "P1", cases: [{ id: "P1.1", refuted_when: "The page shows the word missing" }] }]);
+    writeFileSync(path.join(dir, "runtime.yaml"), BAD_RUNTIME);
+    const cli = runCli(["check", dir, "--addon", "prodstead"], dir);
+    assert.notEqual(cli.code, 0);
+    assert.match(cli.err, /secret/i);
   } finally {
     rmSync(dir, { recursive: true, force: true });
   }

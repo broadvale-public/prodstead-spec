@@ -29,7 +29,7 @@ export type CheckResult = {
   target: string;
 };
 
-export function check(targetInput: string, options?: { change?: string }): CheckResult {
+export function check(targetInput: string, options?: { change?: string; addon?: string }): CheckResult {
   const target = path.resolve(targetInput);
   if (!existsSync(target) || !statSync(target).isDirectory()) {
     throw new SpecToolError(`not a directory: ${target}`);
@@ -38,7 +38,9 @@ export function check(targetInput: string, options?: { change?: string }): Check
   const errors: SpecError[] = [];
   const warnings: string[] = [];
   const notes: string[] = [];
-  if (located.appDir) layoutAndRuntime(located.appDir, errors, warnings);
+  const version = specVersion(located.specDir, options?.change);
+  const checkRuntime = version === 1 || options?.addon === "prodstead";
+  if (located.appDir) layoutAndRuntime(located.appDir, errors, warnings, checkRuntime);
 
   const tmp = mkdtempSync(path.join(tmpdir(), "prodstead-spec-"));
   try {
@@ -117,14 +119,26 @@ function locate(target: string): { appDir: string | null; specDir: string } {
   return { appDir: null, specDir: target };
 }
 
-function layoutAndRuntime(appDir: string, errors: SpecError[], warnings: string[]): void {
+function specVersion(specDir: string, change?: string): SpecVersion {
+  let ideaPath = path.join(specDir, "idea.yaml");
+  if (change) {
+    const over = path.join(specDir, "changes", change, "idea.yaml");
+    if (existsSync(over)) ideaPath = over;
+  }
+  const found = formatOf(peek(ideaPath));
+  return "unknown" in found ? 1 : found.version;
+}
+
+function layoutAndRuntime(appDir: string, errors: SpecError[], warnings: string[], checkRuntime: boolean): void {
+  const allowed = checkRuntime ? LAYOUT_TOP : LAYOUT_TOP.filter((name) => name !== "runtime.yaml");
   const repoTop = existsSync(path.join(appDir, ".git"));
   const extra = readdirSync(appDir)
-    .filter((name) => !LAYOUT_TOP.includes(name) && !name.startsWith(".") && !(repoTop && REPO_FILES.includes(name)))
+    .filter((name) => !allowed.includes(name) && !name.startsWith(".") && !(repoTop && REPO_FILES.includes(name)))
     .sort();
   if (extra.length > 0) warnings.push(fill(checkWarnings.layout, { dir: appDir, names: extra.join(", ") }));
   const app = path.join(appDir, "app");
   if (!existsSync(app) || !statSync(app).isDirectory()) warnings.push(checkWarnings.noApp);
+  if (!checkRuntime) return;
   const runtime = path.join(appDir, "runtime.yaml");
   if (existsSync(runtime) && statSync(runtime).isFile()) errors.push(...validateRuntime(runtime));
   else warnings.push(checkWarnings.noRuntime);
