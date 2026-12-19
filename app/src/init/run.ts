@@ -1,5 +1,6 @@
 import { existsSync, readFileSync, statSync } from "node:fs";
 import path from "node:path";
+import { fileURLToPath } from "node:url";
 import { agentFiles } from "./agents.js";
 import { planEditorSettings } from "./editor.js";
 import { sampleFiles } from "./sample.js";
@@ -11,11 +12,15 @@ export type InitPlan = { files: InitFile[]; error?: string; notes?: string[] };
 const GITIGNORE_LINE = ".prodstead/";
 const SETTINGS = ".vscode/settings.json";
 
-export type InitOptions = { agents?: string[]; editorOnly?: boolean };
+export type InitOptions = { agents?: string[]; editorOnly?: boolean; ci?: boolean };
+
+const CI_WORKFLOW = ".github/workflows/prodstead-spec.yml";
+const CI_NOTE = "Edit the test command and the result file path in .github/workflows/prodstead-spec.yml. They are placeholders.";
 
 // Returns the files to write. It writes nothing.
 export function planInit(dir: string, options: InitOptions = {}): InitPlan {
   const root = path.resolve(dir);
+  if (options.ci) return planCi(root);
   const editor = planEditorSettings(readSettings(root));
   if (options.editorOnly) {
     return {
@@ -35,6 +40,69 @@ export function planInit(dir: string, options: InitOptions = {}): InitPlan {
     files: Object.entries(files).map(([file, text]) => ({ path: file, text })),
     notes: editor.print === undefined ? [] : [editor.print],
   };
+}
+
+function planCi(root: string): InitPlan {
+  if (existsSync(path.join(root, CI_WORKFLOW))) return { files: [], error: `${CI_WORKFLOW} already exists` };
+  const own = ownPackage();
+  if (own.error) return { files: [], error: own.error };
+  return { files: [{ path: CI_WORKFLOW, text: ciWorkflow(own.repo, own.version) }], notes: [CI_NOTE] };
+}
+
+function ciWorkflow(repo: string, version: string): string {
+  return [
+    "name: prodstead-spec",
+    "",
+    "on:",
+    "  push:",
+    "  pull_request:",
+    "",
+    "jobs:",
+    "  check:",
+    "    runs-on: ubuntu-latest",
+    "    steps:",
+    "      - uses: actions/checkout@v4",
+    "      - uses: actions/setup-node@v4",
+    "        with:",
+    "          node-version: 22",
+    "      - name: Test",
+    "        # placeholder: edit this command. Init does not know the project's test runner.",
+    "        run: npm test",
+    "      - name: Check and verify",
+    `        uses: ${repo}/.github/actions/prodstead-spec@v${version}`,
+    "        with:",
+    "          app: .",
+    "          # placeholder: edit this path. Init does not know the result file path.",
+    "          results: test-results/junit.xml",
+    "",
+  ].join("\n");
+}
+
+function ownPackage(): { version: string; repo: string; error?: string } {
+  const file = path.resolve(path.dirname(fileURLToPath(import.meta.url)), "../../../package.json");
+  let pkg: { version?: unknown; repository?: unknown };
+  try {
+    pkg = JSON.parse(readFileSync(file, "utf8")) as { version?: unknown; repository?: unknown };
+  } catch {
+    return { version: "", repo: "", error: "package version is missing" };
+  }
+  const version = typeof pkg.version === "string" ? pkg.version : "";
+  if (!/^\d+\.\d+\.\d+$/.test(version)) return { version: "", repo: "", error: "package version is missing" };
+  const repo = repoSlug(pkg.repository);
+  if (repo === "") return { version: "", repo: "", error: "package repo is missing" };
+  return { version, repo };
+}
+
+function repoSlug(repository: unknown): string {
+  let url = "";
+  if (typeof repository === "string") url = repository;
+  else if (typeof repository === "object" && repository !== null && "url" in repository) {
+    const value = repository.url;
+    if (typeof value === "string") url = value;
+  }
+  const match = url.match(/github\.com[:/]([^/]+)\/([^/#?\s]+?)(?:\.git)?$/);
+  if (!match || match[1] === undefined || match[2] === undefined) return "";
+  return `${match[1]}/${match[2]}`;
 }
 
 function readSettings(root: string): string | null {

@@ -20,6 +20,7 @@ const USAGE = [
   "usage: prodstead-spec report [--markdown] [verdict file]",
   "usage: prodstead-spec change apply <id> [app folder]",
   "usage: prodstead-spec init [folder] [--agents <id,id|all>] [--editor]",
+  "usage: prodstead-spec init [folder] --ci",
   "usage: prodstead-spec tests --runner <id> --out <folder> [app folder]",
   "usage: prodstead-spec next [app folder]",
   "usage: prodstead-spec status [app folder]",
@@ -42,8 +43,13 @@ function runInit(args: string[]): void {
   const folders: string[] = [];
   let agents: string[] | undefined;
   let editorOnly = false;
+  let ci = false;
   for (let i = 0; i < args.length; i++) {
     const arg = args[i];
+    if (arg === "--ci") {
+      ci = true;
+      continue;
+    }
     if (arg === "--editor") {
       editorOnly = true;
       continue;
@@ -60,10 +66,11 @@ function runInit(args: string[]): void {
     folders.push(arg);
   }
   if (folders.length > 1) failUsage();
+  if (ci && (editorOnly || agents !== undefined)) failUsage();
   const folder = folders[0] ?? process.cwd();
   const target = path.resolve(folder);
   if (!existsSync(target) || !statSync(target).isDirectory()) failUsage();
-  const plan = planInit(target, { agents, editorOnly });
+  const plan = planInit(target, { agents, editorOnly, ci });
   if (plan.error) {
     console.error(`error: ${plan.error}`);
     process.exit(1);

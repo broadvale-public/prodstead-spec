@@ -26,4 +26,6 @@ runs:
         INPUT_RESULTS: ${{ inputs.results }}
         INPUT_TARGET: ${{ inputs.target }}
         INPUT_PROBE: ${{ inputs.probe }}
+        # Release steps set this from app/package.json, then tag that commit vX.Y.Z.
+        PRODSTEAD_SPEC_VERSION: "0.1.1"
       run: node "$GITHUB_ACTION_PATH/run.mjs"
