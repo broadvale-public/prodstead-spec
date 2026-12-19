@@ -1,9 +1,30 @@
 {
   "name": "prodstead-spec",
-  "version": "0.1.0",
+  "version": "0.1.1",
   "description": "Check a prodstead spec and give each case a verdict.",
-  "type": "module",
+  "keywords": [
+    "spec",
+    "spec-driven-development",
+    "specification",
+    "requirements",
+    "acceptance-tests",
+    "verification",
+    "ai-agents",
+    "claude-code",
+    "codex",
+    "cursor"
+  ],
+  "homepage": "https://github.com/broadvale-public/prodstead-spec#readme",
+  "bugs": {
+    "url": "https://github.com/broadvale-public/prodstead-spec/issues"
+  },
+  "repository": {
+    "type": "git",
+    "url": "git+https://github.com/broadvale-public/prodstead-spec.git",
+    "directory": "app"
+  },
   "license": "MIT",
+  "type": "module",
   "engines": {
     "node": ">=22"
   },
