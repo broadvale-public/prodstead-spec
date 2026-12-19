@@ -95,12 +95,45 @@ function runOff(args: string[], cwd: string, preload: string): { code: number; o
   }
 }
 
-test("P26.1 check, verify and report exit 0 with the network off", () => {
+const OFFLINE_CHANGE = [
+  "items:",
+  "  - id: P1",
+  "    action: change",
+  "    group: notices",
+  "    claim:",
+  "      id: P1",
+  "      action: change",
+  "      title: A posted notice reaches every member",
+  "      proposition: When an admin posts a notice with a title, a body and an end date, every signed-in member sees it on the board at / until that date.",
+  "      reason: The board replaces the chat group only if a member finds every current notice in one place.",
+  "      cases:",
+  "        - id: P1.1",
+  "          given: An admin signed in, and a member signed in on another browser",
+  '          do: The admin posts a notice titled "Office closed Friday" with an end date 7 days ahead, then the member opens /',
+  '          refuted_when: The member board does not show "Office closed Friday"',
+  "          checked_by: verifier",
+  "        - id: P1.2",
+  "          given: An admin signed in on the post form",
+  "          do: Submit a notice with a title and a body but no end date",
+  "          refuted_when: The notice is saved",
+  "          checked_by: verifier",
+  "",
+].join("\n");
+
+function writeOfflineChange(dir: string): void {
+  const folder = path.join(dir, "spec/changes/offline");
+  mkdirSync(folder, { recursive: true });
+  writeFileSync(path.join(folder, "change.yaml"), "id: offline\nsentence: Change the notice proposition\nstatus: draft\n");
+  writeFileSync(path.join(folder, "claims.yaml"), OFFLINE_CHANGE);
+}
+
+test("P26.1 check, verify, report and change apply exit 0 with the network off", () => {
   const dir = copyExample();
   try {
     const preload = networkOff(dir);
     const results = path.join(dir, "results.xml");
     writeFileSync(results, junit([{ name: "no case id here", status: "passed" }]));
+    writeOfflineChange(dir);
     const checkRun = runOff(["check", dir], dir, preload);
     assert.equal(checkRun.code, 0, checkRun.err);
     const verifyRun = runOff(["verify", results], dir, preload);
@@ -108,12 +141,14 @@ test("P26.1 check, verify and report exit 0 with the network off", () => {
     const reportRun = runOff(["report"], dir, preload);
     assert.equal(reportRun.code, 0, reportRun.err);
     assert.match(reportRun.out, /^P1\t/m);
+    const applyRun = runOff(["change", "apply", "offline", dir], dir, preload);
+    assert.equal(applyRun.code, 0, applyRun.err);
   } finally {
     removeCopy(dir);
   }
 });
 
-test("P26.2 check, verify and report make no outbound request", async () => {
+test("P26.2 check, verify, report and change apply make no outbound request", async () => {
   const hits: string[] = [];
   const server = createServer((socket) => {
     hits.push("hit");
@@ -127,6 +162,7 @@ test("P26.2 check, verify and report make no outbound request", async () => {
   try {
     const results = path.join(dir, "results.xml");
     writeFileSync(results, junit([{ name: "no case id here", status: "passed" }]));
+    writeOfflineChange(dir);
     const env = {
       ...process.env,
       http_proxy: proxy,
@@ -138,7 +174,7 @@ test("P26.2 check, verify and report make no outbound request", async () => {
       NODE_USE_ENV_PROXY: "1",
     };
     const cli = path.join(repoRoot, "app/dist/src/cli.js");
-    for (const args of [["check", dir], ["verify", results], ["report"]]) {
+    for (const args of [["check", dir], ["verify", results], ["report"], ["change", "apply", "offline", dir]]) {
       execFileSync(process.execPath, [cli, ...args], { cwd: dir, env, stdio: "pipe" });
     }
     assert.deepEqual(hits, []);
