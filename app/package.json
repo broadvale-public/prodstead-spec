@@ -23,7 +23,8 @@
   ],
   "scripts": {
     "build": "tsc -p tsconfig.json && node -e \"const f=require('node:fs');f.rmSync('skills',{recursive:true,force:true});f.cpSync('../skills','skills',{recursive:true})\"",
-    "test": "mkdir -p test-results && node --test --test-reporter=junit --test-reporter-destination=test-results/junit.xml dist/test/*.test.js"
+    "test": "mkdir -p test-results && node --test --test-reporter=junit --test-reporter-destination=test-results/junit.xml dist/test/*.test.js",
+    "prepublishOnly": "npm run build && npm test"
   },
   "dependencies": {
     "yaml": "^2.9.1"
