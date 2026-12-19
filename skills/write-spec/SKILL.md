@@ -39,15 +39,15 @@ prompts in that repo.
 
 ## Where the files go
 
-An app is one folder with three things at its top. A folder with `spec/` at its top is an app. The app folder is the
-top of its own repo, or it is a folder inside a larger repo that holds several apps (a monorepo). Both are allowed, and
-the rules for the app folder are the same in both. A folder that only groups apps, such as a vertical folder or a
-product folder, is a plain folder or the top of a monorepo. When the app folder is the top of its own repo it may also
-hold the repo's own files: `.git`, `.gitattributes`, `.github/` and `LICENSE`. Inside a larger repo those files are at
-that repo's top, not in the app folder.
+The spec is the `spec/` folder. The code may be anywhere. The top of the repo may hold any names. A check with no
+add-on applies no folder rule.
+
+A folder with `spec/` at its top is an app folder. The app folder is the top of its own repo, or it is a folder inside
+a larger repo that holds several apps (a monorepo). Both are allowed. A folder that only groups apps, such as a
+vertical folder or a product folder, is a plain folder or the top of a monorepo.
 
 ```
-<vertical>/[<product>/]<app>/        its own repo, or a folder inside a larger repo
+<app folder>/              its own repo, or a folder inside a larger repo
   spec/                  the package. The Verifier reads only this.
     idea.yaml            problem, people, outcome, constraints, non-goals, bets, unknowns. format: prodstead-spec/2
     research/note.md     optional. What you opened before the idea. Write it when a source should be kept.
@@ -67,13 +67,10 @@ that repo's top, not in the app folder.
       ui.yaml            colour tokens, components, text contrast
     changes/<id>/        one change in progress (see "Changing a spec")
     archive/             earlier versions of files a change replaced
-  app/                   the code, its tests, its Dockerfile or wrangler config
-  runtime.yaml           only with the prodstead add-on. The core format does not use it.
 ```
 
-An app's top may also hold `business/` (pricing, pitch, sales: what is not a claim), `.work/` (gitignored scratch),
-`README.md`, `CLAUDE.md`, `AGENTS.md` and `.gitignore`. Nothing else, beside the repo's own files. A `design/` folder beside `spec/` is refused; an
-app's design is in `spec/design/`.
+A `design/` folder beside `spec/` is refused. An app's design is in `spec/design/`. Pricing, pitch and sales go in
+`business/`, and scratch files go in `.work/`. Those names are not required.
 
 ## Scratch files
 
@@ -81,7 +78,7 @@ app's design is in `spec/design/`.
   lists `.work/`. A build and the Verifier never read it.
 - Never make a scratch, helper or one-off folder anywhere else: not beside the app folder, and not in a parent folder.
 - Keep no backup copies of a file, such as `CLAUDE.md.before-change`. Git keeps the history.
-- Anything worth keeping moves into `spec/` or `app/` and is committed.
+- Anything worth keeping moves into the spec or the code and is committed.
 
 ## The order of work
 
@@ -199,6 +196,10 @@ The core format has no `runtime.yaml`. Write this file only when Prodstead build
 prodstead-spec check <app folder> --addon prodstead
 ```
 
+That check also applies the folder rules. It warns when `app/` is missing. It warns when a name at the top is not
+`spec/`, `app/`, `runtime.yaml`, `business/`, `.work/`, `README.md`, `CLAUDE.md`, `AGENTS.md`, `.gitignore`, or
+`LICENSE`. A name that starts with `.` is allowed. `LICENSE` is allowed when the app folder is a git repo.
+
 ```yaml
 format: prodstead-app/1
 app: { id: notice-board, name: Notice Board, owner: <owner> }
@@ -258,8 +259,7 @@ node <this repo>/app/dist/src/cli.js check <app folder>
 When the package is on the path, the same command is `prodstead-spec check <app folder>`.
 
 It copies the spec to a temp folder (never edits it), runs the research note when `spec/research/note.md` exists, runs idea and features, runs milestones, epics and stories
-when `spec/milestones/` exists, and runs design, architecture and ui when those files exist. When the research note is absent it says research was not checked. It warns about extra files at the app's
-top. It reads `runtime.yaml` only with `--addon prodstead`. A spec states `format: prodstead-spec/2` in `idea.yaml`. A spec with no format key is read as the older format. A version the tool does not know is refused.
+when `spec/milestones/` exists, and runs design, architecture and ui when those files exist. When the research note is absent it says research was not checked. A check with no add-on applies no folder rule and does not read `runtime.yaml`. With `--addon prodstead` it reads `runtime.yaml` and applies the Prodstead folder rules. A spec states `format: prodstead-spec/2` in `idea.yaml`. A spec with no format key is read as the older format. A version the tool does not know is refused.
 It prints `ok` and exits 0, or prints one `error:` line per problem and exits 1. Fix every error; warnings are advice.
 
 ## Before you say it is done

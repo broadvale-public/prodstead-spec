@@ -41,7 +41,8 @@ export function check(targetInput: string, options?: { change?: string; addon?: 
   const notes: string[] = [];
   const version = specVersion(located.specDir, options?.change);
   const checkRuntime = version === 1 || options?.addon === "prodstead";
-  if (located.appDir) layoutAndRuntime(located.appDir, errors, warnings, checkRuntime);
+  const checkLayout = options?.addon === "prodstead";
+  if (located.appDir) layoutAndRuntime(located.appDir, errors, warnings, checkRuntime, checkLayout);
 
   const tmp = mkdtempSync(path.join(tmpdir(), "prodstead-spec-"));
   try {
@@ -136,15 +137,16 @@ function specVersion(specDir: string, change?: string): SpecVersion {
   return "unknown" in found ? 1 : found.version;
 }
 
-function layoutAndRuntime(appDir: string, errors: SpecError[], warnings: string[], checkRuntime: boolean): void {
-  const allowed = checkRuntime ? LAYOUT_TOP : LAYOUT_TOP.filter((name) => name !== "runtime.yaml");
-  const repoTop = existsSync(path.join(appDir, ".git"));
-  const extra = readdirSync(appDir)
-    .filter((name) => !allowed.includes(name) && !name.startsWith(".") && !(repoTop && REPO_FILES.includes(name)))
-    .sort();
-  if (extra.length > 0) warnings.push(fill(checkWarnings.layout, { dir: appDir, names: extra.join(", ") }));
-  const app = path.join(appDir, "app");
-  if (!existsSync(app) || !statSync(app).isDirectory()) warnings.push(checkWarnings.noApp);
+function layoutAndRuntime(appDir: string, errors: SpecError[], warnings: string[], checkRuntime: boolean, checkLayout: boolean): void {
+  if (checkLayout) {
+    const repoTop = existsSync(path.join(appDir, ".git"));
+    const extra = readdirSync(appDir)
+      .filter((name) => !LAYOUT_TOP.includes(name) && !name.startsWith(".") && !(repoTop && REPO_FILES.includes(name)))
+      .sort();
+    if (extra.length > 0) warnings.push(fill(checkWarnings.layout, { dir: appDir, names: extra.join(", ") }));
+    const app = path.join(appDir, "app");
+    if (!existsSync(app) || !statSync(app).isDirectory()) warnings.push(checkWarnings.noApp);
+  }
   if (!checkRuntime) return;
   const runtime = path.join(appDir, "runtime.yaml");
   if (existsSync(runtime) && statSync(runtime).isFile()) errors.push(...validateRuntime(runtime));

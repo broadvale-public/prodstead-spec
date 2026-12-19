@@ -1,6 +1,6 @@
 import assert from "node:assert/strict";
 import { execFileSync } from "node:child_process";
-import { mkdtempSync, rmSync, writeFileSync } from "node:fs";
+import { mkdirSync, mkdtempSync, readFileSync, readdirSync, rmSync, statSync, writeFileSync } from "node:fs";
 import { tmpdir } from "node:os";
 import path from "node:path";
 import test from "node:test";
@@ -139,6 +139,75 @@ test("P6.3 the prodstead add-on fails check when runtime.yaml holds a secret val
     const cli = runCli(["check", dir, "--addon", "prodstead"], dir);
     assert.notEqual(cli.code, 0);
     assert.match(cli.err, /secret/i);
+  } finally {
+    rmSync(dir, { recursive: true, force: true });
+  }
+});
+
+function folderRuleRepo(): string {
+  const dir = tempApp();
+  writeV2App(dir, [{ id: "P1", cases: [{ id: "P1.1", refuted_when: "The page shows the word missing" }] }]);
+  mkdirSync(path.join(dir, "src"));
+  writeFileSync(path.join(dir, "src", "main.txt"), "code\n");
+  mkdirSync(path.join(dir, "tools"));
+  writeFileSync(path.join(dir, "tools", "note.txt"), "tool\n");
+  return dir;
+}
+
+function yamlUnder(dir: string): string[] {
+  const found: string[] = [];
+  const walk = (folder: string): void => {
+    for (const name of readdirSync(folder)) {
+      const full = path.join(folder, name);
+      if (statSync(full).isDirectory()) walk(full);
+      else if (name.endsWith(".yaml")) found.push(full);
+    }
+  };
+  walk(dir);
+  return found;
+}
+
+test("P6.4 check with no add-on prints nothing about app/ or the names at the top", () => {
+  const dir = folderRuleRepo();
+  const empty = mkdtempSync(path.join(tmpdir(), "prodstead-spec-sample-"));
+  try {
+    const cli = runCli(["check", dir], dir);
+    assert.equal(cli.code, 0, cli.err);
+    const text = `${cli.out}\n${cli.err}`;
+    assert.doesNotMatch(text, /app\//);
+    assert.doesNotMatch(text, /at its top/);
+    assert.doesNotMatch(text, /tools/);
+    assert.doesNotMatch(text, /\bsrc\b/);
+
+    const skill = readFileSync(path.join(repoRoot, "skills/write-spec/SKILL.md"), "utf8");
+    const where = skill.split("## Where the files go")[1]?.split("## The order of work")[0] ?? "";
+    assert.notEqual(where, "");
+    assert.doesNotMatch(where, /app\//);
+    assert.doesNotMatch(skill, /the code, its tests/);
+    const story = readFileSync(path.join(repoRoot, "skills/build-story/SKILL.md"), "utf8");
+    assert.doesNotMatch(story, /app\//);
+
+    const made = runCli(["init", empty], empty);
+    assert.equal(made.code, 0, made.err);
+    for (const file of yamlUnder(path.join(empty, "spec"))) {
+      assert.doesNotMatch(readFileSync(file, "utf8"), /app\//, file);
+    }
+    const agents = readFileSync(path.join(empty, "AGENTS.md"), "utf8");
+    assert.doesNotMatch(agents, /the code, its tests/);
+    assert.doesNotMatch(agents, /moves into `spec\/` or `app\/`/);
+  } finally {
+    rmSync(dir, { recursive: true, force: true });
+    rmSync(empty, { recursive: true, force: true });
+  }
+});
+
+test("P6.5 check with the prodstead add-on warns about the folder tools/ at the top", () => {
+  const dir = folderRuleRepo();
+  try {
+    const cli = runCli(["check", dir, "--addon", "prodstead"], dir);
+    assert.match(cli.out, /tools/);
+    assert.match(cli.out, /at its top/);
+    assert.match(cli.out, /no app\//);
   } finally {
     rmSync(dir, { recursive: true, force: true });
   }
