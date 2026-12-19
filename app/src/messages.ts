@@ -178,6 +178,7 @@ export const checkMessages = {
 } as const;
 
 export const checkNotes = {
+  researchSkipped: "spec/research/note.md is not written, so research was not checked",
   stopped: "stopped after features: spec/milestones/ is not written, so milestones, epics and stories were not checked",
   counts: "{claims} claims, {cases} cases, {milestones} milestones, {epics} epics, {stories} stories",
   skipped: "skipped {stage}: spec/design/{file} is not written yet",

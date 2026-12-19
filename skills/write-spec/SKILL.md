@@ -50,7 +50,7 @@ that repo's top, not in the app folder.
 <vertical>/[<product>/]<app>/        its own repo, or a folder inside a larger repo
   spec/                  the package. The Verifier reads only this.
     idea.yaml            problem, people, outcome, constraints, non-goals, bets, unknowns. format: prodstead-spec/2
-    research/note.md     what we looked at before the idea
+    research/note.md     optional. What you opened before the idea. Write it when a source should be kept.
     features/
       index.yaml         the list of feature group files and their claim counts
       names.yaml         nouns the claims point at
@@ -85,15 +85,17 @@ app's design is in `spec/design/`.
 
 ## The order of work
 
-A spec has two parts. Part one is research, idea and features: what the app must make true. Part two is milestones,
-epics and stories: the order of delivery. You may stop after part one. Write part two when the owner wants a delivery
-plan. The check command checks part two only when `spec/milestones/` exists. `features/plan.yaml` is optional.
+A spec has the idea and the features. Those are required. The research note is optional. Milestones, epics and stories
+are the delivery part, and you may stop before them. Write the delivery part when the owner wants a delivery plan. The
+check command checks that part only when `spec/milestones/` exists. `features/plan.yaml` is optional.
 
 Write the stages in this order. Each one reads the one before it.
 
-1. **Research** (`research/note.md`). Record only what you opened, with a URL or file path. These headings, exactly:
-   `## Question`, `## Sources`, `## What a person must do there`, `## Already true there`, `## Do not copy`,
-   `## Differences that can become claims`. No claim ids here.
+1. **Research** (`research/note.md`), optional. Write it when you opened a page, a file, or another product and a claim
+   should rest on that. Skip it when the claims come from the owner and from the app itself. When you write it, record
+   only what you opened, with a URL or file path. These headings, exactly: `## Question`, `## Sources`,
+   `## What a person must do there`, `## Already true there`, `## Do not copy`, `## Differences that can become claims`.
+   No claim ids here. Check says research was not checked when this file is absent. When the file exists, check uses these rules.
 2. **Idea** (`idea.yaml`). `kind: idea`, `format: prodstead-spec/2`, and non-empty `problem`, `who` (each person has `id`, `who`, `needs`), `outcome`,
    `how_a_claim_is_written`, `constraints`, `non_goals`, `bets`, `unknowns` (each has `id`, `question`), `next`.
    No claims in the idea.
@@ -255,8 +257,8 @@ node <this repo>/app/dist/src/cli.js check <app folder>
 
 When the package is on the path, the same command is `prodstead-spec check <app folder>`.
 
-It copies the spec to a temp folder (never edits it), runs research, idea and features, runs milestones, epics and stories
-when `spec/milestones/` exists, and runs design, architecture and ui when those files exist. It warns about extra files at the app's
+It copies the spec to a temp folder (never edits it), runs the research note when `spec/research/note.md` exists, runs idea and features, runs milestones, epics and stories
+when `spec/milestones/` exists, and runs design, architecture and ui when those files exist. When the research note is absent it says research was not checked. It warns about extra files at the app's
 top. It reads `runtime.yaml` only with `--addon prodstead`. A spec states `format: prodstead-spec/2` in `idea.yaml`. A spec with no format key is read as the older format. A version the tool does not know is refused.
 It prints `ok` and exits 0, or prints one `error:` line per problem and exits 1. Fix every error; warnings are advice.
 

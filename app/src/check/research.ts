@@ -1,6 +1,6 @@
 import { existsSync, readFileSync } from "node:fs";
 import path from "node:path";
-import { fault } from "../messages.js";
+import { checkNotes, fault } from "../messages.js";
 import type { SpecError } from "../types.js";
 
 
@@ -15,17 +15,14 @@ const RESEARCH_HEADINGS = [
 
 const THEME_HEADINGS = ["## Colors", "## Type", "## Shapes"];
 
-export function validateResearch(root: string): SpecError[] {
+export function validateResearch(root: string): { errors: SpecError[]; notes: string[] } {
   const errors: SpecError[] = [];
   const note = path.join(root, "research", "note.md");
-  if (!existsSync(note)) {
-    errors.push(fault(note, "missingPath", { path: note }));
-    return errors;
-  }
+  if (!existsSync(note)) return { errors, notes: [checkNotes.researchSkipped] };
   const text = readFileSync(note, "utf8");
   if (text.trim() === "") {
     errors.push(fault(note, "emptyFile", { path: note }));
-    return errors;
+    return { errors, notes: [] };
   }
   for (const heading of RESEARCH_HEADINGS) {
     if (!text.includes(heading)) errors.push(fault(note, "missingHeading", { path: note, heading }));
@@ -47,5 +44,5 @@ export function validateResearch(root: string): SpecError[] {
       errors.push(fault(theme, "themeNoSource", { path: theme }));
     }
   }
-  return errors;
+  return { errors, notes: [] };
 }

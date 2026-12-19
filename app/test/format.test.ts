@@ -1,5 +1,7 @@
 import assert from "node:assert/strict";
-import { rmSync } from "node:fs";
+import { existsSync, mkdtempSync, rmSync } from "node:fs";
+import { tmpdir } from "node:os";
+import path from "node:path";
 import test from "node:test";
 import { check } from "../src/check/run.js";
 import { runCli } from "./cli-run.js";
@@ -16,6 +18,37 @@ test("P1.1 P1.3 a spec with no milestones passes and says they were not checked"
     assert.equal(cli.code, 0);
     assert.match(cli.out, /ok /);
     assert.match(cli.out, /were not checked/);
+  } finally {
+    removeCopy(dir);
+  }
+});
+
+test("P1.4 check passes with no research folder and says research was not checked", () => {
+  const dir = copyExample();
+  try {
+    rmSync(`${dir}/spec/research`, { recursive: true });
+    const cli = runCli(["check", dir], dir);
+    assert.equal(cli.code, 0, cli.err + cli.out);
+    assert.match(cli.out, /research was not checked/);
+    const kept = copyExample();
+    try {
+      const present = runCli(["check", kept], kept);
+      assert.equal(present.code, 0, present.err);
+      assert.doesNotMatch(present.out, /research was not checked/);
+    } finally {
+      removeCopy(kept);
+    }
+    const empty = mkdtempSync(path.join(tmpdir(), "prodstead-spec-research-"));
+    try {
+      const made = runCli(["init", empty], empty);
+      assert.equal(made.code, 0, made.err);
+      assert.equal(existsSync(path.join(empty, "spec", "research", "note.md")), false);
+      const checked = runCli(["check", empty], empty);
+      assert.equal(checked.code, 0, checked.err + checked.out);
+      assert.match(checked.out, /research was not checked/);
+    } finally {
+      rmSync(empty, { recursive: true, force: true });
+    }
   } finally {
     removeCopy(dir);
   }

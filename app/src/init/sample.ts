@@ -3,7 +3,6 @@ export function sampleFiles(folderName: string): Record<string, string> {
   const group = slug(name);
   return {
     "spec/idea.yaml": idea(name, group),
-    "spec/research/note.md": note(name),
     "spec/features/index.yaml": index(group),
     "spec/features/names.yaml": names(),
     "spec/features/sample.yaml": claims(),
@@ -47,36 +46,6 @@ function idea(name: string, group: string): string {
   ].join("\n");
 }
 
-function note(name: string): string {
-  return [
-    "# Research",
-    "",
-    "## Question",
-    "",
-    `What does ${name} do?`,
-    "",
-    "## Sources",
-    "",
-    "No page was opened. This note is a sample. See https://example.com/sample.",
-    "",
-    "## What a person must do there",
-    "",
-    "Replace the sample claim.",
-    "",
-    "## Already true there",
-    "",
-    "The folder exists.",
-    "",
-    "## Do not copy",
-    "",
-    "Do not keep the sample claim.",
-    "",
-    "## Differences that can become claims",
-    "",
-    "The real behaviour of the app, once it is known.",
-    "",
-  ].join("\n");
-}
 
 function index(group: string): string {
   return [

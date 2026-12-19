@@ -64,7 +64,9 @@ export function check(targetInput: string, options?: { change?: string; addon?: 
     const version: SpecVersion = "unknown" in found ? 1 : found.version;
     if ("unknown" in found) errors.push(fault("idea.yaml", "unknownFormat", { format: found.unknown }));
 
-    errors.push(...validateResearch(tmp));
+    const research = validateResearch(tmp);
+    errors.push(...research.errors);
+    notes.push(...research.notes);
     errors.push(...validateIdea(tmp, version));
     const features = validateFeatures(tmp, version);
     errors.push(...features.errors);

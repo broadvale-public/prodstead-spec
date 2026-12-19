@@ -179,7 +179,7 @@ function awsService(dir: string): void {
 }
 
 const setups: Record<string, Apply> = {
-  missingNote: (dir) => unlinkSync(path.join(dir, "spec/research/note.md")),
+  missingIdea: (dir) => unlinkSync(path.join(dir, "spec/idea.yaml")),
   emptyNote: (dir) => writeRel(dir, "spec/research/note.md", "   \n"),
   badIdea: (dir) => writeRel(dir, "spec/idea.yaml", "bets: [\n"),
   missingHeading: (dir) => edit(dir, "spec/research/note.md", "## Question", "## Ask"),
@@ -382,7 +382,7 @@ const setups: Record<string, Apply> = {
 };
 
 const keyToSetup: Record<CheckMessageId, string> = {
-  missingPath: "missingNote",
+  missingPath: "missingIdea",
   emptyFile: "emptyNote",
   yamlParse: "badIdea",
   missingHeading: "missingHeading",
