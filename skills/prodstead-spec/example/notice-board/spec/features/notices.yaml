@@ -1,0 +1,55 @@
+kind: features
+group: notices
+title: Notices
+render: checklist
+stores_done: false
+show:
+  - title
+  - proposition
+  - reason
+  - cases
+items:
+  - id: P1
+    action: add
+    title: A posted notice reaches every member
+    proposition: When an admin posts a notice with a title, a body, and an end date, every signed-in member sees it on the board at / until its end date.
+    reason: The board replaces the chat group only if a member finds every current notice in one place.
+    cases:
+      - id: P1.1
+        given: An admin signed in, and a member signed in on another browser
+        do: The admin posts a notice titled "Office closed Friday" with an end date 7 days ahead, then the member opens /
+        refuted_when: The member's board does not show "Office closed Friday"
+        checked_by: verifier
+      - id: P1.2
+        given: An admin signed in on the post form
+        do: Submit a notice with a title and a body but no end date
+        refuted_when: The notice is saved
+        checked_by: verifier
+  - id: P2
+    action: add
+    title: An ended notice leaves the board
+    proposition: A notice whose end date has passed is not shown on the board to anyone, and stays in the app's data for the audit.
+    reason: The board must only show what is still true. Old notices are why people stop reading the chat group.
+    cases:
+      - id: P2.1
+        given: A notice whose end date was yesterday
+        do: A member opens /
+        refuted_when: The board shows the notice
+        checked_by: verifier
+      - id: P2.2
+        given: A notice whose end date was yesterday
+        do: Read the notices table of the UAT database through the evidence probe
+        refuted_when: The row for that notice is missing
+        checked_by: probe
+  - id: P3
+    action: add
+    title: The board opens within a set time
+    proposition: With 200 current notices, the board at / returns its page within 500 ms at the 95th percentile, measured over 300 requests from the UAT region.
+    reason: A board people open on a phone between meetings has to show at once, or they go back to asking in chat.
+    cases:
+      - id: P3.1
+        given: UAT holding 200 current notices and a signed-in member
+        do: Request / 300 times, one after another, and record each response time
+        refuted_when: The 95th percentile response time is above 500 ms
+        threshold: p95 at most 500 ms over 300 requests
+        checked_by: verifier

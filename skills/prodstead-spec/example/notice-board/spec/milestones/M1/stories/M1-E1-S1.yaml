@@ -1,0 +1,17 @@
+kind: story
+id: M1-E1-S1
+epic: M1-E1
+milestone: M1
+title: Post a notice and show it on the board
+claim: P1
+stores_done: false
+build:
+  - A notices table in D1 with id, title, body, ends_on, created_by, created_at.
+  - POST /notices that saves a notice and refuses one with no ends_on.
+  - The board at / that lists notices, newest first.
+how:
+  - Read the user id and roles from the signed identity header. Never from the request body.
+  - Refuse a notice with a missing title, body, or ends_on with a 400 and the field name.
+out_of_scope:
+  - M1-E1-S3 owns the role check and the audit row.
+refuted_if: A notice posted by an admin with an end date 7 days ahead is not on a member's board.

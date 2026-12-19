@@ -1,0 +1,14 @@
+kind: story
+id: M1-E1-S3
+epic: M1-E1
+milestone: M1
+title: Only admins write, and every write is audited
+claim: P4
+stores_done: false
+build:
+  - Gateway rules for /, POST /notices, and DELETE /notices/{id}, as names.routes lists them.
+  - A role check in the app for POST and DELETE, as a second line behind the gateway.
+  - An audit row for each post and remove, with user id, notice id, action, and time.
+how:
+  - The board hides the post form and remove buttons when the identity header has no admin role.
+refuted_if: A member's POST /notices gets a 2xx, or an admin's post leaves no audit row.

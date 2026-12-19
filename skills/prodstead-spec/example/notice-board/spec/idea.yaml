@@ -1,0 +1,58 @@
+kind: idea
+status: draft
+app_id: notice-board
+stage: idea
+base_revision: null
+action: add
+summary: Notice Board is one page where a company's admins post notices with an end date and every member reads what is still current.
+
+problem: >
+  Notices go into a chat group, scroll out of view within a day, and admins
+  repeat them by hand. Nobody can tell which old notices still apply.
+
+who:
+  - id: admin
+    who: A person in the company allowed to post and remove notices.
+    needs: To post a notice once, with the date it stops applying, and know members can find it.
+  - id: member
+    who: A person in the company who reads notices.
+    needs: One page that shows every notice that still applies, and nothing that has ended.
+
+outcome: >
+  An admin posts a notice with an end date. Every member who opens the board
+  sees it until that date, and never after. Members cannot post.
+
+how_a_claim_is_written: >
+  A claim is a proposition, the reason it is the claim, and one or more cases.
+  A case is a setup (given), an action (do), the one observation that would
+  prove the claim false (refuted_when), and who checks it (checked_by). A case
+  may carry a threshold with a number. Words such as fast or easy are refused.
+  Names are objects a claim points at. A bet is not a claim.
+
+constraints:
+  - Two roles only, admin and member, as listed in names.roles. Roles are assigned in Prodstead, not in the app.
+  - Sign-in is the Harness. The app keeps only the user id and reads roles from the signed identity header.
+  - Every page goes through the Prodstead gateway. A route with no rule is refused.
+  - The app never calls a model provider. Any AI call goes through the Harness.
+  - Every notice has an end date. There is no notice without one.
+
+non_goals:
+  - Chat, replies, reactions, or read receipts.
+  - Email or SMS alerts for a new notice.
+  - More than two roles.
+
+bets:
+  - id: B1
+    bet: Members open the board on their own, without being sent the link each time.
+    features: [notices]
+    metric: Share of active members who opened the board at least once in the last 14 days.
+    source: analytics
+    kill_if: Under 40 percent of members open the board in any 14 days after the first 30 days of use.
+    review_by: "2027-06-30"
+
+unknowns:
+  - id: pinning
+    question: Should an admin be able to pin one notice above the others? Not in the first cut.
+
+next: features/index.yaml
+milestones: milestones/index.yaml

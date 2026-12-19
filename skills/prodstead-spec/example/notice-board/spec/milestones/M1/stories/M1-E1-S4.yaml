@@ -1,0 +1,12 @@
+kind: story
+id: M1-E1-S4
+epic: M1-E1
+milestone: M1
+title: A build test for model providers
+claim: P5
+stores_done: false
+build:
+  - A test named "P5.1 P5.2" that searches app/ and runtime.yaml for the names in names.model_providers.
+how:
+  - Fail the build when any package, host, or key name is found, and print where.
+refuted_if: The build passes with a model provider SDK imported under app/.

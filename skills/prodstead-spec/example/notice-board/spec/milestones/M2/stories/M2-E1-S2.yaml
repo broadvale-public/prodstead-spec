@@ -1,0 +1,13 @@
+kind: story
+id: M2-E1-S2
+epic: M2-E1
+milestone: M2
+title: Board within 500 ms with 200 notices
+claim: P3
+stores_done: false
+build:
+  - An index on notices (ends_on, removed_at).
+  - A seed script that loads 200 current notices into UAT for the check.
+how:
+  - Render the board on the server in one query. No client-side fetch for the list.
+refuted_if: The 95th percentile of 300 requests to / is above 500 ms with 200 notices.

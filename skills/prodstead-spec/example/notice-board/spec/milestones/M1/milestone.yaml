@@ -1,0 +1,15 @@
+kind: milestone
+id: M1
+title: Post and read notices
+render: checklist
+stores_done: false
+delivers:
+  - id: P1
+  - id: P2
+    part: An ended notice stays in the notices table. Hiding it from the board is M2.
+  - id: P4
+  - id: P5
+epics:
+  - id: M1-E1
+    title: The board
+    file: epics/E1.yaml

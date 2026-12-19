@@ -1,0 +1,13 @@
+kind: milestone
+id: M2
+title: End dates and speed
+render: checklist
+stores_done: false
+delivers:
+  - id: P2
+    part: The board hides a notice after its end date.
+  - id: P3
+epics:
+  - id: M2-E1
+    title: Only what is current, shown at once
+    file: epics/E1.yaml

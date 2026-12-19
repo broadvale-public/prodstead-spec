@@ -1,0 +1,105 @@
+kind: names
+render: false
+note: Objects the checklist points at. Not checklist rows. names.cases and names.bets are the house lists; copy them as they are.
+names:
+  roles:
+    - id: admin
+      may: Post and remove notices, and read the board.
+    - id: member
+      may: Read the board.
+  routes:
+    - path: /
+      method: GET
+      roles: [admin, member]
+    - path: /notices
+      method: POST
+      roles: [admin]
+    - path: /notices/{id}
+      method: DELETE
+      roles: [admin]
+  model_providers:
+    packages: ["@anthropic-ai/sdk", openai, "@google/generative-ai", groq-sdk]
+    hosts: [api.anthropic.com, api.openai.com, generativelanguage.googleapis.com, api.x.ai]
+    names: [ANTHROPIC, OPENAI, GEMINI, GOOGLE, XAI, GROK]
+  cases:
+    fields:
+      - id
+      - given
+      - do
+      - refuted_when
+      - threshold (optional, holds a number)
+      - checked_by
+    id: The claim id, a dot, and the case number from 1, such as P1.2.
+    rule: One case states one refutation. A claim is refuted when any case is refuted.
+    checked_by:
+      - verifier
+      - probe
+      - build
+    checked_by_means:
+      verifier: The Verifier reads the observation through the UAT URL or its API.
+      probe: The Verifier reads the observation from the evidence probe.
+      build: A test in the build reads the observation from the code, the repo, or the image, and names the case id.
+    vague_words:
+      - fast
+      - faster
+      - slow
+      - slower
+      - quick
+      - quickly
+      - easy
+      - easily
+      - simple
+      - clear
+      - clearly
+      - proper
+      - properly
+      - correct
+      - correctly
+      - reasonable
+      - appropriate
+      - good
+      - bad
+      - nice
+      - intuitive
+      - seamless
+      - robust
+      - efficient
+      - smooth
+      - soon
+      - user-friendly
+    evidence:
+      - id: audit
+        holds: Audit rows of the app.
+      - id: telemetry
+        holds: Spans, metrics, and log records the app sent from the environment under test.
+      - id: records
+        holds: Prodstead's records about the app, such as changes, artifacts, builds, reports, releases, resources, tasks, and setting values. No secret value.
+      - id: git_refs
+        holds: Branch names, commit ids, tags, pull request text, and the paths a commit changed. Never file content.
+      - id: app_data
+        holds: Rows of the app's declared data stores in the environment under test, read-only.
+      - id: outbound
+        holds: The host and path of each outbound call the app or the Harness made in the environment under test.
+    probe: Read-only. One app and one environment for each Verifier run. Secret material is stripped. Every call is audited.
+  bets:
+    lives_in: idea.yaml, key bets
+    fields:
+      - id
+      - bet
+      - features
+      - metric
+      - source
+      - kill_if
+      - review_by
+    id: B and a number from 1.
+    sources:
+      - records
+      - telemetry
+      - analytics
+      - audit
+    verdicts:
+      - not yet due
+      - holding
+      - missed
+      - not measured
+    blocks: While a bet is missed, a change that touches a feature group it covers cannot be approved. A change marked as a security fix is allowed and the release record names the bet.

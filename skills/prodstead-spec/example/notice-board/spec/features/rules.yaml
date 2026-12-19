@@ -1,0 +1,48 @@
+kind: features
+group: rules
+title: Who may do what
+render: checklist
+stores_done: false
+show:
+  - title
+  - proposition
+  - reason
+  - cases
+items:
+  - id: P4
+    action: add
+    title: Only an admin can post or remove a notice
+    proposition: The post and remove actions are refused to any user without the admin role, and each post and remove by an admin writes one audit row with the user id and the notice id.
+    reason: A board anyone can write to turns back into a chat group.
+    cases:
+      - id: P4.1
+        given: A member signed in
+        do: Send POST /notices with a title, a body, and an end date
+        refuted_when: The response status is 2xx
+        checked_by: verifier
+      - id: P4.2
+        given: A member signed in on the board
+        do: Look for the post form and the remove buttons
+        refuted_when: The post form or any remove button is shown
+        checked_by: verifier
+      - id: P4.3
+        given: An admin who posted one notice
+        do: Read the audit rows of the app through the evidence probe
+        refuted_when: There is no audit row with that admin's user id and that notice id
+        checked_by: probe
+  - id: P5
+    action: add
+    title: The app holds no model key and calls no model provider
+    proposition: The code under app/ imports no model provider SDK, names no model provider host, and runtime.yaml lists no model key among its secrets.
+    reason: All AI goes through the Harness, so keys, limits, and credits stay in one place.
+    cases:
+      - id: P5.1
+        given: The source tree under app/ at the release commit
+        do: Search the source for the provider SDK package names and host names listed in names.model_providers
+        refuted_when: Any one of them is found
+        checked_by: build
+      - id: P5.2
+        given: runtime.yaml at the release commit
+        do: Read its secrets list
+        refuted_when: A secret name contains KEY together with one of the provider names in names.model_providers
+        checked_by: build

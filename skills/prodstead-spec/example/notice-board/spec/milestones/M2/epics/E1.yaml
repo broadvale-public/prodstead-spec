@@ -1,0 +1,11 @@
+kind: epic
+id: M2-E1
+milestone: M2
+title: Only what is current, shown at once
+goal: The board shows only notices whose end date has not passed, and returns within the declared time with 200 notices.
+stores_done: false
+stories:
+  - id: M2-E1-S1
+    file: "../stories/M2-E1-S1.yaml"
+  - id: M2-E1-S2
+    file: "../stories/M2-E1-S2.yaml"
