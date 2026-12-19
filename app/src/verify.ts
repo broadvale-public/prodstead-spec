@@ -1,3 +1,4 @@
+import { randomBytes } from "node:crypto";
 import { existsSync, readFileSync, statSync } from "node:fs";
 import path from "node:path";
 import { caseIdsIn, readSpec, specDirectory } from "./cases.js";
@@ -54,7 +55,7 @@ export function verify(input: VerifyInput): VerifyResult {
     problems.push(fill(verifyMessages.unknownCase, { test: item.test, id: item.id }));
   }
 
-  const replayed = replayVerifiers(spec.cases, specDir, input.target, notes, problems);
+  const replayed = replayVerifiers(spec.cases, specDir, input.target, notes, problems, randomBytes(8).toString("hex"));
   const caseRows: CaseVerdict[] = spec.cases.map((item) => {
     const verdict = item.checked_by === "build"
       ? buildVerdict(item.id, tests)
@@ -124,12 +125,13 @@ function replayVerifiers(
   target: string | undefined,
   notes: string[],
   problems: string[],
+  runId: string,
 ): Map<string, Verdict> {
   const found = new Map<string, Verdict>();
   const ordered = specCases
     .filter((item) => item.checked_by === "verifier")
     .sort((a, b) => claimNumber(a.claim) - claimNumber(b.claim) || caseNumber(a.id) - caseNumber(b.id) || a.id.localeCompare(b.id));
-  for (const item of ordered) found.set(item.id, replayVerifier(item, specDir, target, notes, problems));
+  for (const item of ordered) found.set(item.id, replayVerifier(item, specDir, target, notes, problems, runId));
   return found;
 }
 
@@ -139,6 +141,7 @@ function replayVerifier(
   target: string | undefined,
   notes: string[],
   problems: string[],
+  runId: string,
 ): Verdict {
   if (!/^P\d+\.\d+$/.test(item.id)) return "not yet checked";
   const filePath = path.join(specDir, "verify", `${item.id}.yaml`);
@@ -159,7 +162,7 @@ function replayVerifier(
     problems.push(fill(verifyMessages.scriptError, { id: item.id, detail: host }));
     return "not yet checked";
   }
-  const outcome = loaded.script.kind === "browser" ? replayBrowser(loaded.script, target) : replayHttp(loaded.script, target);
+  const outcome = loaded.script.kind === "browser" ? replayBrowser(loaded.script, target, runId) : replayHttp(loaded.script, target, runId);
   if ("error" in outcome) {
     if (outcome.error.includes("playwright-core is not installed")) {
       problems.push(fill(verifyMessages.scriptError, { id: item.id, detail: outcome.error }));

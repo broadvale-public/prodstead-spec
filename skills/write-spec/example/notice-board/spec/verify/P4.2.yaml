@@ -7,4 +7,4 @@ steps:
     headers:
       x-role: member
 assert:
-  contains: "The post form or any remove button is shown"
+  contains: "Post notice"

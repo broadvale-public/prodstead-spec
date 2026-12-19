@@ -23,8 +23,8 @@ export function loadScript(filePath: string): { script: ScriptFile } | { error: 
   if (!KINDS.has(kind)) return { error: `kind ${kind} is unknown` };
   if (!Array.isArray(doc.steps) || doc.steps.length === 0) return { error: "steps are missing" };
   if (!isMap(doc.assert)) return { error: "assert is missing" };
-  const contains = embed(doc.assert.contains);
-  if (contains.trim() === "") return { error: "assert contains is missing" };
+  const asserted = readAssert(doc.assert, kind);
+  if ("error" in asserted) return asserted;
   const steps: HttpStep[] = [];
   for (const row of doc.steps) {
     if (!isMap(row)) return { error: "a step is not a map" };
@@ -32,14 +32,70 @@ export function loadScript(filePath: string): { script: ScriptFile } | { error: 
     if ("error" in step) return step;
     steps.push(step.step);
   }
-  let status: number | undefined;
-  if (hasKey(doc.assert, "status") && doc.assert.status !== undefined && doc.assert.status !== null) {
-    if (typeof doc.assert.status !== "number" || !Number.isInteger(doc.assert.status)) {
-      return { error: "assert status is not a number" };
-    }
-    status = doc.assert.status;
+  return { script: { caseId, hash, kind, steps, assert: asserted.assert } };
+}
+
+function readAssert(row: Record<string, unknown>, kind: string): { assert: ScriptFile["assert"] } | { error: string } {
+  const keys = (["contains", "lacks", "status", "json", "duration"] as const).filter((key) => present(row, key));
+  if (keys.length !== 1) return { error: "assert needs one check" };
+  const key = keys[0];
+  if (kind === "browser" && key !== "contains" && key !== "lacks") {
+    return { error: "a browser script asserts with contains or lacks" };
   }
-  return { script: { caseId, hash, kind, steps, assert: { contains, status } } };
+  if (key === "contains" || key === "lacks") {
+    const text = embed(row[key]);
+    if (text.trim() === "") return { error: `assert ${key} is missing` };
+    return { assert: { [key]: text } };
+  }
+  if (key === "status") {
+    if (!Array.isArray(row.status) || row.status.length === 0) return { error: "assert status is not a list" };
+    const status: number[] = [];
+    for (const item of row.status) {
+      if (typeof item !== "number" || !Number.isInteger(item)) return { error: "assert status is not a list of numbers" };
+      status.push(item);
+    }
+    return { assert: { status } };
+  }
+  if (key === "json") return readJsonAssert(row.json);
+  return readDuration(row.duration);
+}
+
+function present(row: Record<string, unknown>, key: string): boolean {
+  return hasKey(row, key) && row[key] !== undefined && row[key] !== null;
+}
+
+function readJsonAssert(value: unknown): { assert: ScriptFile["assert"] } | { error: string } {
+  if (!isMap(value)) return { error: "assert json is not a map" };
+  const pathText = embed(value.path).trim();
+  if (pathText === "") return { error: "assert json has no path" };
+  const ops = (["equals", "over", "under", "missing", "exists"] as const).filter((key) => present(value, key));
+  if (ops.length !== 1) return { error: "assert json needs one check" };
+  const op = ops[0];
+  if (op === undefined) return { error: "assert json needs one check" };
+  if (op === "missing" || op === "exists") {
+    if (value[op] !== true) return { error: `assert json ${op} is not true` };
+    return { assert: { json: { path: pathText, op } } };
+  }
+  if (op === "equals") {
+    const expected = value.equals;
+    if (typeof expected !== "string" && typeof expected !== "number" && typeof expected !== "boolean") {
+      return { error: "assert json equals is not a value" };
+    }
+    return { assert: { json: { path: pathText, op, value: expected } } };
+  }
+  if (typeof value[op] !== "number") return { error: `assert json ${op} is not a number` };
+  return { assert: { json: { path: pathText, op, value: value[op] } } };
+}
+
+function readDuration(value: unknown): { assert: ScriptFile["assert"] } | { error: string } {
+  if (!isMap(value)) return { error: "assert duration is not a map" };
+  const sends = value.sends;
+  const percentile = value.percentile;
+  const over = value.over_ms;
+  if (typeof sends !== "number" || !Number.isInteger(sends) || sends < 1) return { error: "assert duration sends is not a positive number" };
+  if (typeof percentile !== "number" || percentile < 0 || percentile > 100) return { error: "assert duration percentile is not a percent" };
+  if (typeof over !== "number" || over < 0) return { error: "assert duration over_ms is not a number" };
+  return { assert: { duration: { sends, percentile, over_ms: over } } };
 }
 
 function readStep(row: Record<string, unknown>, kind: string): { step: HttpStep } | { error: string } {

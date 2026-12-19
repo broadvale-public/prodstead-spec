@@ -174,6 +174,7 @@ export const checkMessages = {
   runtimeNotMap: "runtime.yaml is not a map",
   runtimeParse: "runtime.yaml: {message}",
   scriptUnknown: "script {id} is not in the spec",
+  scriptCaseSentence: "{id} assertion holds the refuted_when sentence",
 } as const;
 
 export const checkNotes = {
@@ -383,6 +384,7 @@ export const checkCodes = {
   runtimeNotMap: "runtime_not_map",
   runtimeParse: "runtime_parse",
   scriptUnknown: "script_unknown",
+  scriptCaseSentence: "script_case_sentence",
 } as const;
 
 const codeKeysMatch: keyof typeof checkMessages extends keyof typeof checkCodes

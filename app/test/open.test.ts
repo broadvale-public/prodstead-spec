@@ -89,7 +89,7 @@ function writeApp(dir: string): void {
     "  - method: GET",
     "    path: /board",
     "assert:",
-    `  contains: ${JSON.stringify(OBSERVATION)}`,
+    `  contains: "row-9"`,
     "",
   ].join("\n"));
   const appDir = path.join(dir, "app");

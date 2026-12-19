@@ -5,4 +5,4 @@ steps:
   - method: GET
     path: /
 assert:
-  contains: "lamp: off"
+  lacks: "lamp: on"

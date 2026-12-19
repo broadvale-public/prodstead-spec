@@ -4,12 +4,19 @@ import type { ScriptFile } from "./types.js";
 
 const SAB_BYTES = 64 * 1024;
 
-export function replayBrowser(script: ScriptFile, target: string): { seen: boolean } | { error: string } {
+export function replayBrowser(script: ScriptFile, target: string, runId: string): { seen: boolean } | { error: string } {
   const sab = new SharedArrayBuffer(SAB_BYTES);
   const flag = new Int32Array(sab);
   const timeoutMs = script.steps.reduce((sum, step) => sum + (step.timeout_ms ?? 5000), 5000);
   const worker = new Worker(new URL("./browser-worker.js", import.meta.url), {
-    workerData: { target, steps: script.steps, contains: script.assert.contains, sab },
+    workerData: {
+      target,
+      steps: script.steps,
+      contains: script.assert.contains,
+      lacks: script.assert.lacks,
+      runId,
+      sab,
+    },
   });
   try {
     Atomics.wait(flag, 0, 0, timeoutMs);

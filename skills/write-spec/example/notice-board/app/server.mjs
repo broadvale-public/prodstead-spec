@@ -1,11 +1,16 @@
-// A small notice board for the example scripts. No dependency.
+// A small notice board. No dependency. Scripts create the notices they need.
 import http from "node:http";
 import fs from "node:fs";
 
-const notices = [{ title: "Old picnic", body: "Bring a chair", end: "2000-01-01" }];
+const notices = [];
+let nextId = 1;
 
 function today() {
   return new Date().toISOString().slice(0, 10);
+}
+
+function visible(notice, day) {
+  return notice.end >= day;
 }
 
 function readBody(req) {
@@ -16,21 +21,19 @@ function readBody(req) {
   });
 }
 
-function board() {
-  const live = notices.filter((notice) => notice.end >= today());
-  const titles = live.map((notice) => notice.title);
-  const lines = ["Notices", ...titles];
-  const endedOnBoard = notices.some((notice) => notice.end < today() && titles.includes(notice.title));
-  if (endedOnBoard) lines.push("The board shows the notice");
-  if (!titles.includes("Office closed Friday")) {
-    lines.push('The member\'s board does not show "Office closed Friday"');
+function board(role) {
+  const shown = notices.filter((notice) => visible(notice, today()));
+  const lines = ["Notices", ...shown.map((notice) => notice.title)];
+  if (role === "admin") {
+    lines.push("Post notice");
+    if (shown.length > 0) lines.push("Remove");
   }
   return lines.join("\n");
 }
 
-function send(res, status, body) {
+function send(res, status, body, type) {
   res.statusCode = status;
-  res.setHeader("content-type", "text/plain; charset=utf-8");
+  res.setHeader("content-type", type);
   res.end(body);
 }
 
@@ -39,33 +42,35 @@ const server = http.createServer(async (req, res) => {
   if (process.env.REQUEST_LOG) fs.appendFileSync(process.env.REQUEST_LOG, `${req.method} ${url}\n`);
   const role = String(req.headers["x-role"] || "member");
   if (req.method === "GET" && url === "/") {
-    send(res, 200, board());
+    send(res, 200, board(role), "text/plain; charset=utf-8");
     return;
   }
   if (req.method === "POST" && url === "/notices") {
-    if (role !== "admin") {
-      send(res, 403, "refused");
-      return;
-    }
     let parsed = {};
     try {
       parsed = JSON.parse(await readBody(req));
     } catch {
-      send(res, 400, "An end date is required");
+      send(res, 400, JSON.stringify({ ok: false }), "application/json");
       return;
     }
     const title = typeof parsed.title === "string" ? parsed.title : "";
     const body = typeof parsed.body === "string" ? parsed.body : "";
     const end = typeof parsed.end === "string" ? parsed.end : "";
-    if (title === "" || body === "" || end === "") {
-      send(res, 400, "An end date is required");
+    if (role !== "admin") {
+      send(res, 403, JSON.stringify({ ok: false }), "application/json");
       return;
     }
-    notices.push({ title, body, end });
-    send(res, 201, "posted");
+    if (title === "" || body === "" || end === "") {
+      send(res, 400, JSON.stringify({ ok: false, error: "end date is required" }), "application/json");
+      return;
+    }
+    const id = String(nextId);
+    nextId += 1;
+    notices.push({ id, title, body, end });
+    send(res, 201, JSON.stringify({ id, title }), "application/json");
     return;
   }
-  send(res, 404, "no route");
+  send(res, 404, "no route", "text/plain; charset=utf-8");
 });
 
 server.listen(0, "127.0.0.1", () => {

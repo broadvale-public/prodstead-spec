@@ -2,6 +2,7 @@ import { existsSync, readdirSync, statSync } from "node:fs";
 import path from "node:path";
 import { readSpec } from "../cases.js";
 import { checkNotes, fault } from "../messages.js";
+import { assertionTexts, textHoldsSentence } from "../scripts/assert.js";
 import { scriptHash } from "../scripts/hash.js";
 import { loadScript } from "../scripts/read.js";
 import type { SpecError } from "../types.js";
@@ -29,13 +30,15 @@ export function checkScripts(root: string, list: boolean): { errors: SpecError[]
       errors.push(fault(rel, "scriptUnknown", { id }));
       continue;
     }
-    if (!list) continue;
     const loaded = loadScript(path.join(dir, name));
     if ("error" in loaded) {
-      notes.push(fill(checkNotes.scriptUnreadable, { id, detail: loaded.error }));
+      if (list) notes.push(fill(checkNotes.scriptUnreadable, { id, detail: loaded.error }));
       continue;
     }
-    if (loaded.script.hash !== scriptHash(specCase)) notes.push(fill(checkNotes.scriptStale, { id }));
+    if (assertionTexts(loaded.script.assert).some((text) => textHoldsSentence(text, specCase.refuted_when))) {
+      errors.push(fault(rel, "scriptCaseSentence", { id }));
+    }
+    if (list && loaded.script.hash !== scriptHash(specCase)) notes.push(fill(checkNotes.scriptStale, { id }));
   }
   return { errors, notes };
 }

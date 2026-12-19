@@ -2,9 +2,15 @@ case: P2.1
 hash: b158cde1c08fd5973920064eb5286db87b49df94e54d09e9a1f236f555e41e40
 kind: http
 steps:
+  - method: POST
+    path: /notices
+    headers:
+      content-type: application/json
+      x-role: admin
+    body: '{"title":"ended {{run_id}}","body":"Old","end":"1999-12-31"}'
   - method: GET
     path: /
     headers:
       x-role: member
 assert:
-  contains: "The board shows the notice"
+  contains: "ended {{run_id}}"

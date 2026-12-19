@@ -18,9 +18,24 @@ export type HttpStep = {
   into: string;
 };
 
+export type JsonAssert = {
+  path: string;
+  op: "equals" | "over" | "under" | "missing" | "exists";
+  value?: string | number | boolean;
+};
+
+export type DurationAssert = {
+  sends: number;
+  percentile: number;
+  over_ms: number;
+};
+
 export type ScriptAssert = {
-  contains: string;
-  status?: number;
+  contains?: string;
+  lacks?: string;
+  status?: number[];
+  json?: JsonAssert;
+  duration?: DurationAssert;
 };
 
 export type ScriptFile = {

@@ -28,7 +28,7 @@ const PAGE = `<!doctype html>
 <script>
 document.querySelector("button").addEventListener("click", () => {
   const note = document.querySelector("input").value;
-  document.querySelector("#out").textContent = ${JSON.stringify(OBSERVATION)} + " " + note;
+  document.querySelector("#out").textContent = note;
 });
 </script>
 `;
@@ -85,7 +85,7 @@ function writeCases(dir: string, ids: string[]): void {
   }]);
 }
 
-function writeBrowserScript(dir: string, id: string, steps: string, contains = OBSERVATION): void {
+function writeBrowserScript(dir: string, id: string, steps: string, contains = "row-9"): void {
   mkdirSync(path.join(dir, "spec", "verify"), { recursive: true });
   writeFileSync(path.join(dir, "spec", "verify", `${id}.yaml`), [
     `case: ${id}`,
@@ -154,8 +154,8 @@ test("P9.3 a browser script whose page shows the observation refutes P2.1", asyn
       "  - action: click",
       "    text: Show",
       "  - action: wait",
-      "    text: the row is missing",
-    ].join("\n"));
+      "    text: now",
+    ].join("\n"), "now");
     const cli = runCli(["verify", "--target", server.url, resultsFile(dir)], dir);
     assert.equal(cli.code, 1, cli.err + cli.out);
     assert.equal(verdict(dir, "P2.1"), "refuted");
@@ -217,7 +217,7 @@ test("a spec with no browser script does not load playwright-core", async () => 
       "  - method: GET",
       "    path: /board",
       "assert:",
-      `  contains: ${JSON.stringify(OBSERVATION)}`,
+      `  contains: "row-9"`,
       "",
     ].join("\n"));
     const log = path.join(dir, "loads.log");

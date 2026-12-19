@@ -1,10 +1,13 @@
 import { workerData } from "node:worker_threads";
 import type { HttpStep } from "./types.js";
+import { applyVars } from "./vars.js";
 
 type Input = {
   target: string;
   steps: HttpStep[];
-  contains: string;
+  contains?: string;
+  lacks?: string;
+  runId: string;
   sab: SharedArrayBuffer;
 };
 
@@ -56,22 +59,26 @@ async function run(): Promise<void> {
     const context = await browser.newContext({ viewport: WINDOW });
     const page = await context.newPage();
     const target = new URL(input.target);
+    const vars = new Map<string, string>();
     for (const step of input.steps) {
       const timeout = step.timeout_ms ?? 5000;
       if (step.action === "open") {
-        const url = new URL(step.url !== "" ? step.url : step.path, target);
+        const raw = applyVars(step.url !== "" ? step.url : step.path, vars, input.runId);
+        const url = new URL(raw, target);
         if (url.host !== target.host) throw new Error(`calls ${url.host}, which is not the target ${target.host}`);
         await page.goto(url.href, { timeout, waitUntil: "load" });
       } else if (step.action === "click") {
-        await page.getByText(step.text, { exact: true }).click({ timeout });
+        await page.getByText(applyVars(step.text, vars, input.runId), { exact: true }).click({ timeout });
       } else if (step.action === "type") {
-        await page.getByLabel(step.into).fill(step.text, { timeout });
+        await page.getByLabel(applyVars(step.into, vars, input.runId)).fill(applyVars(step.text, vars, input.runId), { timeout });
       } else if (step.action === "wait") {
-        await page.getByText(step.text).first().waitFor({ timeout, state: "visible" });
+        await page.getByText(applyVars(step.text, vars, input.runId)).first().waitFor({ timeout, state: "visible" });
       }
     }
     const body = await page.locator("body").innerText();
-    seen = body.includes(input.contains);
+    if (input.contains !== undefined) seen = body.includes(applyVars(input.contains, vars, input.runId));
+    else if (input.lacks !== undefined) seen = !body.includes(applyVars(input.lacks, vars, input.runId));
+    else throw new Error("a browser script asserts with contains or lacks");
   } catch (error) {
     errorText = error instanceof Error ? error.message : String(error);
   } finally {

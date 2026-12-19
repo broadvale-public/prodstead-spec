@@ -14,6 +14,7 @@ import { junit, writeBuildSpec } from "./spec-files.js";
 import { writeV2App } from "./v2-spec.js";
 
 const OBSERVATION = "the row is missing";
+const VALUE = "row-9";
 const CASE_TEXT = {
   given: "given",
   do: "do the step",
@@ -128,7 +129,7 @@ function writeScript(dir: string, id: string, steps: string): void {
     "steps:",
     steps,
     "assert:",
-    `  contains: ${JSON.stringify(OBSERVATION)}`,
+    `  contains: ${JSON.stringify(VALUE)}`,
     "",
   ].join("\n"));
 }
@@ -148,7 +149,7 @@ test("P9.1 an http script that sees the observation refutes P2.1", async () => {
   const dir = fresh();
   const server = await serve(dir, {
     "/start": { body: '{"id":"abc"}' },
-    "/board/abc": { body: OBSERVATION },
+    "/board/abc": { body: VALUE },
   });
   try {
     writeCases(dir, ["P2.1"]);
@@ -199,7 +200,7 @@ test("P9.2 an http script that misses the observation proves P2.1", async () => 
 
 test("P9.4 a verifier case with no script is not yet checked", async () => {
   const dir = fresh();
-  const server = await serve(dir, { "/board": { body: OBSERVATION } });
+  const server = await serve(dir, { "/board": { body: "kept" } });
   try {
     writeCases(dir, ["P2.1"]);
     const cli = runCli(["verify", "--target", server.url, resultsFile(dir)], dir);
@@ -267,7 +268,7 @@ test("P9.6 verify does not ask the proxy for a host other than the test server",
 
 test("a script step with another host is an error and sends no request", async () => {
   const dir = fresh();
-  const server = await serve(dir, { "/board": { body: OBSERVATION } });
+  const server = await serve(dir, { "/board": { body: "kept" } });
   try {
     writeCases(dir, ["P2.1"]);
     writeScript(dir, "P2.1", "  - method: GET\n    url: http://example.test/board");
@@ -310,14 +311,14 @@ function writeStaleScript(dir: string, id: string): void {
     "  - method: GET",
     "    path: /board",
     "assert:",
-    `  contains: ${JSON.stringify(OBSERVATION)}`,
+    `  contains: ${JSON.stringify(VALUE)}`,
     "",
   ].join("\n"));
 }
 
 test("P10.1 a stale script does not prove or refute P2.1", async () => {
   const dir = fresh();
-  const server = await serve(dir, { "/board": { body: OBSERVATION } });
+  const server = await serve(dir, { "/board": { body: "kept" } });
   try {
     writeCases(dir, ["P2.1"]);
     writeStaleScript(dir, "P2.1");
@@ -334,7 +335,7 @@ test("P10.1 a stale script does not prove or refute P2.1", async () => {
 
 test("P10.2 a stale script sends no request for P2.1", async () => {
   const dir = fresh();
-  const server = await serve(dir, { "/board": { body: OBSERVATION } });
+  const server = await serve(dir, { "/board": { body: "kept" } });
   try {
     writeCases(dir, ["P2.1"]);
     writeStaleScript(dir, "P2.1");

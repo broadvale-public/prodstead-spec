@@ -368,6 +368,17 @@ const setups: Record<string, Apply> = {
     edit(dir, "spec/features/index.yaml", "order:\n", "retired:\n  - P1\norder:\n");
   },
   scriptUnknown: (dir) => writeRel(dir, "spec/verify/P99.9.yaml", "case: P99.9\n"),
+  scriptCaseSentence: (dir) => writeRel(dir, "spec/verify/P2.1.yaml", [
+    "case: P2.1",
+    "hash: \"0000000000000000000000000000000000000000000000000000000000000000\"",
+    "kind: http",
+    "steps:",
+    "  - method: GET",
+    "    path: /",
+    "assert:",
+    "  contains: \"The board shows the notice\"",
+    "",
+  ].join("\n")),
 };
 
 const keyToSetup: Record<CheckMessageId, string> = {
@@ -402,6 +413,7 @@ const keyToSetup: Record<CheckMessageId, string> = {
   claimsRow: "claimsRow",
   claimRetired: "claimRetired",
   scriptUnknown: "scriptUnknown",
+  scriptCaseSentence: "scriptCaseSentence",
   noCases: "noCases",
   notACase: "notACase",
   caseId: "caseId",

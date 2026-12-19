@@ -7,6 +7,10 @@ steps:
     headers:
       content-type: application/json
       x-role: admin
-    body: '{"title":"No date","body":"Closed"}'
+    body: '{"title":"nodate {{run_id}}","body":"Closed"}'
+  - method: GET
+    path: /
+    headers:
+      x-role: member
 assert:
-  contains: "The notice is saved"
+  contains: "nodate {{run_id}}"

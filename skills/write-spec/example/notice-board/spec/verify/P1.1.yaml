@@ -7,10 +7,10 @@ steps:
     headers:
       content-type: application/json
       x-role: admin
-    body: '{"title":"Office closed Friday","body":"Closed","end":"2099-01-01"}'
+    body: '{"title":"Office closed {{run_id}}","body":"Closed","end":"2099-01-01"}'
   - method: GET
     path: /
     headers:
       x-role: member
 assert:
-  contains: "The member's board does not show \"Office closed Friday\""
+  lacks: "Office closed {{run_id}}"

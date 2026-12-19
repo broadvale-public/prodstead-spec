@@ -40,13 +40,65 @@
       }
     },
     "assert": {
-      "type": "object",
-      "additionalProperties": true,
-      "required": ["contains"],
-      "properties": {
-        "contains": { "type": "string", "minLength": 1 },
-        "status": { "type": "integer" }
-      }
+      "oneOf": [
+        {
+          "type": "object",
+          "additionalProperties": false,
+          "required": ["contains"],
+          "properties": { "contains": { "type": "string", "minLength": 1 } }
+        },
+        {
+          "type": "object",
+          "additionalProperties": false,
+          "required": ["lacks"],
+          "properties": { "lacks": { "type": "string", "minLength": 1 } }
+        },
+        {
+          "type": "object",
+          "additionalProperties": false,
+          "required": ["status"],
+          "properties": {
+            "status": { "type": "array", "minItems": 1, "items": { "type": "integer" } }
+          }
+        },
+        {
+          "type": "object",
+          "additionalProperties": false,
+          "required": ["json"],
+          "properties": {
+            "json": {
+              "type": "object",
+              "additionalProperties": false,
+              "required": ["path"],
+              "properties": {
+                "path": { "type": "string", "minLength": 1 },
+                "equals": {},
+                "over": { "type": "number" },
+                "under": { "type": "number" },
+                "missing": { "const": true },
+                "exists": { "const": true }
+              }
+            }
+          }
+        },
+        {
+          "type": "object",
+          "additionalProperties": false,
+          "required": ["duration"],
+          "properties": {
+            "duration": {
+              "type": "object",
+              "additionalProperties": false,
+              "required": ["sends", "percentile", "over_ms"],
+              "properties": {
+                "sends": { "type": "integer", "minimum": 1 },
+                "percentile": { "type": "number", "minimum": 0, "maximum": 100 },
+                "over_ms": { "type": "number", "minimum": 0 }
+              }
+            }
+          }
+        }
+      ]
     }
   }
 }
