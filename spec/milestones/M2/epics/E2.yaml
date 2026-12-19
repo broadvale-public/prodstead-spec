@@ -13,3 +13,5 @@ stories:
     file: "../stories/M2-E2-S3.yaml"
   - id: M2-E2-S4
     file: "../stories/M2-E2-S4.yaml"
+  - id: M2-E2-S5
+    file: "../stories/M2-E2-S5.yaml"

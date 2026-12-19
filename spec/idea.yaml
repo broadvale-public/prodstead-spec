@@ -28,7 +28,7 @@ who:
     needs: One verdict for each claim on this commit, and a run that fails when a case is refuted or has no check.
   - id: platform
     who: A tool that builds and releases apps, such as Prodstead.
-    needs: One command to run and one verdict file to read, with no code of its own inside prodstead-spec.
+    needs: One library to import and one verdict file to read, so it keeps no copy of the rules, and with no code of its own inside prodstead-spec.
 
 outcome: >
   A builder runs one command and gets a spec that passes the check. They write
@@ -54,7 +54,8 @@ constraints:
   - prodstead-spec runs with no Prodstead. No command needs Prodstead's code, a Prodstead host or a Prodstead account.
   - Prodstead follows this repo. This repo never changes to fit Prodstead's code.
   - A spec has two parts. Part one is research, idea and features. Part two is milestones, epics and stories. A spec may stop after part one. Design files are written later and are optional, as they are today.
-  - The tool is one npm package written in TypeScript. After the validators are ported, no command needs Ruby.
+  - The tool is one npm package written in TypeScript. The repo holds no Ruby once the check command exists.
+  - The package is a command and a library. Everything a command does is a function a program can import, as names.library lists. A platform such as Prodstead imports the library. It does not copy the rules and it does not parse the command's output.
   - The commands are listed in names.commands. There are no others.
   - A verdict is one of the three in names.verdicts. A check that did not run is not yet checked. It is never shown as proven.
   - The verify command calls no model and no host other than the target URL and the probe URL it was given. A model is used only by the person's own agent, to write a script for a case.
@@ -112,8 +113,6 @@ unknowns:
   - id: thresholds
     question: The numbers 5 minutes in the start claim and 1 file in the change claim are defaults nobody gave.
 
-  - id: ruby_removal
-    question: Story M2-E1-S5 removes the Ruby checker only after Prodstead loads this package in place of it. When does Prodstead move?
 
 next: features/index.yaml
 milestones: milestones/index.yaml

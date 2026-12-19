@@ -12,5 +12,5 @@ build:
 how:
   - "Read the format as it is today, with render, stores_done and show. The new format version is M2."
   - "Check works on a temp copy of spec/ and never edits the app."
-  - "Run the Ruby checker and the new check on the same broken specs, and compare the error lines, until M2 removes the Ruby files."
+  - "Run the Ruby checker and the new check on the same broken specs, and compare the error lines, until M1-E1-S7 removes the Ruby files."
 refuted_if: "A features file with a claim that has no cases, a case with no refuted_when, or the word slow in refuted_when passes check."

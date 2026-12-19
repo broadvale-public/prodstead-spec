@@ -25,6 +25,19 @@ names:
       does: Prints the verdict file as text or as markdown.
     - id: change apply
       does: Applies one change to the live spec after check passes, and archives what it replaced.
+  library:
+    - id: check
+      gives: The list of errors, warnings and notes for a spec folder, or for a spec folder with one change laid over it.
+    - id: cases
+      gives: The list of cases in a features text, each with its claim id, its fields and its hash.
+    - id: verify
+      gives: The verdict rows for every case and claim, from a spec, test results, a target URL and a probe URL.
+    - id: claimVerdict
+      gives: The verdict of a claim from the verdicts of its cases.
+    - id: report
+      gives: The report text for a set of verdict rows, as text or as markdown.
+    - id: applyChange
+      gives: The same result as the command change apply.
   verdicts:
     - id: proven
       means: The check ran and did not see the observation in refuted_when.

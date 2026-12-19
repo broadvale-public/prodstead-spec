@@ -62,3 +62,34 @@ items:
         do: Run init, check, verify with a test result file, report, and change apply
         refuted_when: The proxy recorded 1 or more requests
         checked_by: build
+  - id: P27
+    action: add
+    title: The package is a library that a platform imports
+    proposition: The package exports the functions in names.library. A program imports them and gets data back, with no command line. A command and its function apply the same rules, because the command calls the function. A function does not end the process and does not print. The package ships its TypeScript types.
+    reason: A platform that copies the rules, or reads the text a command prints, drifts from the format. Prodstead had four copies of the case rules before this.
+    cases:
+      - id: P27.1
+        given: A Node program that imports the package, and a spec folder in which claim P2 has an empty cases list
+        do: Call the check function on the folder
+        refuted_when: The returned errors hold no error that names P2, or the program ends before the call returns
+        checked_by: build
+      - id: P27.2
+        given: A spec folder with 3 different errors
+        do: Run the check command on it, and call the check function on it
+        refuted_when: The error lines of the command differ from the errors the function returned
+        checked_by: build
+      - id: P27.3
+        given: A features text with 3 claims and 7 cases
+        do: Call the cases function on the text
+        refuted_when: The returned list does not hold 7 cases, or a case lacks its claim id or its hash
+        checked_by: build
+      - id: P27.4
+        given: A Node program that imports the package and records what is written to standard output
+        do: Call check, cases, verify, claimVerdict and report
+        refuted_when: 1 or more bytes were written to standard output
+        checked_by: build
+      - id: P27.5
+        given: A TypeScript project in strict mode that imports each function in names.library
+        do: Run the TypeScript type check
+        refuted_when: The type check reports 1 or more errors
+        checked_by: build

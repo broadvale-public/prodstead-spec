@@ -34,7 +34,7 @@ order:
   - file: self.yaml
     id: self
     title: prodstead-spec proves itself
-    items: 3
+    items: 4
 names: names.yaml
 plan: plan.yaml
 milestones: ../milestones/index.yaml

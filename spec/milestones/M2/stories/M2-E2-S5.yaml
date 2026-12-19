@@ -1,0 +1,13 @@
+kind: story
+id: M2-E2-S5
+epic: M2-E2
+milestone: M2
+title: "The applyChange function"
+claim: P27
+part: "The function applyChange."
+stores_done: false
+build:
+  - "The export applyChange, with its types. The command change apply calls it."
+how:
+  - "It returns the list of files it wrote and the archive version, or the errors of check."
+refuted_if: "The command change apply and the function applyChange leave different files for the same change."

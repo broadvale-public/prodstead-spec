@@ -12,6 +12,8 @@ delivers:
   - id: P19
   - id: P26
     part: "The change apply command."
+  - id: P27
+    part: "The function applyChange."
 epics:
   - id: M2-E1
     title: "Format version 2"

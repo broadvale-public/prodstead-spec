@@ -2,16 +2,14 @@ kind: story
 id: M2-E1-S5
 epic: M2-E1
 milestone: M2
-title: "The skills and the example in version 2, and the Ruby checker removed"
+title: "The skills and the example in version 2"
 claim: P4
 stores_done: false
 build:
-  - "skills/write-spec/SKILL.md, reference/schemas.md and the notice-board example rewritten for version 2 and the commands of this package."
+  - "skills/write-spec/SKILL.md, reference/schemas.md and the notice-board example rewritten for version 2."
   - "This repo's own spec moved to version 2."
-  - "The Ruby files under skills/write-spec/scripts/ and skills/write-spec/validators/ removed."
 how:
-  - "The skill tells the agent to run the check command of the package. It names no Ruby."
-  - "The Ruby files are removed only after Prodstead loads this package in place of them. Until then they stay and this story is not finished."
+  - "The skill no longer tells the agent to copy names.cases and names.bets from the example."
 out_of_scope:
-  - "Prodstead's own move to this package. That is a change in Prodstead's repo."
-refuted_if: "The skill names a field from names.format.removed_fields as required, or a file under skills/ needs Ruby to run."
+  - "Prodstead's own specs moving to version 2. That is a change in Prodstead's repo."
+refuted_if: "The skill names a field from names.format.removed_fields as required, or the notice-board example holds one."

@@ -18,7 +18,7 @@ them. You do not need Prodstead's code to use them.
 This repo has its own spec, in its own format, in `spec/`. Start at `spec/idea.yaml`, then read the claims in
 `spec/features/`.
 
-- The spec says what prodstead-spec must make true: one tool with no Ruby, a verdict of proven, refuted or not yet
+- The spec says what prodstead-spec must make true: one tool with no Ruby, which is also a library that a platform such as Prodstead imports, a verdict of proven, refuted or not yet
   checked for every case with no Prodstead, a small file for each change, and a format with a version.
 - The spec does not say what is built. Today only the skills and the Ruby checker below exist. The commands `init`,
   `verify`, `report` and `change apply` named in the spec are not written yet.

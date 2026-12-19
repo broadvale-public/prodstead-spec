@@ -1,0 +1,19 @@
+kind: story
+id: M1-E1-S6
+epic: M1-E1
+milestone: M1
+title: "The library a platform imports"
+claim: P27
+part: "The functions check, cases, verify, claimVerdict and report."
+stores_done: false
+build:
+  - "The exports of the package: the functions in names.library but applyChange, with their TypeScript types."
+  - "Each command is a thin wrapper: it reads the arguments, calls the function, prints what it returned, and sets the exit status."
+  - "A test that runs a command and its function on the same spec and compares the results."
+how:
+  - "A function returns data or throws an error with a message. It never ends the process and never prints."
+  - "The cases function is the one place that reads cases from a features text and computes the hash of a case."
+  - "Prodstead imports these functions in place of its Ruby validators, its spec_rules.ts and the case reading in its verifier.ts. That work is in Prodstead's repo."
+out_of_scope:
+  - "The function applyChange. It is M2-E2-S5."
+refuted_if: "The check command and the check function return different errors for the same spec, or a function prints or ends the process."
