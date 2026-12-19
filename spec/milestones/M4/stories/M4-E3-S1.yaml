@@ -1,0 +1,19 @@
+kind: story
+id: M4-E3-S1
+epic: M4-E3
+milestone: M4
+title: "The tests command"
+claim: P29
+part: "The tests command."
+stores_done: false
+build:
+  - "The command tests, with --runner taking an id from names.test_runners and --out taking the folder for the files."
+  - "It reads the spec, finds every build case that no test names, and writes one file for each feature group with one pending test for each such case."
+  - "Each test name holds the case id. Each body holds the given, do and refuted_when text as comments, and the threshold when the case has one."
+  - "It never changes a file that already exists. A case that a test in an existing file already names is skipped."
+  - "A library function writeTests with the same result, which returns the file texts and writes nothing."
+how:
+  - "To find the cases that a test already names, read the test files under --out as text and use caseIdsIn on them, so no runner needs to run."
+  - "Each runner has its own small template. The pending form is it.todo for vitest and jest, the todo option for node:test, pytest.mark.skip for pytest and t.Skip for go."
+  - "Verify already ignores a skipped test, so a pending test leaves its case not yet checked. A test checks that this stays true."
+refuted_if: "A written test name lacks its case id, a pending test gives its case a verdict other than not yet checked, or a second run changes a file."

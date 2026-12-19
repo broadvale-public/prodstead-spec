@@ -34,18 +34,28 @@ items:
   - id: P21
     action: add
     title: The common coding agents get their commands
-    proposition: The command init writes, for each agent in names.agents, the file that agent reads, with the steps to write a spec, to write a change and to write a script for a case. The steps are the text of the skills in this repo.
-    reason: A builder should not paste a skill into each agent by hand.
+    proposition: The command init writes AGENTS.md, and for each agent the builder picks from names.agents, the file that agent reads, with the steps to write a spec, to write a change, to write a script for a case and to fill a pending test. The steps are the text of the skills in this repo. The rule for which files are written is names.agents_rule.
+    reason: A builder should not paste a skill into each agent by hand, and should not get files for agents they do not use.
     cases:
       - id: P21.1
         given: An empty folder
-        do: Run init, then list the files it wrote
-        refuted_when: The file of 1 or more agents in names.agents is missing
+        do: Run init with no --agents flag, then list the files it wrote
+        refuted_when: AGENTS.md is missing, or a file for an agent other than agents-md exists
         checked_by: build
       - id: P21.2
         given: An empty folder
         do: Run init, then read each agent file it wrote
-        refuted_when: An agent file does not name the commands check and verify
+        refuted_when: AGENTS.md or another agent file does not name the commands check and verify
+        checked_by: build
+      - id: P21.3
+        given: An empty folder
+        do: Run init with --agents all, then list the files it wrote
+        refuted_when: The file of 1 or more agents in names.agents is missing
+        checked_by: build
+      - id: P21.4
+        given: A folder with a .cursor/ folder and no spec/ folder
+        do: Run init with no --agents flag, then list the files it wrote
+        refuted_when: AGENTS.md or the file under .cursor/rules/ is missing, or a file for an agent other than agents-md and cursor exists
         checked_by: build
   - id: P22
     action: add
@@ -83,4 +93,30 @@ items:
         given: The worked example of an existing app in this repo, with the example app running and its test results written
         do: Run verify in strict mode on the example folder
         refuted_when: The exit status is not 0, or 1 or more cases have a verdict other than proven
+        checked_by: build
+  - id: P29
+    action: add
+    title: Every build case gets a test to fill in
+    proposition: The command tests writes a pending test for each build case that no test names yet. The test name holds the case id, and the test body holds the given, do and refuted_when text of the case as comments. A pending test gives the case no verdict, so the case stays not yet checked until a person or an agent fills the test. The repo holds a skill that tells an agent how to turn a pending test into a real test.
+    reason: A builder with many cases writes the first test for each by hand today. Writing the skeleton from the case text removes that work, and an agent can fill it, while the verdict still comes from a test that ran.
+    cases:
+      - id: P29.1
+        given: A spec with case P1.1 checked by build, and no test that names P1.1
+        do: Run tests with each runner in names.test_runners, then read the files it wrote
+        refuted_when: For 1 or more runners, no written test has a name that holds P1.1, or the test lacks the refuted_when text of P1.1
+        checked_by: build
+      - id: P29.2
+        given: The pending test that tests wrote for case P1.1 with the vitest runner
+        do: Run the test with vitest, write JUnit XML, then run verify with that file
+        refuted_when: The verdict of P1.1 is anything other than not yet checked
+        checked_by: build
+      - id: P29.3
+        given: A folder where tests has already written a file, and a person has edited that file
+        do: Run tests again, then compare the file with its copy from before
+        refuted_when: The file differs
+        checked_by: build
+      - id: P29.4
+        given: The package installed from npm
+        do: List the files under skills/write-tests/ in the package, then read the agent files init writes
+        refuted_when: SKILL.md is missing, or an agent file does not name the command tests
         checked_by: build

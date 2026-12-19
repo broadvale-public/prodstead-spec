@@ -1,0 +1,11 @@
+kind: epic
+id: M4-E3
+milestone: M4
+title: "Tests from cases"
+goal: "A builder gets a pending test for each build case, and an agent fills it, while the verdict still comes from a test that ran."
+stores_done: false
+stories:
+  - id: M4-E3-S1
+    file: "../stories/M4-E3-S1.yaml"
+  - id: M4-E3-S2
+    file: "../stories/M4-E3-S2.yaml"

@@ -1,0 +1,16 @@
+kind: story
+id: M4-E3-S2
+epic: M4-E3
+milestone: M4
+title: "A skill that tells an agent how to fill a pending test"
+claim: P29
+part: "The write-tests skill."
+stores_done: false
+build:
+  - "skills/write-tests/SKILL.md, shipped in the package under names.package_files."
+  - "The steps: run tests, open one pending test, set up the given, do the do, assert that the refuted_when observation is not seen, remove the pending mark, run the test, then run verify and read the verdict."
+  - "The agent files that init writes name the command tests and point to this skill."
+how:
+  - "The skill says the test must fail when the code shows the refuted_when observation. An assertion that cannot fail is not a test."
+  - "The skill says to keep the case id in the test name, and never to change the case text to make a test pass. A case that is wrong is changed with a change file."
+refuted_if: "The skill file is missing from the package, or an agent file written by init does not name the command tests."

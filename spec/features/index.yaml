@@ -30,7 +30,7 @@ order:
   - file: start.yaml
     id: start
     title: Starting
-    items: 4
+    items: 5
   - file: self.yaml
     id: self
     title: prodstead-spec proves itself

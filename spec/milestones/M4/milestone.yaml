@@ -9,6 +9,7 @@ delivers:
   - id: P21
   - id: P22
   - id: P23
+  - id: P29
   - id: P26
     part: "The init command."
 epics:
@@ -18,3 +19,6 @@ epics:
   - id: M4-E2
     title: "An existing app"
     file: epics/E2.yaml
+  - id: M4-E3
+    title: "Tests from cases"
+    file: epics/E3.yaml

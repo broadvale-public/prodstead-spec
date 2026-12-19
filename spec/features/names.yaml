@@ -16,7 +16,9 @@ names:
       present_when: The file for that stage exists under spec/design/.
   commands:
     - id: init
-      does: Writes a spec that passes check into an empty folder, and the command files for the agents in names.agents.
+      does: Writes a spec that passes check into an empty folder, and the command files for the agents in names.agents that the builder picks.
+    - id: tests
+      does: Writes a pending test for each build case that no test names yet, in the runner the builder picks from names.test_runners. It never changes a test file that already exists.
     - id: check
       does: Validates the spec, or the spec with one change laid over it. It only reads.
     - id: verify
@@ -94,13 +96,40 @@ names:
       when: The spec is not valid, a case is refuted, a strict run has a case that is not yet checked and not accepted, or a test names a case id that is not in the spec.
     - status: 2
       when: The command was called with arguments it does not know.
+  agents_rule: Init writes AGENTS.md always, because many agents read it. It writes the other files for the agents named with --agents, or for each agent whose folder already exists. --agents all writes every file in names.agents.
   agents:
+    - id: agents-md
+      file: AGENTS.md
+      read_by: Codex, Amp, Jules, opencode, Zed, Aider and other agents that read AGENTS.md
     - id: claude-code
       file: .claude/commands/
-    - id: codex
-      file: AGENTS.md
     - id: cursor
       file: .cursor/rules/
+    - id: gemini-cli
+      file: .gemini/commands/
+    - id: github-copilot
+      file: .github/prompts/
+    - id: windsurf
+      file: .windsurf/workflows/
+    - id: cline
+      file: .clinerules/
+    - id: kiro
+      file: .kiro/steering/
+    - id: roo-code
+      file: .roo/commands/
+    - id: opencode
+      file: .opencode/command/
+  test_runners:
+    - id: vitest
+      writes: A .test.ts file with it.todo for each case.
+    - id: jest
+      writes: A .test.ts file with it.todo for each case.
+    - id: node
+      writes: A .test.mjs file for node:test with a test marked todo for each case.
+    - id: pytest
+      writes: A test_*.py file with a test marked skip for each case.
+    - id: go
+      writes: A _test.go file with a test that calls t.Skip for each case.
   format:
     version_key: format
     first_version: prodstead-spec/2

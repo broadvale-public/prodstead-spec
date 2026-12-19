@@ -6,9 +6,10 @@ title: "Command files for the coding agents"
 claim: P21
 stores_done: false
 build:
-  - "For each agent in names.agents, the file that agent reads, written by init."
-  - "Each file holds the steps to write a spec, to write a change and to write a script, taken from the skills in this repo."
+  - "Init writes AGENTS.md always, and the file of each other agent in names.agents by names.agents_rule: the agents named with --agents, or each agent whose folder already exists. --agents all writes them all."
+  - "Each file holds the steps to write a spec, to write a change, to write a script and to fill a pending test, taken from the skills in this repo."
 how:
   - "The skill files are already in the package from M1-E1-S8. Init reads them from there, so there is one source."
   - "When an agent file already exists, init adds a marked section and leaves the rest as it is."
-refuted_if: "After init the file of an agent in names.agents is missing, or a file does not name the check and verify commands."
+  - "Check each path in names.agents against that agent's current docs when building. If a path is wrong, stop and write it in .work/m4-build/questions.md, so the spec is fixed first."
+refuted_if: "After init AGENTS.md is missing, a picked agent file is missing, a file for an agent nobody picked is written, or a file does not name the check and verify commands."
