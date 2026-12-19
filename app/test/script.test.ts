@@ -372,6 +372,49 @@ test("check --scripts lists a stale script and a missing case is an error", () =
   }
 });
 
+test("P15.1 verifier cases against a fixed server stay the same over 20 runs", async () => {
+  const dir = fresh();
+  const server = await serve(dir, {
+    "/one": { body: "fixed one" },
+    "/two": { body: "fixed two" },
+  });
+  try {
+    writeBuildSpec(dir, [
+      { id: "P1", title: "Build", cases: [{ id: "P1.1", checker: "build" }] },
+      {
+        id: "P2",
+        title: "Board",
+        cases: [
+          { id: "P2.2", checker: "verifier" },
+          { id: "P2.1", checker: "verifier" },
+        ],
+      },
+      { id: "P3", title: "Probe", cases: [{ id: "P3.1", checker: "probe" }] },
+    ]);
+    writeScript(dir, "P2.1", "  - method: GET\n    path: /one");
+    writeScript(dir, "P2.2", "  - method: GET\n    path: /two");
+    const results = path.join(dir, "results.xml");
+    writeFileSync(results, junit([{ name: "P1.1 from the build", status: "passed" }]));
+    const seen: string[] = [];
+    for (let n = 0; n < 20; n += 1) {
+      writeFileSync(server.log, "");
+      const cli = runCli(["verify", "--target", server.url, results], dir);
+      assert.equal(cli.code, 0, cli.err);
+      const file = JSON.parse(readFileSync(path.join(dir, ".prodstead", "verdicts.json"), "utf8")) as VerdictFile;
+      seen.push(JSON.stringify({ cases: file.cases, claims: file.claims }));
+      assert.equal(readFileSync(server.log, "utf8"), "GET /one\nGET /two\n");
+    }
+    assert.equal(new Set(seen).size, 1);
+    const rows = JSON.parse(seen[0] ?? "{}") as { cases: Array<{ id: string; verdict: string }> };
+    assert.equal(rows.cases.find((row) => row.id === "P2.1")?.verdict, "proven");
+    assert.equal(rows.cases.find((row) => row.id === "P2.2")?.verdict, "proven");
+    assert.equal(rows.cases.find((row) => row.id === "P3.1")?.verdict, "not yet checked");
+  } finally {
+    await server.stop();
+    removeCopy(dir);
+  }
+});
+
 test("a step that times out leaves the case not yet checked", async () => {
   const dir = fresh();
   const server = await serve(dir, { "/board": { hang: true } });
