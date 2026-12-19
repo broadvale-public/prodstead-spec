@@ -359,6 +359,10 @@ const setups: Record<string, Apply> = {
   runtimeSecret: (dir) => edit(dir, "runtime.yaml", "secrets: []", "secrets: [apiKey]"),
   runtimeNotMap: (dir) => writeRel(dir, "runtime.yaml", "- just a list\n"),
   runtimeParse: (dir) => writeRel(dir, "runtime.yaml", "units: [\n"),
+  claimsRow: (dir) => {
+    writeRel(dir, "spec/changes/bad/change.yaml", "id: bad\nsentence: A bad claims row\nstatus: draft\n");
+    writeRel(dir, "spec/changes/bad/claims.yaml", "items:\n  - action: change\n");
+  },
 };
 
 const keyToSetup: Record<CheckMessageId, string> = {
@@ -390,6 +394,7 @@ const keyToSetup: Record<CheckMessageId, string> = {
   checkersEmpty: "checkersEmpty",
   vagueEmpty: "vagueEmpty",
   vagueRemoved: "vagueRemoved",
+  claimsRow: "claimsRow",
   noCases: "noCases",
   notACase: "notACase",
   caseId: "caseId",

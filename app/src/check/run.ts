@@ -1,4 +1,4 @@
-import { cpSync, existsSync, mkdirSync, mkdtempSync, readFileSync, readdirSync, rmSync, statSync } from "node:fs";
+import { cpSync, existsSync, mkdtempSync, readFileSync, readdirSync, rmSync, statSync } from "node:fs";
 import { tmpdir } from "node:os";
 import path from "node:path";
 import { parse } from "yaml";
@@ -16,10 +16,10 @@ import { validateResearch } from "./research.js";
 import { validateRuntime } from "./runtime.js";
 import { validateStories } from "./stories.js";
 import { validateUi } from "./ui.js";
+import { applyClaims, overlayChange } from "../change/claims.js";
 
 const LAYOUT_TOP = ["spec", "app", "runtime.yaml", "business", "README.md", "CLAUDE.md", "AGENTS.md", ".gitignore"];
 const REPO_FILES = ["LICENSE"];
-const WORKING = [".merged", "preview", "screenshots"];
 const SKIP_COPY = ["changes", "archive"];
 
 export type CheckResult = {
@@ -51,7 +51,8 @@ export function check(targetInput: string, options?: { change?: string; addon?: 
     if (options?.change) {
       const changeDir = path.join(located.specDir, "changes", options.change);
       if (existsSync(changeDir) && statSync(changeDir).isDirectory()) {
-        overlay(changeDir, tmp);
+        overlayChange(changeDir, tmp);
+        applyClaims(tmp, changeDir, errors);
         notes.push(fill(checkNotes.overlaid, { id: options.change }));
       } else {
         errors.push(fault(changeDir, "missingPath", { path: changeDir }));
@@ -142,26 +143,6 @@ function layoutAndRuntime(appDir: string, errors: SpecError[], warnings: string[
   const runtime = path.join(appDir, "runtime.yaml");
   if (existsSync(runtime) && statSync(runtime).isFile()) errors.push(...validateRuntime(runtime));
   else warnings.push(checkWarnings.noRuntime);
-}
-
-function overlay(changeDir: string, tmp: string): void {
-  const walk = (dir: string): void => {
-    for (const name of readdirSync(dir)) {
-      const full = path.join(dir, name);
-      const rel = path.relative(changeDir, full);
-      if (statSync(full).isDirectory()) {
-        walk(full);
-        continue;
-      }
-      if (!statSync(full).isFile()) continue;
-      if (rel === "change.yaml" || path.basename(rel) === ".DS_Store") continue;
-      if (WORKING.includes(rel.split(path.sep)[0] ?? "")) continue;
-      const dest = path.join(tmp, rel);
-      mkdirSync(path.dirname(dest), { recursive: true });
-      cpSync(full, dest);
-    }
-  };
-  walk(changeDir);
 }
 
 function countCases(root: string): number {
