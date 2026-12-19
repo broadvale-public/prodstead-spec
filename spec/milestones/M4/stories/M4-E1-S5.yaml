@@ -1,0 +1,15 @@
+kind: story
+id: M4-E1-S5
+epic: M4-E1
+milestone: M4
+title: "The CI step works in any repo"
+claim: P22
+build:
+  - "The step finds the command in this order: the PRODSTEAD_CLI variable, the built command of this repo when it exists, and else the published package at the version written in action.yml, run with npx."
+  - "The release steps set that version in action.yml and tag the commit vX.Y.Z, so uses with the tag runs the same version."
+  - "The flag init --ci writes .github/workflows/prodstead-spec.yml. It checks out the code, sets up Node, runs a test command, and runs the step with the result file."
+how:
+  - "The test command and the result file path in the workflow are placeholders with a comment, because init cannot know the project's test runner. Init prints that they need editing."
+  - "Init --ci refuses to change a workflow file that already exists."
+  - "The test for P22.4 copies the action folder alone into a temp repo and uses a packed tarball of the package in place of the registry, so it needs no network."
+refuted_if: "The step fails in a repo that is not this repo, runs another package version than its tag, or init --ci writes no workflow."

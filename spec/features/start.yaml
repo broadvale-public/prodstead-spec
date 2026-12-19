@@ -53,7 +53,7 @@ items:
   - id: P22
     action: add
     title: A CI step fails a pull request that refutes a case
-    proposition: The repo ships one CI step for GitHub Actions. It runs check, then verify in strict mode with the test results of the job, and writes the report into the job summary.
+    proposition: The repo ships one CI step for GitHub Actions. It runs check, then verify in strict mode with the test results of the job, and writes the report into the job summary. It works in any repo that names it with uses, and runs the package version of the release it is pinned to. The command init --ci writes a workflow that runs the job's tests and then this step.
     reason: A verdict nobody runs on each change does not stop a stale spec.
     cases:
       - id: P22.1
@@ -70,6 +70,16 @@ items:
         given: A repo with the CI step, and a pull request in which every case is proven
         do: Let the CI job run, then read the job summary
         refuted_when: The job fails, or the summary lacks a line for 1 or more cases
+        checked_by: build
+      - id: P22.4
+        given: A repo that is not this repo, with a valid spec, a result file in which every case is proven, and a workflow that names the step with uses and a release tag
+        do: Run the step as that workflow does, with no app/dist folder of this repo present
+        refuted_when: The step fails, or it runs a package version other than the one of the release tag
+        checked_by: build
+      - id: P22.5
+        given: An empty folder
+        do: Run init with --ci, then read .github/workflows/prodstead-spec.yml
+        refuted_when: The file is missing, does not name the step with uses and a release tag, or has no line for the test command
         checked_by: build
   - id: P23
     action: add

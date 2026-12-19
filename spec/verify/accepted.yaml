@@ -21,3 +21,9 @@ cases:
   - id: P24.3
     person: grok-build
     reason: This session does not push, so the CI job result for this commit is not known yet.
+  - id: P22.4
+    person: claude
+    reason: The CI step for other repos is not built yet.
+  - id: P22.5
+    person: claude
+    reason: The CI step for other repos is not built yet.
