@@ -1,0 +1,23 @@
+{
+  "$schema": "http://json-schema.org/draft-07/schema",
+  "$id": "https://prodstead.dev/spec/accept.schema.json",
+  "title": "accept file",
+  "type": "object",
+  "additionalProperties": true,
+  "required": ["cases"],
+  "properties": {
+    "cases": {
+      "type": "array",
+      "items": {
+        "type": "object",
+        "additionalProperties": true,
+        "required": ["id", "person", "reason"],
+        "properties": {
+          "id": { "type": "string", "minLength": 1 },
+          "person": { "type": "string", "minLength": 1 },
+          "reason": { "type": "string", "minLength": 1 }
+        }
+      }
+    }
+  }
+}

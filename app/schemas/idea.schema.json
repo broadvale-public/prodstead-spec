@@ -1,0 +1,62 @@
+{
+  "$schema": "http://json-schema.org/draft-07/schema",
+  "$id": "https://prodstead.dev/spec/idea.schema.json",
+  "title": "idea",
+  "type": "object",
+  "additionalProperties": true,
+  "required": ["kind", "problem", "who", "outcome", "how_a_claim_is_written", "constraints", "non_goals", "bets", "unknowns", "next"],
+  "properties": {
+    "kind": { "const": "idea" },
+    "format": { "type": "string" },
+    "problem": { "type": "string", "minLength": 1 },
+    "outcome": { "type": "string", "minLength": 1 },
+    "how_a_claim_is_written": { "type": "string", "minLength": 1 },
+    "next": { "type": "string", "minLength": 1 },
+    "who": {
+      "type": "array",
+      "minItems": 1,
+      "items": {
+        "type": "object",
+        "additionalProperties": true,
+        "required": ["id", "who", "needs"],
+        "properties": {
+          "id": { "type": "string", "minLength": 1 },
+          "who": { "type": "string", "minLength": 1 },
+          "needs": { "type": "string", "minLength": 1 }
+        }
+      }
+    },
+    "constraints": { "type": "array", "minItems": 1, "items": { "type": "string", "minLength": 1 } },
+    "non_goals": { "type": "array", "minItems": 1, "items": { "type": "string", "minLength": 1 } },
+    "bets": {
+      "type": "array",
+      "minItems": 1,
+      "items": {
+        "type": "object",
+        "additionalProperties": true,
+        "required": ["id", "bet", "features", "metric", "source", "kill_if", "review_by"],
+        "properties": {
+          "id": { "type": "string" },
+          "bet": { "type": "string", "minLength": 1 },
+          "features": { "type": "array", "items": { "type": "string" } },
+          "metric": { "type": "string", "minLength": 1 },
+          "source": { "type": "string" },
+          "kill_if": { "type": "string", "minLength": 1 },
+          "review_by": { "type": "string" }
+        }
+      }
+    },
+    "unknowns": {
+      "type": "array",
+      "items": {
+        "type": "object",
+        "additionalProperties": true,
+        "required": ["id", "question"],
+        "properties": {
+          "id": { "type": "string" },
+          "question": { "type": "string" }
+        }
+      }
+    }
+  }
+}

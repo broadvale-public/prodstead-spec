@@ -1,0 +1,21 @@
+{
+  "$schema": "http://json-schema.org/draft-07/schema",
+  "$id": "https://prodstead.dev/spec/story.schema.json",
+  "title": "story",
+  "type": "object",
+  "additionalProperties": true,
+  "required": ["kind", "id", "epic", "milestone", "title", "claim", "build", "how", "refuted_if"],
+  "properties": {
+    "kind": { "const": "story" },
+    "id": { "type": "string" },
+    "epic": { "type": "string" },
+    "milestone": { "type": "string" },
+    "title": { "type": "string", "minLength": 1 },
+    "claim": { "type": "string" },
+    "part": { "type": "string" },
+    "build": { "type": "array", "minItems": 1, "items": { "type": "string", "minLength": 1 } },
+    "how": { "type": "array", "minItems": 1, "items": { "type": "string", "minLength": 1 } },
+    "out_of_scope": { "type": "array", "items": { "type": "string" } },
+    "refuted_if": { "type": "string", "minLength": 1 }
+  }
+}

@@ -1,0 +1,13 @@
+{
+  "$schema": "http://json-schema.org/draft-07/schema",
+  "$id": "https://prodstead.dev/spec/plan.schema.json",
+  "title": "plan",
+  "type": "object",
+  "additionalProperties": true,
+  "required": ["kind"],
+  "properties": {
+    "kind": { "const": "plan" },
+    "note": { "type": "string" },
+    "see": { "type": "string" }
+  }
+}
