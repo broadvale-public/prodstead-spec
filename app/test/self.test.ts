@@ -1,7 +1,8 @@
 import assert from "node:assert/strict";
 import { execFileSync } from "node:child_process";
 import { createServer } from "node:net";
-import { mkdirSync, readdirSync, readFileSync, writeFileSync } from "node:fs";
+import { mkdirSync, mkdtempSync, readdirSync, readFileSync, writeFileSync } from "node:fs";
+import { tmpdir } from "node:os";
 import path from "node:path";
 import test from "node:test";
 import { checkMessages } from "../src/messages.js";
@@ -127,7 +128,7 @@ function writeOfflineChange(dir: string): void {
   writeFileSync(path.join(folder, "claims.yaml"), OFFLINE_CHANGE);
 }
 
-test("P26.1 check, verify, report and change apply exit 0 with the network off", () => {
+test("P26.1 check, verify, report, change apply and init exit 0 with the network off", () => {
   const dir = copyExample();
   try {
     const preload = networkOff(dir);
@@ -143,12 +144,19 @@ test("P26.1 check, verify, report and change apply exit 0 with the network off",
     assert.match(reportRun.out, /^P1\t/m);
     const applyRun = runOff(["change", "apply", "offline", dir], dir, preload);
     assert.equal(applyRun.code, 0, applyRun.err);
+    const empty = mkdtempSync(path.join(tmpdir(), "prodstead-spec-init-off-"));
+    try {
+      const initRun = runOff(["init", empty], empty, preload);
+      assert.equal(initRun.code, 0, initRun.err);
+    } finally {
+      removeCopy(empty);
+    }
   } finally {
     removeCopy(dir);
   }
 });
 
-test("P26.2 check, verify, report and change apply make no outbound request", async () => {
+test("P26.2 init, check, verify, report and change apply make no outbound request", async () => {
   const hits: string[] = [];
   const server = createServer((socket) => {
     hits.push("hit");
@@ -176,6 +184,12 @@ test("P26.2 check, verify, report and change apply make no outbound request", as
     const cli = path.join(repoRoot, "app/dist/src/cli.js");
     for (const args of [["check", dir], ["verify", results], ["report"], ["change", "apply", "offline", dir]]) {
       execFileSync(process.execPath, [cli, ...args], { cwd: dir, env, stdio: "pipe" });
+    }
+    const empty = mkdtempSync(path.join(tmpdir(), "prodstead-spec-init-proxy-"));
+    try {
+      execFileSync(process.execPath, [cli, "init", empty], { cwd: empty, env, stdio: "pipe" });
+    } finally {
+      removeCopy(empty);
     }
     assert.deepEqual(hits, []);
   } finally {
