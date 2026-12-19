@@ -1,12 +1,13 @@
 import assert from "node:assert/strict";
 import { execFileSync } from "node:child_process";
-import { mkdirSync, mkdtempSync, readFileSync, writeFileSync } from "node:fs";
+import { chmodSync, mkdirSync, mkdtempSync, readdirSync, readFileSync, statSync, writeFileSync } from "node:fs";
 import { tmpdir } from "node:os";
 import path from "node:path";
 import test from "node:test";
+import { fileURLToPath } from "node:url";
 import { report } from "../src/report.js";
 import { VERDICT_FORMAT, type VerdictFile } from "../src/types.js";
-import { verify } from "../src/verify.js";
+import { verdictFile, verify } from "../src/verify.js";
 import { runCli } from "./cli-run.js";
 import { removeCopy } from "./mutate.js";
 import { junit, manyClaims, tap, writeBuildSpec, type MiniClaim } from "./spec-files.js";
@@ -454,6 +455,148 @@ function reportFile(): VerdictFile {
   return { format: VERDICT_FORMAT, commit: "abc", target: "", probe: "", cases, claims };
 }
 
+test("P27.7 verify takes a commit id and writes no file in a read-only folder that is not a git repo", () => {
+  const root = mkdtempSync(path.join(tmpdir(), "prodstead-spec-readonly-"));
+  const dir = path.join(root, "app");
+  try {
+    writeBuildSpec(dir, [{ id: "P1", title: "One claim", cases: [{ id: "P1.1" }] }]);
+    const results = path.join(dir, "results.xml");
+    writeFileSync(results, junit([{ name: "P1.1 ok", status: "passed" }]));
+    const runner = path.join(root, "run.mjs");
+    const preload = path.join(root, "preload.mjs");
+    const verifyModule = repoModule();
+    writeFileSync(preload, preloadText());
+    writeFileSync(runner, runnerText(verifyModule));
+    lockTree(dir);
+    const before = tree(dir);
+    const out = execFileSync(process.execPath, ["--import", preload, runner, dir, results, "given-commit-id"], {
+      cwd: root,
+      encoding: "utf8",
+      stdio: ["ignore", "pipe", "pipe"],
+    });
+    assert.equal(out.trim(), "given-commit-id");
+    assert.deepEqual(tree(dir), before);
+  } finally {
+    unlockTree(dir);
+    removeCopy(root);
+  }
+});
+
+test("P27.8 verify proves P1.1 from a TAP result held in memory", () => {
+  const dir = tempSpec([{ id: "P1", title: "One claim", cases: [{ id: "P1.1" }] }]);
+  try {
+    const text = tap([{ name: "P1.1 the row is present", status: "passed" }]);
+    const result = verify({
+      dir,
+      commit: "memory",
+      results: [{ name: "held in memory", text }],
+    });
+    assert.equal(row(result.verdict, "P1.1")?.verdict, "proven");
+  } finally {
+    removeCopy(dir);
+  }
+});
+
+test("P27.9 verdictFile matches the file the verify command writes", () => {
+  const dir = tempSpec([{ id: "P1", title: "One claim", cases: [{ id: "P1.1" }] }]);
+  try {
+    execFileSync("git", ["init"], { cwd: dir, stdio: "ignore" });
+    execFileSync("git", ["config", "user.email", "dev@example.com"], { cwd: dir });
+    execFileSync("git", ["config", "user.name", "Dev"], { cwd: dir });
+    execFileSync("git", ["add", "."], { cwd: dir, stdio: "ignore" });
+    execFileSync("git", ["commit", "-m", "start"], { cwd: dir, stdio: "ignore" });
+    const commit = execFileSync("git", ["rev-parse", "HEAD"], { cwd: dir, encoding: "utf8" }).trim();
+    const file = path.join(dir, "results.xml");
+    writeFileSync(file, junit([{ name: "P1.1 ok", status: "passed" }]));
+    const result = verify({
+      dir,
+      results: [file],
+      commit,
+      target: "https://example.test",
+      probe: "https://probe.test",
+    });
+    const text = verdictFile(result);
+    const cli = runCli(["verify", "--target", "https://example.test", "--probe", "https://probe.test", file], dir);
+    assert.equal(cli.code, 0, cli.err);
+    const written = readFileSync(path.join(dir, ".prodstead", "verdicts.json"), "utf8");
+    assert.equal(text, written);
+  } finally {
+    removeCopy(dir);
+  }
+});
+
+function repoModule(): string {
+  return path.join(path.dirname(fileURLToPath(import.meta.url)), "../src/verify.js");
+}
+
+function runnerText(verifyModule: string): string {
+  return `const { verify } = await import(${JSON.stringify(verifyModule)});
+globalThis.__arm = true;
+const result = verify({ dir: process.argv[2], results: [process.argv[3]], commit: process.argv[4] });
+if (result.verdict.commit !== process.argv[4]) process.exit(2);
+process.stdout.write(result.verdict.commit + "\\n");
+`;
+}
+
+function preloadText(): string {
+  return `import child_process from "node:child_process";
+import fs from "node:fs";
+globalThis.__arm = false;
+const wrap = (orig, label) => function(...args) {
+  if (globalThis.__arm) throw new Error(label);
+  return orig.apply(this, args);
+};
+for (const name of ["execFile", "execFileSync", "exec", "execSync", "spawn", "spawnSync", "fork"]) {
+  child_process[name] = wrap(child_process[name], "ran a program");
+}
+for (const name of ["writeFileSync", "mkdirSync", "appendFileSync", "rmSync", "copyFileSync", "renameSync"]) {
+  fs[name] = wrap(fs[name], "wrote a file");
+}
+`;
+}
+
+function tree(dir: string): string[] {
+  const out: string[] = [];
+  const walk = (folder: string): void => {
+    for (const name of readdirSync(folder).sort()) {
+      const full = path.join(folder, name);
+      const rel = path.relative(dir, full);
+      out.push(rel);
+      if (statSync(full).isDirectory()) walk(full);
+    }
+  };
+  walk(dir);
+  return out;
+}
+
+function lockTree(dir: string): void {
+  const mark = (folder: string): void => {
+    for (const name of readdirSync(folder)) {
+      const full = path.join(folder, name);
+      if (statSync(full).isDirectory()) mark(full);
+      else chmodSync(full, 0o444);
+    }
+    chmodSync(folder, 0o555);
+  };
+  mark(dir);
+}
+
+function unlockTree(dir: string): void {
+  const mark = (folder: string): void => {
+    try {
+      chmodSync(folder, 0o755);
+    } catch {
+      return;
+    }
+    for (const name of readdirSync(folder)) {
+      const full = path.join(folder, name);
+      if (statSync(full).isDirectory()) mark(full);
+      else chmodSync(full, 0o644);
+    }
+  };
+  mark(dir);
+}
+
 test("P16.1 report prints 106 lines that start with an id", () => {
   const text = report(reportFile(), "text");
   const lines = text.split("\n").filter((line) => /^P\d+(\.\d+)?\t/.test(line));
@@ -472,7 +615,8 @@ test("P16.3 markdown report changes no file", () => {
   try {
     const file = path.join(dir, "results.xml");
     writeFileSync(file, junit([{ name: "P1.1 ok", status: "passed" }]));
-    verify({ dir, results: [file] });
+    const made = runCli(["verify", file], dir);
+    assert.equal(made.code, 0, made.err);
     const verdictPath = path.join(dir, ".prodstead", "verdicts.json");
     const before = readFileSync(verdictPath, "utf8");
     const cli = runCli(["report", "--markdown", verdictPath], dir);

@@ -15,4 +15,4 @@ export {
   type VerdictFile,
 } from "./types.js";
 export { claimVerdict } from "./verdict.js";
-export { verify, type VerifyInput, type VerifyResult } from "./verify.js";
+export { verdictFile, verify, type ResultSource, type VerifyInput, type VerifyResult } from "./verify.js";

@@ -8,7 +8,7 @@ import { cases } from "../src/cases.js";
 import { check } from "../src/check/run.js";
 import { report } from "../src/report.js";
 import { claimVerdict } from "../src/verdict.js";
-import { verify } from "../src/verify.js";
+import { verdictFile, verify } from "../src/verify.js";
 import { runCli } from "./cli-run.js";
 import { copyExample, edit, removeCopy, repoRoot } from "./mutate.js";
 import { junit, writeBuildSpec } from "./spec-files.js";
@@ -130,7 +130,8 @@ test("P27.4 check, cases, verify, claimVerdict and report write nothing", () => 
     try {
       check(dir);
       cases(featuresText);
-      const result = verify({ dir, results: [file] });
+      const result = verify({ dir, results: [file], commit: "quiet" });
+      verdictFile(result);
       claimVerdict(result.verdict.cases.map((row) => row.verdict));
       report(result.verdict, "text");
       report(result.verdict, "markdown");
@@ -151,8 +152,8 @@ test("P27.5 a strict TypeScript project imports the library", () => {
     let rel = path.relative(dir, target).replaceAll("\\", "/");
     if (!rel.startsWith(".")) rel = `./${rel}`;
     writeFileSync(path.join(dir, "package.json"), "{ \"type\": \"module\" }\n");
-    writeFileSync(path.join(dir, "probe.ts"), `import { check, cases, verify, claimVerdict, report } from ${JSON.stringify(rel)};
-export const api = { check, cases, verify, claimVerdict, report };
+    writeFileSync(path.join(dir, "probe.ts"), `import { check, cases, verify, verdictFile, claimVerdict, report } from ${JSON.stringify(rel)};
+export const api = { check, cases, verify, verdictFile, claimVerdict, report };
 `);
     writeFileSync(path.join(dir, "tsconfig.json"), JSON.stringify({
       compilerOptions: {

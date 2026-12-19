@@ -1,5 +1,4 @@
-import { execFileSync } from "node:child_process";
-import { existsSync, mkdirSync, readFileSync, statSync, writeFileSync } from "node:fs";
+import { existsSync, readFileSync, statSync } from "node:fs";
 import path from "node:path";
 import { caseIdsIn, readSpec, specDirectory } from "./cases.js";
 import { readYaml } from "./load.js";
@@ -10,12 +9,15 @@ import { SpecToolError, VERDICT_FORMAT, type CaseVerdict, type ClaimVerdictRow, 
 import { embed, fill, isMap } from "./util.js";
 import { caseNumber, claimNumber, claimVerdict } from "./verdict.js";
 
+export type ResultSource = string | { name: string; text: string };
+
 export type VerifyInput = {
   dir: string;
-  results: string[];
+  results: ResultSource[];
   strict?: boolean;
   target?: string;
   probe?: string;
+  commit?: string;
 };
 
 export type VerifyResult = {
@@ -32,7 +34,7 @@ export function verify(input: VerifyInput): VerifyResult {
   const specDir = specDirectory(dir);
   const spec = readSpec(dir);
   const known = new Set(spec.cases.map((item) => item.id));
-  const tests = input.results.flatMap((file) => readResult(path.resolve(file)));
+  const tests = input.results.flatMap((source) => readResult(source));
   const problems: string[] = [];
   const notes: string[] = [];
   const accepted = input.strict ? readAccept(specDir, known, problems) : new Map<string, Acceptance>();
@@ -90,7 +92,7 @@ export function verify(input: VerifyInput): VerifyResult {
     }
   }
 
-  const commit = gitCommit(dir);
+  const commit = input.commit ?? "";
   if (commit === "") notes.push(verifyMessages.emptyCommit);
   const verdict: VerdictFile = {
     format: VERDICT_FORMAT,
@@ -100,10 +102,11 @@ export function verify(input: VerifyInput): VerifyResult {
     cases: caseRows,
     claims: claimRows,
   };
-  const outDir = path.join(dir, ".prodstead");
-  mkdirSync(outDir, { recursive: true });
-  writeFileSync(path.join(outDir, "verdicts.json"), serialize(verdict));
   return { verdict, problems, notes, exitStatus: problems.length === 0 ? 0 : 1 };
+}
+
+export function verdictFile(result: VerifyResult): string {
+  return serialize(result.verdict);
 }
 
 function buildVerdict(id: string, tests: TestResult[]): CaseVerdict["verdict"] {
@@ -113,14 +116,19 @@ function buildVerdict(id: string, tests: TestResult[]): CaseVerdict["verdict"] {
   return "not yet checked";
 }
 
-function readResult(filePath: string): TestResult[] {
+function readResult(source: ResultSource): TestResult[] {
+  if (typeof source !== "string") return parseResult(source.name, source.text);
+  const filePath = path.resolve(source);
   if (!existsSync(filePath) || !statSync(filePath).isFile()) {
     throw new SpecToolError(fill(verifyMessages.missingResult, { path: filePath }));
   }
-  const text = readFileSync(filePath, "utf8");
+  return parseResult(filePath, readFileSync(filePath, "utf8"));
+}
+
+function parseResult(name: string, text: string): TestResult[] {
   if (looksLikeJunit(text)) return parseJunit(text);
   if (looksLikeTap(text)) return parseTap(text);
-  throw new SpecToolError(fill(verifyMessages.notResult, { path: filePath }));
+  throw new SpecToolError(fill(verifyMessages.notResult, { path: name }));
 }
 
 function readAccept(specDir: string, known: Set<string>, problems: string[]): Map<string, Acceptance> {
@@ -152,18 +160,6 @@ function readAccept(specDir: string, known: Set<string>, problems: string[]): Ma
     if (person !== "" && reason !== "" && known.has(id)) found.set(id, { person, reason });
   }
   return found;
-}
-
-function gitCommit(dir: string): string {
-  try {
-    return execFileSync("git", ["rev-parse", "HEAD"], {
-      cwd: dir,
-      encoding: "utf8",
-      stdio: ["ignore", "pipe", "ignore"],
-    }).trim();
-  } catch {
-    return "";
-  }
 }
 
 function serialize(file: VerdictFile): string {

@@ -1,10 +1,11 @@
 #!/usr/bin/env node
-import { existsSync, readFileSync, statSync } from "node:fs";
+import { execFileSync } from "node:child_process";
+import { existsSync, mkdirSync, readFileSync, statSync, writeFileSync } from "node:fs";
 import path from "node:path";
 import { check } from "./check/run.js";
 import { report } from "./report.js";
 import { SpecToolError, type VerdictFile } from "./types.js";
-import { verify } from "./verify.js";
+import { verdictFile, verify } from "./verify.js";
 
 const USAGE = [
   "usage: prodstead-spec check <app folder | spec root> [--change <id>]",
@@ -81,7 +82,11 @@ function runVerify(args: string[]): void {
   }
   if (files.length === 0) failUsage();
   try {
-    const result = verify({ dir: process.cwd(), results: files, strict, target, probe });
+    const dir = path.resolve(process.cwd());
+    const result = verify({ dir, results: files, strict, target, probe, commit: gitCommit(dir) });
+    const outDir = path.join(dir, ".prodstead");
+    mkdirSync(outDir, { recursive: true });
+    writeFileSync(path.join(outDir, "verdicts.json"), verdictFile(result));
     for (const line of result.notes) console.log(`note: ${line}`);
     if (result.exitStatus === 0) {
       console.log("ok");
@@ -125,6 +130,18 @@ function runReport(args: string[]): void {
     const message = error instanceof Error ? error.message : String(error);
     console.error(`error: ${message}`);
     process.exit(1);
+  }
+}
+
+function gitCommit(dir: string): string {
+  try {
+    return execFileSync("git", ["rev-parse", "HEAD"], {
+      cwd: dir,
+      encoding: "utf8",
+      stdio: ["ignore", "pipe", "ignore"],
+    }).trim();
+  } catch {
+    return "";
   }
 }
 
