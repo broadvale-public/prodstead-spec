@@ -7,7 +7,7 @@ steps:
     headers:
       content-type: application/json
       x-role: admin
-    body: '{"title":"Office closed {{run_id}}","body":"Closed","end":"2099-01-01"}'
+    body: '{"title":"Office closed {{run_id}}","body":"Closed","end":"{{today+30d}}"}'
   - method: GET
     path: /
     headers:

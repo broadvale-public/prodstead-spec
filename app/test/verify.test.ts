@@ -452,7 +452,7 @@ function reportFile(): VerdictFile {
     checker: "build",
     verdict: item.id === "P4.2" ? "refuted" as const : item.id === "P1.1" ? "not yet checked" as const : "proven" as const,
   })));
-  return { format: VERDICT_FORMAT, commit: "abc", target: "", probe: "", cases, claims };
+  return { format: VERDICT_FORMAT, commit: "abc", target: "", probe: "", today: "2020-01-01", cases, claims };
 }
 
 test("P27.7 verify takes a commit id and writes no file in a read-only folder that is not a git repo", () => {

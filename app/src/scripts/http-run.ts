@@ -12,6 +12,7 @@ export type HttpScriptInput = {
   steps: HttpStep[];
   runId: string;
   repeatLast: number;
+  today: string;
 };
 
 export type HttpScriptOutput = {
@@ -43,7 +44,7 @@ export async function runHttpScript(input: HttpScriptInput): Promise<HttpScriptO
       const repeats = index === steps.length - 1 ? input.repeatLast : 1;
       for (let sent = 0; sent < repeats; sent += 1) {
         const started = performance.now();
-        const result = await sendStep(step, target, vars, input.runId, agents);
+        const result = await sendStep(step, target, vars, input.runId, input.today, agents);
         if (index === steps.length - 1) times.push(performance.now() - started);
         if (result.error) return { status: 0, headers: {}, body: "", times, vars: saved(vars), error: result.error };
         last = result;
@@ -74,27 +75,28 @@ async function sendStep(
   target: URL,
   vars: Map<string, string>,
   runId: string,
+  today: string,
   agents: Agents,
 ): Promise<HttpResult> {
   let url: URL;
   try {
-    url = resolveStep(step, target, vars, runId);
+    url = resolveStep(step, target, vars, runId, today);
   } catch (error) {
     return { status: 0, headers: {}, body: "", error: error instanceof Error ? error.message : String(error) };
   }
   let headers: Record<string, string>;
   let body: string | undefined;
   try {
-    headers = applyHeaders(step.headers, vars, runId);
-    body = step.body === undefined ? undefined : applyVars(step.body, vars, runId);
+    headers = applyHeaders(step.headers, vars, runId, today);
+    body = step.body === undefined ? undefined : applyVars(step.body, vars, runId, today);
   } catch (error) {
     return { status: 0, headers: {}, body: "", error: error instanceof Error ? error.message : String(error) };
   }
   return once(url.href, step.method.toUpperCase(), headers, body, step.timeout_ms ?? DEFAULT_TIMEOUT_MS, 5, agents);
 }
 
-function resolveStep(step: HttpStep, target: URL, vars: Map<string, string>, runId: string): URL {
-  const raw = applyVars(step.url !== "" ? step.url : step.path, vars, runId);
+function resolveStep(step: HttpStep, target: URL, vars: Map<string, string>, runId: string, today: string): URL {
+  const raw = applyVars(step.url !== "" ? step.url : step.path, vars, runId, today);
   if (raw === "") throw new Error("a step has no path");
   const resolved = new URL(raw, target);
   if (resolved.protocol !== "http:" && resolved.protocol !== "https:") {
@@ -104,9 +106,9 @@ function resolveStep(step: HttpStep, target: URL, vars: Map<string, string>, run
   return resolved;
 }
 
-function applyHeaders(headers: Record<string, string>, vars: Map<string, string>, runId: string): Record<string, string> {
+function applyHeaders(headers: Record<string, string>, vars: Map<string, string>, runId: string, today: string): Record<string, string> {
   const out: Record<string, string> = {};
-  for (const [key, value] of Object.entries(headers)) out[key] = applyVars(value, vars, runId);
+  for (const [key, value] of Object.entries(headers)) out[key] = applyVars(value, vars, runId, today);
   return out;
 }
 

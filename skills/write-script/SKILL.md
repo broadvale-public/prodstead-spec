@@ -31,7 +31,7 @@ steps:
     headers:
       content-type: application/json
       x-role: admin
-    body: '{"title":"ended {{run_id}}","body":"Old","end":"1999-12-31"}'
+    body: '{"title":"ended {{run_id}}","body":"Old","end":"{{today-1d}}"}'
   - method: GET
     path: /
     headers:
@@ -51,10 +51,9 @@ This is P2.1 of the notice-board example. The steps create a notice titled `ende
 - `duration` sends the last step the given number of times. It is refuted when the given percentile of those response times is over the given milliseconds. P3.1 creates 200 current notices through the app, then uses `sends: 300`, `percentile: 95` and `over_ms: 500`.
 - The assertion text is a value the app returns, such as a title the script created. It is never a sentence of the case. Check fails when the assertion text holds the `refuted_when` sentence, ignoring case and a full stop at the end.
 - A title the script creates holds `{{run_id}}`, so two runs do not share data. `{{name}}` is a value saved by an earlier step. `{{env.NAME}}` reads an environment variable. Never write the secret in the file.
+- `{{today}}` is the UTC date when verify starts, as `YYYY-MM-DD`. `{{today-Nd}}` is N days before that date. `{{today+Nd}}` is N days after it. N is a whole number. `prodstead-spec verify --today YYYY-MM-DD` fixes the date. Every script in that run sees the same date. The verdict file records that date. Another form is an error when the script is read.
 - Use `path` on the target. Do not put another host in a step.
 - An http step may set `headers`, `body` and `timeout_ms`. The default timeout is 5000 ms. `save` keeps a value for a later step: `json` (a dot path), `header`, or `match` (one capture group).
 - A browser step has `action`: `open`, `click`, `type` or `wait`. `click` and `wait` use `text`. `type` uses `into` (the label) and `text`.
-
-A script file cannot compute today's date. Use `1999-12-31` for yesterday and `2099-01-01` for a date still ahead.
 
 The notice-board example has one script per verifier case that these assertions can express. `app/server.mjs` plays the app with no dependency. Probe cases and build cases have no script.

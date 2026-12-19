@@ -7,7 +7,7 @@ import type { ScriptFile } from "./types.js";
 const SAB_BYTES = 1024 * 1024;
 const DEFAULT_TIMEOUT_MS = 5000;
 
-export function replayHttp(script: ScriptFile, target: string, runId: string): { seen: boolean } | { error: string } {
+export function replayHttp(script: ScriptFile, target: string, runId: string, today: string): { seen: boolean } | { error: string } {
   let targetUrl: URL;
   try {
     targetUrl = new URL(target);
@@ -19,7 +19,7 @@ export function replayHttp(script: ScriptFile, target: string, runId: string): {
   const sab = new SharedArrayBuffer(SAB_BYTES);
   const flag = new Int32Array(sab);
   const worker = new Worker(new URL("./http-worker.js", import.meta.url), {
-    workerData: { target, steps: script.steps, runId, repeatLast, sab },
+    workerData: { target, steps: script.steps, runId, repeatLast, today, sab },
   });
   const timeoutMs = waitMs(script, repeatLast);
   try {
@@ -32,7 +32,7 @@ export function replayHttp(script: ScriptFile, target: string, runId: string): {
     if (result.error) return { error: result.error };
     const vars = new Map<string, string>();
     for (const [key, value] of Object.entries(result.vars)) vars.set(key, value);
-    return observationSeen(result, result.times, script.assert, vars, runId);
+    return observationSeen(result, result.times, script.assert, vars, runId, today);
   } catch (error) {
     return { error: error instanceof Error ? error.message : String(error) };
   } finally {

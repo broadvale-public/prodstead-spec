@@ -16,7 +16,7 @@ import { verdictFile, verify } from "./verify.js";
 
 const USAGE = [
   "usage: prodstead-spec check <app folder | spec root> [--change <id>] [--addon prodstead] [--scripts]",
-  "usage: prodstead-spec verify [--strict] [--target <url>] [--probe <url>] [result file...]",
+  "usage: prodstead-spec verify [--strict] [--target <url>] [--probe <url>] [--today <date>] [result file...]",
   "usage: prodstead-spec report [--markdown] [verdict file]",
   "usage: prodstead-spec change apply <id> [app folder]",
   "usage: prodstead-spec init [folder] [--agents <id,id|all>] [--editor]",
@@ -224,6 +224,7 @@ function runVerify(args: string[]): void {
   let strict = false;
   let target: string | undefined;
   let probe: string | undefined;
+  let today: string | undefined;
   const files: string[] = [];
   for (let i = 0; i < args.length; i++) {
     const arg = args[i];
@@ -231,11 +232,12 @@ function runVerify(args: string[]): void {
       strict = true;
       continue;
     }
-    if (arg === "--target" || arg === "--probe") {
+    if (arg === "--target" || arg === "--probe" || arg === "--today") {
       const value = args[i + 1];
-      if (value === undefined || value.startsWith("--")) failUsage();
+      if (value === undefined || value === "" || value.startsWith("--")) failUsage();
       if (arg === "--target") target = value;
-      else probe = value;
+      else if (arg === "--probe") probe = value;
+      else today = value;
       i += 1;
       continue;
     }
@@ -245,7 +247,7 @@ function runVerify(args: string[]): void {
   if (files.length === 0 && target === undefined && probe === undefined) failUsage();
   try {
     const dir = path.resolve(process.cwd());
-    const result = verify({ dir, results: files, strict, target, probe, commit: gitCommit(dir) });
+    const result = verify({ dir, results: files, strict, target, probe, today, commit: gitCommit(dir) });
     const outDir = path.join(dir, ".prodstead");
     mkdirSync(outDir, { recursive: true });
     writeFileSync(path.join(outDir, "verdicts.json"), verdictFile(result));

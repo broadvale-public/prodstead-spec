@@ -1,13 +1,16 @@
 import assert from "node:assert/strict";
 import { spawn } from "node:child_process";
 import { cpSync, mkdirSync, mkdtempSync, readFileSync, writeFileSync } from "node:fs";
+import { createRequire } from "node:module";
 import { tmpdir } from "node:os";
 import path from "node:path";
 import test from "node:test";
+import { fileURLToPath } from "node:url";
 import { Worker } from "node:worker_threads";
 import { readSpec } from "../src/cases.js";
 import { scriptHash } from "../src/scripts/hash.js";
 import type { VerdictFile } from "../src/types.js";
+import { verify } from "../src/verify.js";
 import { runCli } from "./cli-run.js";
 import { removeCopy, repoRoot } from "./mutate.js";
 import { junit } from "./spec-files.js";
@@ -63,6 +66,40 @@ const server = http.createServer((req, res) => {
     if (req.method === "GET" && url === "/items") {
       res.statusCode = 200;
       res.end(items.join("\\n"));
+      return;
+    }
+    res.statusCode = 404;
+    res.end("no route");
+  });
+});
+server.listen(0, "127.0.0.1", () => {
+  parentPort.postMessage({ port: server.address().port });
+});
+`;
+
+const BOARD = `
+const http = require("node:http");
+const fs = require("node:fs");
+const { workerData, parentPort } = require("node:worker_threads");
+const notices = [];
+const server = http.createServer((req, res) => {
+  const chunks = [];
+  req.on("data", (chunk) => chunks.push(chunk));
+  req.on("end", () => {
+    const body = Buffer.concat(chunks).toString("utf8");
+    const url = (req.url || "/").split("?")[0];
+    if (req.method === "POST" && url === "/notices") {
+      const notice = JSON.parse(body);
+      notices.push(notice);
+      fs.appendFileSync(workerData.log, body + "\\n");
+      res.statusCode = 201;
+      res.end("saved");
+      return;
+    }
+    if (req.method === "GET" && url === "/") {
+      const shown = notices.filter((notice) => notice.end >= workerData.day);
+      res.statusCode = 200;
+      res.end(["Notices", ...shown.map((notice) => notice.title)].join("\\n"));
       return;
     }
     res.statusCode = 404;
@@ -383,5 +420,206 @@ test("P33.4 two verifies against one app both refute the created title", async (
   } finally {
     await server.stop();
     removeCopy(dir);
+  }
+});
+
+test("P33.5 verify --today posts {{today-1d}} and the server date decides the verdict", async () => {
+  const DAY = "2020-06-15";
+  const YESTERDAY = "2020-06-14";
+  const EARLIER = "2020-06-13";
+  const LATER = "2020-07-15";
+  const text = {
+    given: "The sample page",
+    do: "Open the sample page",
+    refuted_when: "The ended notice stays on the board",
+    checked_by: "verifier",
+  };
+  const body = '{"title":"ended {{run_id}}","end":"{{today-1d}}","start":"{{today}}","later":"{{today+30d}}","zero":"{{today-0d}}"}';
+  const exampleDir = path.join(EXAMPLE, "spec", "verify");
+  for (const name of ["P1.1.yaml", "P2.1.yaml", "P3.1.yaml", "P4.1.yaml"]) {
+    const source = readFileSync(path.join(exampleDir, name), "utf8");
+    assert.equal(source.includes("1999-12-31"), false, name);
+    assert.equal(source.includes("2099-01-01"), false, name);
+  }
+  assert.match(readFileSync(path.join(exampleDir, "P2.1.yaml"), "utf8"), /\{\{today-1d\}\}/);
+  assert.match(readFileSync(path.join(exampleDir, "P1.1.yaml"), "utf8"), /\{\{today\+30d\}\}/);
+  assert.match(readFileSync(path.join(exampleDir, "P4.1.yaml"), "utf8"), /\{\{today\+30d\}\}/);
+  const skill = readFileSync(path.join(repoRoot, "skills/write-script/SKILL.md"), "utf8");
+  assert.equal(skill.includes("1999-12-31"), false);
+  assert.equal(skill.includes("2099-01-01"), false);
+  assert.match(skill, /--today YYYY-MM-DD/);
+
+  const require = createRequire(fileURLToPath(import.meta.url));
+  const Ajv = require("ajv").default ?? require("ajv");
+  const ajv = new Ajv({ allErrors: true, strict: false });
+  const schema = JSON.parse(readFileSync(path.join(repoRoot, "app/schemas/script.schema.json"), "utf8")) as { $id?: string };
+  delete schema.$id;
+  const validate = ajv.compile(schema) as ((doc: unknown) => boolean) & { errors?: unknown[] };
+  const step = {
+    method: "POST",
+    path: "/notices",
+    headers: { "content-type": "application/json" },
+    body: '{"end":"{{today-1d}}","start":"{{today}}","later":"{{today+30d}}"}',
+    text: "Open {{today}}",
+    into: "When {{today+1d}}",
+  };
+  const good = {
+    case: "P2.1",
+    hash: "a".repeat(64),
+    kind: "http",
+    steps: [step],
+    assert: { contains: "ended {{today-1d}}" },
+  };
+  assert.equal(validate(good), true, ajv.errorsText(validate.errors));
+  assert.equal(validate({ ...good, steps: [{ ...step, body: '{"end":"{{today-1}}"}' }] }), false);
+  assert.equal(validate({ ...good, assert: { json: { path: "end", equals: "{{today-1}}" } } }), false);
+  assert.equal(validate({ ...good, assert: { json: { path: "end", equals: "{{today-1d}}" } } }), true, ajv.errorsText(validate.errors));
+  assert.equal(validate({ ...good, assert: { json: { path: "count", equals: 1 } } }), true, ajv.errorsText(validate.errors));
+
+  const dir = fresh();
+  const log = path.join(dir, "board.log");
+  writeFileSync(log, "");
+  writeV2App(dir, [{
+    id: "P2",
+    cases: [
+      { id: "P2.1", ...text },
+      { id: "P2.2", ...text },
+    ],
+  }]);
+  const folder = path.join(dir, "spec", "verify");
+  mkdirSync(folder, { recursive: true });
+  for (const id of ["P2.1", "P2.2"]) {
+    writeFileSync(path.join(folder, `${id}.yaml`), [
+      `case: ${id}`,
+      `hash: "${scriptHash(text)}"`,
+      "kind: http",
+      "steps:",
+      "  - method: POST",
+      "    path: /notices",
+      "    headers:",
+      "      content-type: application/json",
+      `    body: '${body}'`,
+      "  - method: GET",
+      "    path: /",
+      "assert:",
+      "  contains: \"ended {{run_id}}\"",
+      "",
+    ].join("\n"));
+  }
+  const file = results(dir);
+  const onDate = await listen(BOARD, { log, day: DAY });
+  try {
+    const lib = verify({ dir, results: [file], target: onDate.url, today: DAY });
+    assert.equal(lib.exitStatus, 0, [...lib.problems, ...lib.notes].join("\n"));
+    assert.equal(lib.verdict.today, DAY);
+    assert.equal(lib.verdict.cases.find((row) => row.id === "P2.1")?.verdict, "proven");
+    assert.equal(lib.verdict.cases.find((row) => row.id === "P2.2")?.verdict, "proven");
+    const posted = readFileSync(log, "utf8").split("\n").filter((line) => line !== "").map((line) => JSON.parse(line) as {
+      title: string;
+      end: string;
+      start: string;
+      later: string;
+      zero: string;
+    });
+    assert.equal(posted.length, 2);
+    for (const row of posted) {
+      assert.equal(row.end, YESTERDAY);
+      assert.equal(row.start, DAY);
+      assert.equal(row.later, LATER);
+      assert.equal(row.zero, DAY);
+      assert.match(row.title, /^ended [0-9a-f]+$/);
+    }
+    assert.equal(posted[0]?.title, posted[1]?.title);
+  } finally {
+    await onDate.stop();
+    removeCopy(dir);
+  }
+
+  const second = fresh();
+  const secondLog = path.join(second, "board.log");
+  writeFileSync(secondLog, "");
+  writeV2App(second, [{
+    id: "P2",
+    cases: [
+      { id: "P2.1", ...text },
+      { id: "P2.2", ...text },
+    ],
+  }]);
+  const secondFolder = path.join(second, "spec", "verify");
+  mkdirSync(secondFolder, { recursive: true });
+  for (const id of ["P2.1", "P2.2"]) {
+    writeFileSync(path.join(secondFolder, `${id}.yaml`), [
+      `case: ${id}`,
+      `hash: "${scriptHash(text)}"`,
+      "kind: http",
+      "steps:",
+      "  - method: POST",
+      "    path: /notices",
+      "    headers:",
+      "      content-type: application/json",
+      `    body: '${body}'`,
+      "  - method: GET",
+      "    path: /",
+      "assert:",
+      "  contains: \"ended {{run_id}}\"",
+      "",
+    ].join("\n"));
+  }
+  const secondFile = results(second);
+  const earlier = await listen(BOARD, { log: secondLog, day: EARLIER });
+  try {
+    const cli = runCli(["verify", "--target", earlier.url, "--today", DAY, secondFile], second);
+    assert.equal(cli.code, 1, cli.err + cli.out);
+    const saved = JSON.parse(readFileSync(path.join(second, ".prodstead", "verdicts.json"), "utf8")) as VerdictFile;
+    assert.equal(saved.today, DAY);
+    assert.equal(saved.cases.find((row) => row.id === "P2.1")?.verdict, "refuted");
+    assert.equal(saved.cases.find((row) => row.id === "P2.2")?.verdict, "refuted");
+    const posted = readFileSync(secondLog, "utf8").split("\n").filter((line) => line !== "").map((line) => JSON.parse(line) as { end: string });
+    assert.equal(posted.length, 2);
+    assert.equal(posted[0]?.end, YESTERDAY);
+    assert.equal(posted[1]?.end, YESTERDAY);
+    const badDate = runCli(["verify", "--target", earlier.url, "--today", "2020-02-31", secondFile], second);
+    assert.equal(badDate.code, 1);
+    assert.match(badDate.err, /today is not a YYYY-MM-DD date/);
+    const missing = runCli(["verify", "--today", "--target", earlier.url, secondFile], second);
+    assert.equal(missing.code, 2);
+    assert.match(missing.err, /usage: prodstead-spec verify/);
+  } finally {
+    await earlier.stop();
+    removeCopy(second);
+  }
+
+  const broken = fresh();
+  try {
+    writeV2App(broken, [
+      { id: "P1", cases: [{ id: "P1.1", refuted_when: "The page shows 0 rows", checked_by: "build" }] },
+      { id: "P2", cases: [{ id: "P2.1", ...text }] },
+    ]);
+    const brokenFolder = path.join(broken, "spec", "verify");
+    mkdirSync(brokenFolder, { recursive: true });
+    writeFileSync(path.join(brokenFolder, "P2.1.yaml"), [
+      "case: P2.1",
+      `hash: "${scriptHash(text)}"`,
+      "kind: http",
+      "steps:",
+      "  - method: POST",
+      "    path: /notices",
+      "    body: '{\"end\":\"{{today-1}}\"}'",
+      "assert:",
+      "  contains: \"ended\"",
+      "",
+    ].join("\n"));
+    const noted = runCli(["check", "--scripts", broken], broken);
+    assert.equal(noted.code, 0, noted.err + noted.out);
+    assert.match(noted.out, /date value \{\{today-1\}\} is not \{\{today\}\}, \{\{today-Nd\}\} or \{\{today\+Nd\}\}/);
+    const quiet = runCli(["check", broken], broken);
+    assert.equal(quiet.code, 0, quiet.err + quiet.out);
+    assert.doesNotMatch(quiet.out + quiet.err, /today-1/);
+    const replay = runCli(["verify", "--target", "http://127.0.0.1:9", "--today", DAY], broken);
+    assert.equal(replay.code, 1);
+    assert.match(replay.err, /date value \{\{today-1\}\}/);
+    assert.equal(verdictOf(broken), "not yet checked");
+  } finally {
+    removeCopy(broken);
   }
 });

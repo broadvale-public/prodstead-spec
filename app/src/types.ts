@@ -58,6 +58,7 @@ export type VerdictFile = {
   commit: string;
   target: string;
   probe: string;
+  today: string;
   cases: CaseVerdict[];
   claims: ClaimVerdictRow[];
 };

@@ -10,6 +10,7 @@ import { replayBrowser } from "./scripts/browser.js";
 import { scriptHash } from "./scripts/hash.js";
 import { foreignHost, loadScript } from "./scripts/read.js";
 import { replayHttp } from "./scripts/replay.js";
+import { parseUtcDate, utcToday } from "./scripts/vars.js";
 import { SpecToolError, VERDICT_FORMAT, type CaseVerdict, type ClaimVerdictRow, type SpecCase, type TestResult, type Verdict, type VerdictFile } from "./types.js";
 import { embed, fill, isMap } from "./util.js";
 import { caseNumber, claimNumber, claimVerdict } from "./verdict.js";
@@ -22,6 +23,7 @@ export type VerifyInput = {
   strict?: boolean;
   target?: string;
   probe?: string;
+  today?: string;
   commit?: string;
 };
 
@@ -35,6 +37,7 @@ export type VerifyResult = {
 type Acceptance = { person: string; reason: string };
 
 export function verify(input: VerifyInput): VerifyResult {
+  const today = runDate(input.today);
   const dir = path.resolve(input.dir);
   const specDir = specDirectory(dir);
   const spec = readSpec(dir);
@@ -55,7 +58,7 @@ export function verify(input: VerifyInput): VerifyResult {
     problems.push(fill(verifyMessages.unknownCase, { test: item.test, id: item.id }));
   }
 
-  const replayed = replayVerifiers(spec.cases, specDir, input.target, notes, problems, randomBytes(8).toString("hex"));
+  const replayed = replayVerifiers(spec.cases, specDir, input.target, notes, problems, randomBytes(8).toString("hex"), today);
   const caseRows: CaseVerdict[] = spec.cases.map((item) => {
     const verdict = item.checked_by === "build"
       ? buildVerdict(item.id, tests)
@@ -109,6 +112,7 @@ export function verify(input: VerifyInput): VerifyResult {
     commit,
     target: input.target ?? "",
     probe: input.probe ?? "",
+    today,
     cases: caseRows,
     claims: claimRows,
   };
@@ -119,6 +123,13 @@ export function verdictFile(result: VerifyResult): string {
   return serialize(result.verdict);
 }
 
+function runDate(value: string | undefined): string {
+  if (value === undefined) return utcToday();
+  const parsed = parseUtcDate(value);
+  if (parsed === null) throw new SpecToolError("today is not a YYYY-MM-DD date");
+  return parsed;
+}
+
 function replayVerifiers(
   specCases: SpecCase[],
   specDir: string,
@@ -126,12 +137,13 @@ function replayVerifiers(
   notes: string[],
   problems: string[],
   runId: string,
+  today: string,
 ): Map<string, Verdict> {
   const found = new Map<string, Verdict>();
   const ordered = specCases
     .filter((item) => item.checked_by === "verifier")
     .sort((a, b) => claimNumber(a.claim) - claimNumber(b.claim) || caseNumber(a.id) - caseNumber(b.id) || a.id.localeCompare(b.id));
-  for (const item of ordered) found.set(item.id, replayVerifier(item, specDir, target, notes, problems, runId));
+  for (const item of ordered) found.set(item.id, replayVerifier(item, specDir, target, notes, problems, runId, today));
   return found;
 }
 
@@ -142,6 +154,7 @@ function replayVerifier(
   notes: string[],
   problems: string[],
   runId: string,
+  today: string,
 ): Verdict {
   if (!/^P\d+\.\d+$/.test(item.id)) return "not yet checked";
   const filePath = path.join(specDir, "verify", `${item.id}.yaml`);
@@ -162,7 +175,7 @@ function replayVerifier(
     problems.push(fill(verifyMessages.scriptError, { id: item.id, detail: host }));
     return "not yet checked";
   }
-  const outcome = loaded.script.kind === "browser" ? replayBrowser(loaded.script, target, runId) : replayHttp(loaded.script, target, runId);
+  const outcome = loaded.script.kind === "browser" ? replayBrowser(loaded.script, target, runId, today) : replayHttp(loaded.script, target, runId, today);
   if ("error" in outcome) {
     if (outcome.error.includes("playwright-core is not installed")) {
       problems.push(fill(verifyMessages.scriptError, { id: item.id, detail: outcome.error }));
@@ -233,6 +246,7 @@ function serialize(file: VerdictFile): string {
     commit: file.commit,
     target: file.target,
     probe: file.probe,
+    today: file.today,
     cases: file.cases.map((row) => {
       const out: Record<string, string> = {
         id: row.id,

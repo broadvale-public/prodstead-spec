@@ -5,6 +5,13 @@
   "type": "object",
   "additionalProperties": true,
   "required": ["case", "hash", "kind", "steps", "assert"],
+  "definitions": {
+    "scriptText": {
+      "description": "May hold {{name}}, {{run_id}}, {{env.NAME}}, {{today}}, {{today-Nd}} and {{today+Nd}}. N is a whole number of days.",
+      "type": "string",
+      "pattern": "^(?:(?!\\{\\{\\s*today(?!(?:[+-]\\d+d)?\\s*\\}\\}))[\\s\\S])*$"
+    }
+  },
   "properties": {
     "case": { "type": "string", "pattern": "^P[0-9]+\\.[0-9]+$" },
     "hash": { "type": "string", "pattern": "^[a-f0-9]{64}$" },
@@ -17,10 +24,12 @@
         "additionalProperties": true,
         "properties": {
           "method": { "type": "string" },
-          "path": { "type": "string" },
-          "url": { "type": "string" },
-          "headers": { "type": "object", "additionalProperties": { "type": "string" } },
-          "body": { "type": "string" },
+          "path": { "$ref": "#/definitions/scriptText" },
+          "url": { "$ref": "#/definitions/scriptText" },
+          "headers": { "type": "object", "additionalProperties": { "$ref": "#/definitions/scriptText" } },
+          "body": { "$ref": "#/definitions/scriptText" },
+          "text": { "$ref": "#/definitions/scriptText" },
+          "into": { "$ref": "#/definitions/scriptText" },
           "timeout_ms": { "type": "integer", "minimum": 1 },
           "save": {
             "type": "array",
@@ -45,13 +54,17 @@
           "type": "object",
           "additionalProperties": false,
           "required": ["contains"],
-          "properties": { "contains": { "type": "string", "minLength": 1 } }
+          "properties": {
+            "contains": { "allOf": [{ "$ref": "#/definitions/scriptText" }, { "minLength": 1 }] }
+          }
         },
         {
           "type": "object",
           "additionalProperties": false,
           "required": ["lacks"],
-          "properties": { "lacks": { "type": "string", "minLength": 1 } }
+          "properties": {
+            "lacks": { "allOf": [{ "$ref": "#/definitions/scriptText" }, { "minLength": 1 }] }
+          }
         },
         {
           "type": "object",
@@ -71,8 +84,11 @@
               "additionalProperties": false,
               "required": ["path"],
               "properties": {
-                "path": { "type": "string", "minLength": 1 },
-                "equals": {},
+                "path": { "allOf": [{ "$ref": "#/definitions/scriptText" }, { "minLength": 1 }] },
+                "equals": {
+                  "if": { "type": "string" },
+                  "then": { "$ref": "#/definitions/scriptText" }
+                },
                 "over": { "type": "number" },
                 "under": { "type": "number" },
                 "missing": { "const": true },

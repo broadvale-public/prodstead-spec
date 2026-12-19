@@ -28,16 +28,17 @@ export function observationSeen(
   assert: ScriptAssert,
   vars: Map<string, string>,
   runId: string,
+  today: string,
 ): { seen: boolean } | { error: string } {
   try {
     if (assert.contains !== undefined) {
-      return { seen: response.body.includes(applyVars(assert.contains, vars, runId)) };
+      return { seen: response.body.includes(applyVars(assert.contains, vars, runId, today)) };
     }
     if (assert.lacks !== undefined) {
-      return { seen: !response.body.includes(applyVars(assert.lacks, vars, runId)) };
+      return { seen: !response.body.includes(applyVars(assert.lacks, vars, runId, today)) };
     }
     if (assert.status !== undefined) return { seen: assert.status.includes(response.status) };
-    if (assert.json !== undefined) return { seen: jsonSeen(response.body, assert.json, vars, runId) };
+    if (assert.json !== undefined) return { seen: jsonSeen(response.body, assert.json, vars, runId, today) };
     if (assert.duration !== undefined) {
       if (times.length !== assert.duration.sends) return { error: "duration count is short" };
       return { seen: durationSeen(times, assert.duration) };
@@ -48,20 +49,20 @@ export function observationSeen(
   }
 }
 
-function jsonSeen(body: string, assert: JsonAssert, vars: Map<string, string>, runId: string): boolean {
-  const found = walk(body, assert.path);
+function jsonSeen(body: string, assert: JsonAssert, vars: Map<string, string>, runId: string, today: string): boolean {
+  const found = walk(body, applyVars(assert.path, vars, runId, today));
   if (assert.op === "missing") return !found.found;
   if (assert.op === "exists") return found.found;
   if (!found.found) return false;
-  if (assert.op === "equals") return sameValue(found.value, assert.value, vars, runId);
+  if (assert.op === "equals") return sameValue(found.value, assert.value, vars, runId, today);
   if (typeof found.value !== "number" || typeof assert.value !== "number") return false;
   if (assert.op === "over") return found.value > assert.value;
   return found.value < assert.value;
 }
 
-function sameValue(value: unknown, expected: string | number | boolean | undefined, vars: Map<string, string>, runId: string): boolean {
+function sameValue(value: unknown, expected: string | number | boolean | undefined, vars: Map<string, string>, runId: string, today: string): boolean {
   if (typeof expected === "string") {
-    const text = applyVars(expected, vars, runId);
+    const text = applyVars(expected, vars, runId, today);
     if (value === text) return true;
     if (typeof value === "number" || typeof value === "boolean") return String(value) === text;
     return false;

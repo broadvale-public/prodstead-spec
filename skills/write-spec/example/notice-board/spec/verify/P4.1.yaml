@@ -7,7 +7,7 @@ steps:
     headers:
       content-type: application/json
       x-role: member
-    body: '{"title":"member {{run_id}}","body":"No","end":"2099-01-01"}'
+    body: '{"title":"member {{run_id}}","body":"No","end":"{{today+30d}}"}'
 assert:
   status:
     - 200

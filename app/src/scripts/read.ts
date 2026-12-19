@@ -2,6 +2,7 @@ import path from "node:path";
 import { readYaml } from "../load.js";
 import { embed, hasKey, isMap } from "../util.js";
 import type { HttpStep, ScriptFile, ScriptSave } from "./types.js";
+import { dateFormError } from "./vars.js";
 
 const KINDS = new Set(["http", "browser", "probe"]);
 
@@ -32,7 +33,27 @@ export function loadScript(filePath: string): { script: ScriptFile } | { error: 
     if ("error" in step) return step;
     steps.push(step.step);
   }
-  return { script: { caseId, hash, kind, steps, assert: asserted.assert } };
+  const script: ScriptFile = { caseId, hash, kind, steps, assert: asserted.assert };
+  for (const text of scriptTexts(script)) {
+    const bad = dateFormError(text);
+    if (bad !== null) return { error: bad };
+  }
+  return { script };
+}
+
+function scriptTexts(script: ScriptFile): string[] {
+  const found: string[] = [];
+  for (const step of script.steps) {
+    found.push(step.path, step.url, step.body ?? "", step.text, step.into);
+    for (const value of Object.values(step.headers)) found.push(value);
+  }
+  if (script.assert.contains !== undefined) found.push(script.assert.contains);
+  if (script.assert.lacks !== undefined) found.push(script.assert.lacks);
+  if (script.assert.json !== undefined) {
+    found.push(script.assert.json.path);
+    if (typeof script.assert.json.value === "string") found.push(script.assert.json.value);
+  }
+  return found;
 }
 
 function readAssert(row: Record<string, unknown>, kind: string): { assert: ScriptFile["assert"] } | { error: string } {
