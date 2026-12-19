@@ -140,6 +140,38 @@ test("P29.3 a second tests run does not change an edited file", () => {
   }
 });
 
+test("P29.4 the package has write-tests and init agent files name tests", () => {
+  const skill = path.join(repoRoot, "skills/write-tests/SKILL.md");
+  assert.equal(existsSync(skill), true);
+  const pkg = JSON.parse(readFileSync(path.join(repoRoot, "app/package.json"), "utf8")) as { files?: string[] };
+  assert.equal(pkg.files?.includes("skills"), true);
+  const dir = fresh();
+  try {
+    const made = runCli(["init", dir, "--agents", "all"], dir);
+    assert.equal(made.code, 0, made.err);
+    const agents = [
+      "AGENTS.md",
+      ".claude/commands/prodstead-spec.md",
+      ".cursor/rules/prodstead-spec.mdc",
+      ".gemini/commands/prodstead-spec.toml",
+      ".github/prompts/prodstead-spec.prompt.md",
+      ".windsurf/workflows/prodstead-spec.md",
+      ".clinerules/prodstead-spec.md",
+      ".kiro/steering/prodstead-spec.md",
+      ".roo/commands/prodstead-spec.md",
+      ".opencode/command/prodstead-spec.md",
+      ".opencode/commands/prodstead-spec.md",
+    ];
+    for (const file of agents) {
+      const text = readFileSync(path.join(dir, file), "utf8");
+      assert.match(text, /tests/, file);
+      assert.match(text, /skills\/write-tests\/SKILL.md/, file);
+    }
+  } finally {
+    removeCopy(dir);
+  }
+});
+
 test("tests rejects a runner that is not in names.test_runners", () => {
   const dir = fresh();
   try {
