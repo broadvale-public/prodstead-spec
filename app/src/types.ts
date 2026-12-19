@@ -1,3 +1,9 @@
+export type SpecError = {
+  file: string;
+  code: string;
+  message: string;
+};
+
 export class SpecToolError extends Error {
   constructor(message: string) {
     super(message);

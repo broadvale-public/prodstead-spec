@@ -1,10 +1,11 @@
 import path from "node:path";
 import { loadYaml } from "../load.js";
-import { checkMessages } from "../messages.js";
-import { asArray, blank, embed, fill, hasKey, isMap } from "../util.js";
+import { fault } from "../messages.js";
+import { asArray, blank, embed, hasKey, isMap } from "../util.js";
+import type { SpecError } from "../types.js";
 
-export function validateStories(root: string): { errors: string[]; count: number } {
-  const errors: string[] = [];
+export function validateStories(root: string): { errors: SpecError[]; count: number } {
+  const errors: SpecError[] = [];
   let count = 0;
   const storyIds: string[] = [];
   const index = loadYaml(path.join(root, "milestones", "index.yaml"), errors);
@@ -34,37 +35,37 @@ export function validateStories(root: string): { errors: string[]; count: number
         const story = loadYaml(storyPath, errors);
         if (!isMap(story)) continue;
         if (embed(story.id) !== sid) {
-          errors.push(fill(checkMessages.storyIdMismatch, { path: storyPath, id: embed(story.id), expected: sid }));
+          errors.push(fault(storyPath, "storyIdMismatch", { path: storyPath, id: embed(story.id), expected: sid }));
         }
-        if (embed(story.epic) !== embed(epic.id)) errors.push(fill(checkMessages.storyEpic, { id: sid, epic: embed(story.epic) }));
-        if (embed(story.milestone) !== mid) errors.push(fill(checkMessages.storyMilestone, { id: sid, milestone: embed(story.milestone) }));
+        if (embed(story.epic) !== embed(epic.id)) errors.push(fault("milestones", "storyEpic", { id: sid, epic: embed(story.epic) }));
+        if (embed(story.milestone) !== mid) errors.push(fault("milestones", "storyMilestone", { id: sid, milestone: embed(story.milestone) }));
         for (const key of ["title", "claim", "refuted_if"]) {
-          if (embed(story[key]).trim() === "") errors.push(fill(checkMessages.storyMissing, { id: sid, key }));
+          if (embed(story[key]).trim() === "") errors.push(fault("milestones", "storyMissing", { id: sid, key }));
         }
         for (const key of ["build", "how"]) {
           const rows = story[key];
           const empty = !Array.isArray(rows) || rows.length === 0 || rows.some((row) => embed(row).trim() === "");
-          if (empty) errors.push(fill(checkMessages.storyNeedsStep, { id: sid, key }));
+          if (empty) errors.push(fault("milestones", "storyNeedsStep", { id: sid, key }));
         }
         for (const key of ["done", "implemented", "status"]) {
-          if (hasKey(story, key)) errors.push(fill(checkMessages.storyBuildState, { id: sid, key }));
+          if (hasKey(story, key)) errors.push(fault("milestones", "storyBuildState", { id: sid, key }));
         }
         const claim = embed(story.claim);
         const row = delivered.get(claim);
         if (!row) {
-          errors.push(fill(checkMessages.storyClaimNotDelivered, { id: sid, claim, milestone: mid }));
+          errors.push(fault("milestones", "storyClaimNotDelivered", { id: sid, claim, milestone: mid }));
           continue;
         }
         covered.set(claim, (covered.get(claim) ?? 0) + 1);
         if (hasKey(row, "part") && blank(story.part)) {
-          errors.push(fill(checkMessages.storyPartialNoPart, { id: sid, claim }));
+          errors.push(fault("milestones", "storyPartialNoPart", { id: sid, claim }));
         }
       }
     }
     for (const claim of delivered.keys()) {
-      if ((covered.get(claim) ?? 0) === 0) errors.push(fill(checkMessages.milestoneClaimNoStory, { milestone: mid, claim }));
+      if ((covered.get(claim) ?? 0) === 0) errors.push(fault("milestones", "milestoneClaimNoStory", { milestone: mid, claim }));
     }
   }
-  if (storyIds.length !== new Set(storyIds).size) errors.push(checkMessages.duplicateStoryIds);
+  if (storyIds.length !== new Set(storyIds).size) errors.push(fault("milestones", "duplicateStoryIds"));
   return { errors, count };
 }

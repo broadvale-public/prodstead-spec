@@ -2,8 +2,8 @@ import { cpSync, existsSync, mkdirSync, mkdtempSync, readFileSync, readdirSync, 
 import { tmpdir } from "node:os";
 import path from "node:path";
 import { parse } from "yaml";
-import { checkMessages, checkNotes, checkWarnings } from "../messages.js";
-import { SpecToolError } from "../types.js";
+import { checkNotes, checkWarnings, fault } from "../messages.js";
+import { SpecToolError, type SpecError } from "../types.js";
 import { asArray, embed, fill, isMap, normalizeYaml, relocate } from "../util.js";
 import { validateArchitecture } from "./architecture.js";
 import { validateDesign } from "./design.js";
@@ -22,7 +22,7 @@ const WORKING = [".merged", "preview", "screenshots"];
 const SKIP_COPY = ["changes", "archive"];
 
 export type CheckResult = {
-  errors: string[];
+  errors: SpecError[];
   warnings: string[];
   notes: string[];
   target: string;
@@ -34,7 +34,7 @@ export function check(targetInput: string, options?: { change?: string }): Check
     throw new SpecToolError(`not a directory: ${target}`);
   }
   const located = locate(target);
-  const errors: string[] = [];
+  const errors: SpecError[] = [];
   const warnings: string[] = [];
   const notes: string[] = [];
   if (located.appDir) layoutAndRuntime(located.appDir, errors, warnings);
@@ -51,7 +51,7 @@ export function check(targetInput: string, options?: { change?: string }): Check
         overlay(changeDir, tmp);
         notes.push(fill(checkNotes.overlaid, { id: options.change }));
       } else {
-        errors.push(fill(checkMessages.missingPath, { path: changeDir }));
+        errors.push(fault(changeDir, "missingPath", { path: changeDir }));
       }
     }
 
@@ -82,7 +82,7 @@ export function check(targetInput: string, options?: { change?: string }): Check
       epics,
       stories,
     }));
-    const stages: Array<[string, string, (root: string) => string[]]> = [
+    const stages: Array<[string, string, (root: string) => SpecError[]]> = [
       ["design", "design.yaml", validateDesign],
       ["architecture", "architecture.yaml", validateArchitecture],
       ["ui", "ui.yaml", validateUi],
@@ -112,7 +112,7 @@ function locate(target: string): { appDir: string | null; specDir: string } {
   return { appDir: null, specDir: target };
 }
 
-function layoutAndRuntime(appDir: string, errors: string[], warnings: string[]): void {
+function layoutAndRuntime(appDir: string, errors: SpecError[], warnings: string[]): void {
   const repoTop = existsSync(path.join(appDir, ".git"));
   const extra = readdirSync(appDir)
     .filter((name) => !LAYOUT_TOP.includes(name) && !name.startsWith(".") && !(repoTop && REPO_FILES.includes(name)))

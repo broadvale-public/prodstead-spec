@@ -5,6 +5,7 @@ import { tmpdir } from "node:os";
 import path from "node:path";
 import test from "node:test";
 import { cases } from "../src/cases.js";
+import { checkDocument } from "../src/check/document.js";
 import { check } from "../src/check/run.js";
 import { report } from "../src/report.js";
 import { claimVerdict } from "../src/verdict.js";
@@ -77,7 +78,7 @@ test("P27.1 check returns an error that names the claim with an empty cases list
         checked_by: probe`;
     edit(dir, "spec/features/notices.yaml", from, "    cases: []");
     const result = check(dir);
-    assert.ok(result.errors.some((line) => line.includes("P2")));
+    assert.ok(result.errors.some((error) => error.message.includes("P2") && error.code !== ""));
   } finally {
     removeCopy(dir);
   }
@@ -92,7 +93,7 @@ test("P27.2 the check command and the check function report the same errors", ()
     assert.equal(result.errors.length, 3);
     const cli = runCli(["check", dir], dir);
     const lines = cli.err.split("\n").filter((line) => line.startsWith("error: ")).map((line) => line.slice("error: ".length));
-    assert.deepEqual(lines, result.errors);
+    assert.deepEqual(lines, result.errors.map((error) => error.message));
     assert.equal(cli.code, 1);
   } finally {
     removeCopy(dir);
@@ -129,6 +130,7 @@ test("P27.4 check, cases, verify, claimVerdict and report write nothing", () => 
     }) as typeof process.stderr.write;
     try {
       check(dir);
+      checkDocument("features", "items: []\n");
       cases(featuresText);
       const result = verify({ dir, results: [file], commit: "quiet" });
       verdictFile(result);
@@ -152,8 +154,8 @@ test("P27.5 a strict TypeScript project imports the library", () => {
     let rel = path.relative(dir, target).replaceAll("\\", "/");
     if (!rel.startsWith(".")) rel = `./${rel}`;
     writeFileSync(path.join(dir, "package.json"), "{ \"type\": \"module\" }\n");
-    writeFileSync(path.join(dir, "probe.ts"), `import { check, cases, verify, verdictFile, claimVerdict, report } from ${JSON.stringify(rel)};
-export const api = { check, cases, verify, verdictFile, claimVerdict, report };
+    writeFileSync(path.join(dir, "probe.ts"), `import { check, checkDocument, cases, verify, verdictFile, claimVerdict, report } from ${JSON.stringify(rel)};
+export const api = { check, checkDocument, cases, verify, verdictFile, claimVerdict, report };
 `);
     writeFileSync(path.join(dir, "tsconfig.json"), JSON.stringify({
       compilerOptions: {

@@ -1,3 +1,5 @@
+import type { SpecError } from "./types.js";
+
 // Small helpers that match the Ruby checkers this package replaces.
 
 export function isMap(value: unknown): value is Record<string, unknown> {
@@ -91,9 +93,14 @@ export function comma(values: readonly string[]): string {
   return values.join(", ");
 }
 
-export function relocate(lines: string[], tmp: string): string[] {
+export function relocate(errors: SpecError[], tmp: string): SpecError[] {
   const slash = tmp.endsWith("/") ? tmp : `${tmp}/`;
-  return lines.map((line) => line.split(slash).join("spec/").split(tmp).join("spec"));
+  const fix = (line: string) => line.split(slash).join("spec/").split(tmp).join("spec");
+  return errors.map((error) => ({
+    file: fix(error.file),
+    code: error.code,
+    message: fix(error.message),
+  }));
 }
 
 export function normalizeYaml(value: unknown): unknown {

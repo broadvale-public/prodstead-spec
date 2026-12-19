@@ -1,35 +1,36 @@
 import { readFileSync, existsSync } from "node:fs";
 import { parse } from "yaml";
-import { checkMessages } from "./messages.js";
-import { fill, normalizeYaml } from "./util.js";
+import { fault } from "./messages.js";
+import { normalizeYaml } from "./util.js";
+import type { SpecError } from "./types.js";
 
 const PARSE = { schema: "yaml-1.1" } as const;
 
-export function loadYaml(filePath: string, errors: string[]): unknown {
+export function loadYaml(filePath: string, errors: SpecError[]): unknown {
   if (!existsSync(filePath)) {
-    errors.push(fill(checkMessages.missingPath, { path: filePath }));
+    errors.push(fault(filePath, "missingPath", { path: filePath }));
     return null;
   }
   let text: string;
   try {
     text = readFileSync(filePath, "utf8");
   } catch (error) {
-    errors.push(fill(checkMessages.yamlParse, { path: filePath, message: messageOf(error) }));
+    errors.push(fault(filePath, "yamlParse", { path: filePath, message: messageOf(error) }));
     return null;
   }
   if (text.trim() === "") {
-    errors.push(fill(checkMessages.emptyFile, { path: filePath }));
+    errors.push(fault(filePath, "emptyFile", { path: filePath }));
     return null;
   }
   try {
     const doc = normalizeYaml(parse(text, PARSE));
     if (doc === null || doc === undefined || doc === false) {
-      errors.push(fill(checkMessages.emptyFile, { path: filePath }));
+      errors.push(fault(filePath, "emptyFile", { path: filePath }));
       return null;
     }
     return doc;
   } catch (error) {
-    errors.push(fill(checkMessages.yamlParse, { path: filePath, message: messageOf(error) }));
+    errors.push(fault(filePath, "yamlParse", { path: filePath, message: messageOf(error) }));
     return null;
   }
 }

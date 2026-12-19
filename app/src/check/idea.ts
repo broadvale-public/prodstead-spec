@@ -1,26 +1,40 @@
 import { existsSync } from "node:fs";
 import path from "node:path";
 import { loadYaml } from "../load.js";
-import { checkMessages } from "../messages.js";
-import { asArray, blank, comma, embed, fieldEmpty, fill, hasKey, isMap, rubyInspect } from "../util.js";
+import { fault } from "../messages.js";
+import { asArray, blank, comma, embed, fieldEmpty, hasKey, isMap, rubyInspect } from "../util.js";
+import type { SpecError } from "../types.js";
 
 const IDEA_KEYS = ["problem", "who", "outcome", "how_a_claim_is_written", "constraints", "non_goals", "unknowns", "next"];
 const BET_FIELDS = ["id", "bet", "features", "metric", "source", "kill_if", "review_by"];
 const CLAIM_KEYS = ["proposition", "reason", "refuted_if", "cases"];
 
-export function validateIdea(root: string): string[] {
-  const errors: string[] = [];
+export type BetLists = {
+  sources: string[];
+  groups: string[] | null;
+};
+
+export function validateIdea(root: string): SpecError[] {
+  const errors: SpecError[] = [];
   const idea = loadYaml(path.join(root, "idea.yaml"), errors);
   if (!isMap(idea)) return errors;
+  checkIdeaDocument(idea, errors, () => betLists(root, errors));
+  return errors;
+}
 
+export function checkIdeaDocument(
+  idea: Record<string, unknown>,
+  errors: SpecError[],
+  loadLists: () => BetLists,
+): void {
   if (idea.kind !== "idea") {
-    errors.push(fill(checkMessages.ideaKind, { kind: rubyInspect(idea.kind) }));
+    errors.push(fault("idea.yaml", "ideaKind", { kind: rubyInspect(idea.kind) }));
   }
   for (const key of IDEA_KEYS) {
-    if (blank(idea[key])) errors.push(fill(checkMessages.ideaMissing, { key }));
+    if (blank(idea[key])) errors.push(fault("idea.yaml", "ideaMissing", { key }));
   }
   for (const key of ["done", "implemented"]) {
-    if (hasKey(idea, key)) errors.push(fill(checkMessages.ideaBuildState, { key }));
+    if (hasKey(idea, key)) errors.push(fault("idea.yaml", "ideaBuildState", { key }));
   }
   const people = idea.who;
   if (Array.isArray(people) && people.length > 0) {
@@ -28,35 +42,60 @@ export function validateIdea(root: string): string[] {
       if (!isMap(person)) continue;
       for (const key of ["id", "who", "needs"]) {
         if (embed(person[key]).trim() === "") {
-          errors.push(fill(checkMessages.whoMissing, { id: embed(person.id), key }));
+          errors.push(fault("idea.yaml", "whoMissing", { id: embed(person.id), key }));
         }
       }
     }
   } else {
-    errors.push(checkMessages.whoNoPeople);
+    errors.push(fault("idea.yaml", "whoNoPeople"));
   }
   if (Array.isArray(idea.unknowns)) {
     for (const row of idea.unknowns) {
       if (!isMap(row)) continue;
-      if (embed(row.id).trim() === "") errors.push(checkMessages.unknownMissingId);
+      if (embed(row.id).trim() === "") errors.push(fault("idea.yaml", "unknownMissingId"));
       if (embed(row.question).trim() === "") {
-        errors.push(fill(checkMessages.unknownMissingQuestion, { id: embed(row.id) }));
+        errors.push(fault("idea.yaml", "unknownMissingQuestion", { id: embed(row.id) }));
       }
     }
   }
   for (const key of CLAIM_KEYS) {
-    if (hasKey(idea, key)) errors.push(fill(checkMessages.ideaClaimField, { key }));
+    if (hasKey(idea, key)) errors.push(fault("idea.yaml", "ideaClaimField", { key }));
   }
-  validateBets(root, idea, errors);
-  return errors;
-}
-
-function validateBets(root: string, idea: Record<string, unknown>, errors: string[]): void {
   const bets = idea.bets;
   if (!Array.isArray(bets) || bets.length === 0) {
-    errors.push(checkMessages.noBets);
+    errors.push(fault("idea.yaml", "noBets"));
     return;
   }
+  const lists = loadLists();
+  bets.forEach((bet, index) => {
+    const expected = `B${index + 1}`;
+    if (!isMap(bet)) {
+      errors.push(fault("idea.yaml", "betNotBet", { expected }));
+      return;
+    }
+    if (embed(bet.id) !== expected) {
+      errors.push(fault("idea.yaml", "betId", { id: embed(bet.id), expected }));
+    }
+    for (const key of BET_FIELDS) {
+      if (fieldEmpty(bet[key])) errors.push(fault("idea.yaml", "betMissing", { expected, key }));
+    }
+    if (!/\d/.test(embed(bet.kill_if))) errors.push(fault("idea.yaml", "betKillNoNumber", { expected }));
+    if (!/^\d{4}-\d{2}-\d{2}$/.test(embed(bet.review_by))) {
+      errors.push(fault("idea.yaml", "betReviewDate", { expected }));
+    }
+    if (lists.sources.length > 0 && !lists.sources.includes(embed(bet.source))) {
+      errors.push(fault("idea.yaml", "betSource", { expected, source: embed(bet.source), sources: comma(lists.sources) }));
+    }
+    if (lists.groups !== null && lists.groups.length > 0) {
+      for (const group of asArray(bet.features)) {
+        const name = embed(group);
+        if (!lists.groups.includes(name)) errors.push(fault("idea.yaml", "betGroup", { expected, group: name }));
+      }
+    }
+  });
+}
+
+function betLists(root: string, errors: SpecError[]): BetLists {
   let groups: string[] = [];
   let sources: string[] = [];
   const indexPath = path.join(root, "features", "index.yaml");
@@ -74,30 +113,5 @@ function validateBets(root: string, idea: Record<string, unknown>, errors: strin
       if (isMap(betsBlock)) sources = asArray(betsBlock.sources).map((item) => embed(item));
     }
   }
-  bets.forEach((bet, index) => {
-    const expected = `B${index + 1}`;
-    if (!isMap(bet)) {
-      errors.push(fill(checkMessages.betNotBet, { expected }));
-      return;
-    }
-    if (embed(bet.id) !== expected) {
-      errors.push(fill(checkMessages.betId, { id: embed(bet.id), expected }));
-    }
-    for (const key of BET_FIELDS) {
-      if (fieldEmpty(bet[key])) errors.push(fill(checkMessages.betMissing, { expected, key }));
-    }
-    if (!/\d/.test(embed(bet.kill_if))) errors.push(fill(checkMessages.betKillNoNumber, { expected }));
-    if (!/^\d{4}-\d{2}-\d{2}$/.test(embed(bet.review_by))) {
-      errors.push(fill(checkMessages.betReviewDate, { expected }));
-    }
-    if (sources.length > 0 && !sources.includes(embed(bet.source))) {
-      errors.push(fill(checkMessages.betSource, { expected, source: embed(bet.source), sources: comma(sources) }));
-    }
-    if (groups.length > 0) {
-      for (const group of asArray(bet.features)) {
-        const name = embed(group);
-        if (!groups.includes(name)) errors.push(fill(checkMessages.betGroup, { expected, group: name }));
-      }
-    }
-  });
+  return { sources, groups };
 }

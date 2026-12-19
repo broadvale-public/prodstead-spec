@@ -16,8 +16,8 @@ for (const item of mutations) {
     try {
       item.apply(dir);
       const result = check(dir);
-      const matched = result.errors.some((line) => pattern(template).test(line));
-      assert.equal(matched, true, result.errors.join("\n") || "(no errors)");
+      const matched = result.errors.some((error) => pattern(template).test(error.message));
+      assert.equal(matched, true, result.errors.map((error) => error.message).join("\n") || "(no errors)");
     } finally {
       removeCopy(dir);
     }

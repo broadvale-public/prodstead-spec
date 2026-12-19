@@ -1,11 +1,12 @@
 import { existsSync } from "node:fs";
 import path from "node:path";
 import { loadYaml } from "../load.js";
-import { checkMessages } from "../messages.js";
-import { asArray, embed, fill, hasKey, isMap } from "../util.js";
+import { fault } from "../messages.js";
+import { asArray, embed, hasKey, isMap } from "../util.js";
+import type { SpecError } from "../types.js";
 
-export function validateEpics(root: string): { errors: string[]; count: number } {
-  const errors: string[] = [];
+export function validateEpics(root: string): { errors: SpecError[]; count: number } {
+  const errors: SpecError[] = [];
   let count = 0;
   const index = loadYaml(path.join(root, "milestones", "index.yaml"), errors);
   if (!isMap(index)) return { errors, count };
@@ -23,24 +24,24 @@ export function validateEpics(root: string): { errors: string[]; count: number }
       if (!isMap(epic)) continue;
       const id = embed(epic.id);
       if (id !== embed(epicEntry.id)) {
-        errors.push(fill(checkMessages.epicId, { path: epicPath, id, expected: embed(epicEntry.id) }));
+        errors.push(fault(epicPath, "epicId", { path: epicPath, id, expected: embed(epicEntry.id) }));
       }
-      if (embed(epic.milestone) !== mid) errors.push(fill(checkMessages.epicMilestone, { id, milestone: embed(epic.milestone) }));
-      if (embed(epic.goal).trim() === "") errors.push(fill(checkMessages.epicMissingGoal, { id }));
-      if (epic.stores_done !== false) errors.push(fill(checkMessages.recordStoresDone, { id }));
+      if (embed(epic.milestone) !== mid) errors.push(fault("milestones", "epicMilestone", { id, milestone: embed(epic.milestone) }));
+      if (embed(epic.goal).trim() === "") errors.push(fault("milestones", "epicMissingGoal", { id }));
+      if (epic.stores_done !== false) errors.push(fault("milestones", "recordStoresDone", { id }));
       for (const key of ["build", "how", "proves", "refuted_if"]) {
-        if (hasKey(epic, key)) errors.push(fill(checkMessages.epicHasBuild, { id, key }));
+        if (hasKey(epic, key)) errors.push(fault("milestones", "epicHasBuild", { id, key }));
       }
       const stories = epic.stories;
-      if (!Array.isArray(stories) || stories.length === 0) errors.push(fill(checkMessages.epicNoStories, { id }));
+      if (!Array.isArray(stories) || stories.length === 0) errors.push(fault("milestones", "epicNoStories", { id }));
       for (const story of asArray(stories)) {
         if (!isMap(story) || embed(story.file) === "") {
-          errors.push(fill(checkMessages.epicInlineStory, { id }));
+          errors.push(fault("milestones", "epicInlineStory", { id }));
           continue;
         }
-        if (embed(story.id) === "") errors.push(fill(checkMessages.epicStoryMissingId, { id }));
+        if (embed(story.id) === "") errors.push(fault("milestones", "epicStoryMissingId", { id }));
         const storyPath = path.join(path.dirname(epicPath), embed(story.file));
-        if (!existsSync(storyPath)) errors.push(fill(checkMessages.storyFileMissing, { id: embed(story.id) }));
+        if (!existsSync(storyPath)) errors.push(fault("milestones", "storyFileMissing", { id: embed(story.id) }));
       }
     }
   }

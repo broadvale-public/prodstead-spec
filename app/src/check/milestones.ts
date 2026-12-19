@@ -1,16 +1,17 @@
 import path from "node:path";
 import { loadYaml } from "../load.js";
-import { checkMessages } from "../messages.js";
-import { asArray, blank, embed, fill, hasKey, isMap } from "../util.js";
+import { fault } from "../messages.js";
+import { asArray, blank, embed, hasKey, isMap } from "../util.js";
 import { validateFeatures } from "./features.js";
+import type { SpecError } from "../types.js";
 
 export type ClaimKind = "whole" | "part";
 
 export function validateMilestones(
   root: string,
   claimIds?: string[],
-): { errors: string[]; seen: Map<string, ClaimKind[]>; count: number } {
-  const errors: string[] = [];
+): { errors: SpecError[]; seen: Map<string, ClaimKind[]>; count: number } {
+  const errors: SpecError[] = [];
   let known = claimIds;
   if (known === undefined) {
     const features = validateFeatures(root);
@@ -21,9 +22,9 @@ export function validateMilestones(
   const index = loadYaml(path.join(root, "milestones", "index.yaml"), errors);
   if (!isMap(index)) return { errors, seen, count: 0 };
 
-  if (index.stores_done !== false) errors.push(checkMessages.milestonesStoresDone);
+  if (index.stores_done !== false) errors.push(fault("milestones/index.yaml", "milestonesStoresDone"));
   const order = index.order;
-  if (!Array.isArray(order) || order.length === 0) errors.push(checkMessages.milestonesNoOrder);
+  if (!Array.isArray(order) || order.length === 0) errors.push(fault("milestones/index.yaml", "milestonesNoOrder"));
   let count = 0;
   for (const entry of asArray(order)) {
     count += 1;
@@ -32,24 +33,24 @@ export function validateMilestones(
     const milestone = loadYaml(path.join(root, "milestones", file), errors);
     if (!isMap(milestone)) continue;
     const id = embed(milestone.id);
-    if (id !== embed(entry.id)) errors.push(fill(checkMessages.milestoneId, { file, id, expected: embed(entry.id) }));
-    if (milestone.stores_done !== false) errors.push(fill(checkMessages.recordStoresDone, { id }));
+    if (id !== embed(entry.id)) errors.push(fault(file, "milestoneId", { file, id, expected: embed(entry.id) }));
+    if (milestone.stores_done !== false) errors.push(fault("milestones", "recordStoresDone", { id }));
     if (!Array.isArray(milestone.delivers) || milestone.delivers.length === 0) {
-      errors.push(fill(checkMessages.milestoneNoDelivers, { id }));
+      errors.push(fault("milestones", "milestoneNoDelivers", { id }));
     }
     if (!Array.isArray(milestone.epics) || milestone.epics.length === 0) {
-      errors.push(fill(checkMessages.milestoneNoEpics, { id }));
+      errors.push(fault("milestones", "milestoneNoEpics", { id }));
     }
     for (const key of ["done", "implemented", "status"]) {
-      if (hasKey(milestone, key)) errors.push(fill(checkMessages.milestoneBuildState, { id, key }));
+      if (hasKey(milestone, key)) errors.push(fault("milestones", "milestoneBuildState", { id, key }));
     }
     for (const row of asArray(milestone.delivers)) {
       if (!isMap(row)) continue;
       const claim = embed(row.id);
-      if (!known.includes(claim)) errors.push(fill(checkMessages.milestoneUnknownClaim, { id, claim }));
+      if (!known.includes(claim)) errors.push(fault("milestones", "milestoneUnknownClaim", { id, claim }));
       const kinds = seen.get(claim) ?? [];
       if (hasKey(row, "part")) {
-        if (blank(row.part)) errors.push(fill(checkMessages.milestoneEmptyPart, { id, claim }));
+        if (blank(row.part)) errors.push(fault("milestones", "milestoneEmptyPart", { id, claim }));
         kinds.push("part");
       } else {
         kinds.push("whole");
@@ -59,9 +60,9 @@ export function validateMilestones(
   }
   for (const claim of known) {
     const kinds = seen.get(claim) ?? [];
-    if (kinds.length === 0) errors.push(fill(checkMessages.claimNoMilestone, { claim }));
-    else if (kinds.includes("whole") && kinds.length > 1) errors.push(fill(checkMessages.claimWholeAndAgain, { claim }));
-    else if (!kinds.includes("whole") && kinds.length < 2) errors.push(fill(checkMessages.claimSinglePart, { claim }));
+    if (kinds.length === 0) errors.push(fault("milestones", "claimNoMilestone", { claim }));
+    else if (kinds.includes("whole") && kinds.length > 1) errors.push(fault("milestones", "claimWholeAndAgain", { claim }));
+    else if (!kinds.includes("whole") && kinds.length < 2) errors.push(fault("milestones", "claimSinglePart", { claim }));
   }
   return { errors, seen, count };
 }

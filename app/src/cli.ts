@@ -2,7 +2,7 @@
 import { execFileSync } from "node:child_process";
 import { existsSync, mkdirSync, readFileSync, statSync, writeFileSync } from "node:fs";
 import path from "node:path";
-import { check } from "./check/run.js";
+import { check, type CheckResult } from "./check/run.js";
 import { report } from "./report.js";
 import { SpecToolError, type VerdictFile } from "./types.js";
 import { verdictFile, verify } from "./verify.js";
@@ -46,14 +46,14 @@ function runCheck(args: string[]): void {
   }
 }
 
-function printCheck(result: { notes: string[]; warnings: string[]; errors: string[]; target: string }): void {
+function printCheck(result: CheckResult): void {
   for (const line of result.notes) console.log(`note: ${line}`);
   for (const line of result.warnings) console.log(`warn: ${line}`);
   if (result.errors.length === 0) {
     console.log(`ok ${result.target}`);
     process.exit(0);
   }
-  for (const line of result.errors) console.error(`error: ${line}`);
+  for (const error of result.errors) console.error(`error: ${error.message}`);
   console.error(`${result.errors.length} errors`);
   process.exit(1);
 }
