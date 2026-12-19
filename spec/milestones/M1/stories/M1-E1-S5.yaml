@@ -4,7 +4,6 @@ epic: M1-E1
 milestone: M1
 title: "A test for every rule of check"
 claim: P25
-stores_done: false
 build:
   - "For each error message check can print, one test with a broken spec that makes check print it."
   - "A test that lists the error messages in the source and fails when a message appears in no test."

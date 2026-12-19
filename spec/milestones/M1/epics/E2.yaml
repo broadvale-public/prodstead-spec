@@ -3,7 +3,6 @@ id: M1-E2
 milestone: M1
 title: "Verdicts for build cases"
 goal: "The verify command gives every case a verdict from the test results, writes one verdict file, and fails the run when it must. The report command prints the file."
-stores_done: false
 stories:
   - id: M1-E2-S1
     file: "../stories/M1-E2-S1.yaml"

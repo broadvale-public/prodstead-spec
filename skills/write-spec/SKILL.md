@@ -1,6 +1,6 @@
 ---
 name: write-spec
-description: Write or change a spec in Prodstead's format for an app (idea with bets, claims as falsifiable cases, milestones, epics, stories, runtime.yaml) and check it with the prodstead-spec check command.
+description: Write or change a spec in format prodstead-spec/2 (idea with bets, claims as falsifiable cases, milestones, epics, stories) and check it with the prodstead-spec check command.
 ---
 
 # Write a Prodstead spec
@@ -28,7 +28,6 @@ prompts in that repo.
    then write the files.
 2. Every claim is falsifiable. A claim with no case, or a case nothing could refute, is not written.
 3. No build state in the spec. Never add `done`, `implemented` or `status` to a claim, milestone, epic or story.
-   `stores_done: false` stays on every file that has it.
 4. Only true things. When the format needs a number nobody gave, such as a bet's kill number or review date, pick a
    sensible default, write it, and list it in `unknowns`. Do not ask the owner about these numbers. Ask the owner only
    about product decisions: who the app is for, what it does, what is kept or removed, the price.
@@ -50,12 +49,12 @@ that repo's top, not in the app folder.
 ```
 <vertical>/[<product>/]<app>/        its own repo, or a folder inside a larger repo
   spec/                  the package. The Verifier reads only this.
-    idea.yaml            problem, people, outcome, constraints, non-goals, bets, unknowns
+    idea.yaml            problem, people, outcome, constraints, non-goals, bets, unknowns. format: prodstead-spec/2
     research/note.md     what we looked at before the idea
     features/
       index.yaml         the list of feature group files and their claim counts
-      names.yaml         nouns the claims point at, plus the house lists names.cases and names.bets
-      plan.yaml          a pointer to ../milestones/index.yaml, nothing else
+      names.yaml         nouns the claims point at
+      plan.yaml          optional pointer to ../milestones/index.yaml
       <group>.yaml       one area of claims (P1, P2, ...)
     milestones/
       index.yaml         delivery order
@@ -69,7 +68,7 @@ that repo's top, not in the app folder.
     changes/<id>/        one change in progress (see "Changing a spec")
     archive/             earlier versions of files a change replaced
   app/                   the code, its tests, its Dockerfile or wrangler config
-  runtime.yaml           how Prodstead builds and runs the app
+  runtime.yaml           only with the prodstead add-on. The core format does not use it.
 ```
 
 An app's top may also hold `business/` (pricing, pitch, sales: what is not a claim), `.work/` (gitignored scratch),
@@ -88,20 +87,19 @@ app's design is in `spec/design/`.
 
 A spec has two parts. Part one is research, idea and features: what the app must make true. Part two is milestones,
 epics and stories: the order of delivery. You may stop after part one. Write part two when the owner wants a delivery
-plan. The check command checks part two only when `spec/milestones/` exists. When you stop after part one,
-`features/plan.yaml` still exists and still points at `../milestones/index.yaml`.
+plan. The check command checks part two only when `spec/milestones/` exists. `features/plan.yaml` is optional.
 
 Write the stages in this order. Each one reads the one before it.
 
 1. **Research** (`research/note.md`). Record only what you opened, with a URL or file path. These headings, exactly:
    `## Question`, `## Sources`, `## What a person must do there`, `## Already true there`, `## Do not copy`,
    `## Differences that can become claims`. No claim ids here.
-2. **Idea** (`idea.yaml`). `kind: idea`, and non-empty `problem`, `who` (each person has `id`, `who`, `needs`), `outcome`,
+2. **Idea** (`idea.yaml`). `kind: idea`, `format: prodstead-spec/2`, and non-empty `problem`, `who` (each person has `id`, `who`, `needs`), `outcome`,
    `how_a_claim_is_written`, `constraints`, `non_goals`, `bets`, `unknowns` (each has `id`, `question`), `next`.
    No claims in the idea.
 3. **Features** (`features/`). The claims. See "Writing a claim".
 4. **Milestones**, then **epics**, then **stories** (`milestones/`). See "Delivering claims".
-5. **Runtime** (`runtime.yaml`). Before the first build.
+5. **Runtime** (`runtime.yaml`). Only when Prodstead will build the app. Check it with `--addon prodstead`. A check with no add-on does not read this file.
 6. **Design, architecture, ui** (`spec/design/`). When development of a milestone is near. The required keys are in
    `reference/schemas.md`.
 
@@ -165,7 +163,7 @@ A case is one test. Write it so a person or a machine can build the test with no
 
 Words that nothing can refute are refused in `refuted_when`: fast, slow, quick, easy, simple, clear, proper, correct,
 reasonable, appropriate, good, bad, nice, intuitive, seamless, robust, efficient, smooth, soon, user-friendly (and their
--er/-ly forms). Give the number instead. The full list is `names.cases.vague_words`.
+-er/-ly forms). Give the number instead. The tool has this list. A spec may add a word. It cannot remove one.
 
 Also:
 
@@ -176,9 +174,9 @@ Also:
 - Do not add a claim the idea's constraints or non-goals forbid. A difference the research marked as already true is not a
   claim.
 
-Each feature group file has `kind: features`, `group`, `title`, `render: checklist`, `stores_done: false`, `show`, `items`.
-`features/index.yaml` lists each file with its `id`, `title` and `items` (the exact claim count). `features/names.yaml` must
-contain `names.cases` and `names.bets` exactly as in the example; copy them.
+Each feature group file has `kind: features`, `group`, `title` and `items`. Do not add `render`, `stores_done` or `show`.
+`features/index.yaml` lists each file with its `id`, `title` and `items` (the exact claim count). `features/names.yaml`
+holds the nouns the claims point at. Do not copy `names.cases` or `names.bets` from the example. The tool already has those lists.
 
 ## Delivering claims
 
@@ -191,7 +189,13 @@ contain `names.cases` and `names.bets` exactly as in the example; copy them.
   pointed to from the epic as `../stories/M1-E1-S1.yaml`.
 - The index order is the delivery order.
 
-## runtime.yaml
+## runtime.yaml (prodstead add-on)
+
+The core format has no `runtime.yaml`. Write this file only when Prodstead builds the app. Check it with:
+
+```sh
+prodstead-spec check <app folder> --addon prodstead
+```
 
 ```yaml
 format: prodstead-app/1
@@ -248,8 +252,9 @@ node <this repo>/app/dist/src/cli.js check <app folder>
 When the package is on the path, the same command is `prodstead-spec check <app folder>`.
 
 It copies the spec to a temp folder (never edits it), runs research, idea and features, runs milestones, epics and stories
-when `spec/milestones/` exists, and runs design, architecture and ui when those files exist. It also checks `runtime.yaml` and warns about extra files at the app's
-top. It prints `ok` and exits 0, or prints one `error:` line per problem and exits 1. Fix every error; warnings are advice.
+when `spec/milestones/` exists, and runs design, architecture and ui when those files exist. It warns about extra files at the app's
+top. It reads `runtime.yaml` only with `--addon prodstead`. A spec states `format: prodstead-spec/2` in `idea.yaml`. A spec with no format key is read as the older format. A version the tool does not know is refused.
+It prints `ok` and exits 0, or prints one `error:` line per problem and exits 1. Fix every error; warnings are advice.
 
 ## Before you say it is done
 

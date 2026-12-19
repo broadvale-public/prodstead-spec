@@ -4,7 +4,6 @@ epic: M5-E1
 milestone: M5
 title: "The probe contract"
 claim: P12
-stores_done: false
 build:
   - "A document in this repo that states the contract: the GET paths, one for each kind of evidence, the token header, the shape of the answer and the error answers."
   - "A JSON Schema file for the answer."

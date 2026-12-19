@@ -1,6 +1,5 @@
 kind: names
-render: false
-note: Objects the checklist points at. Not checklist rows. names.cases and names.bets are the house lists; copy them as they are.
+note: Nouns the claims point at. names.cases and names.bets are shown here so a reader can see the words. The tool already has these lists. A new spec does not copy them.
 names:
   roles:
     - id: admin

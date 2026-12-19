@@ -4,7 +4,6 @@ epic: M1-E1
 milestone: M1
 title: Post a notice and show it on the board
 claim: P1
-stores_done: false
 build:
   - A notices table in D1 with id, title, body, ends_on, created_by, created_at.
   - POST /notices that saves a notice and refuses one with no ends_on.

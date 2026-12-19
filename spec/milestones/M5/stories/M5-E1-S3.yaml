@@ -5,7 +5,6 @@ milestone: M5
 title: "The same stored facts give the same verdicts"
 claim: P15
 part: "Probe cases, and all three checkers in one run."
-stores_done: false
 build:
   - "A test that runs verify 20 times with build, verifier and probe cases against fixed results and fixed servers."
 how:

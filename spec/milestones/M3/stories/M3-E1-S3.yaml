@@ -4,7 +4,6 @@ epic: M3-E1
 milestone: M3
 title: "A script is stale when its case text changes"
 claim: P10
-stores_done: false
 build:
   - "The hash of given, do, refuted_when and checked_by, written into the script."
   - "Verify compares the hash before it replays. On a mismatch it sends no request, gives not yet checked, and prints the case id and the word stale."

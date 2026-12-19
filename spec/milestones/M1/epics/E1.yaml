@@ -3,7 +3,6 @@ id: M1-E1
 milestone: M1
 title: "The package and the check command"
 goal: "One npm package in app/ runs check with Node and no Ruby, with the same rules the Ruby checker has today, and every rule has a test."
-stores_done: false
 stories:
   - id: M1-E1-S1
     file: "../stories/M1-E1-S1.yaml"

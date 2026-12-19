@@ -5,7 +5,6 @@ milestone: M4
 title: "Init runs with no network once the package is installed"
 claim: P26
 part: "The init command."
-stores_done: false
 build:
   - "The tests of M1-E3-S2 with init added."
 how:

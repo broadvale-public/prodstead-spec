@@ -4,7 +4,6 @@ epic: M1-E2
 milestone: M1
 title: "Fail the run when a test names a case that is not in the spec"
 claim: P8
-stores_done: false
 build:
   - "A list of every case id found in test names that the spec does not hold, printed with the test name."
   - "Exit status 1 when the list is not empty."

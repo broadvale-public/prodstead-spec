@@ -4,7 +4,6 @@ epic: M1-E1
 milestone: M1
 title: "Check the core part: research, idea and features"
 claim: P2
-stores_done: false
 build:
   - "The rules of research.rb, idea.rb and features.rb, written in TypeScript."
   - "The case rules: a claim with no case, a missing field, a vague word in refuted_when, a threshold with no digit."

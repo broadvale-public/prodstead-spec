@@ -4,7 +4,6 @@ epic: M2-E1
 milestone: M2
 title: "runtime.yaml becomes the prodstead add-on"
 claim: P6
-stores_done: false
 build:
   - "Check with no add-on does not read runtime.yaml and prints nothing about it."
   - "Check with the add-on prodstead from names.addons applies the runtime.yaml rules that the check command has in M1."

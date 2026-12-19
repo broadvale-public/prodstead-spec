@@ -5,7 +5,6 @@ milestone: M1
 title: "Remove the Ruby checker"
 claim: P20
 part: "The repo holds no Ruby."
-stores_done: false
 build:
   - "The files under skills/write-spec/scripts/ and skills/write-spec/validators/ removed."
   - "skills/write-spec/SKILL.md, the README and the import-app skill name the check command of the package where they named check_spec.rb."

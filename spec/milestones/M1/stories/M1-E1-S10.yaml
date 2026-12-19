@@ -4,7 +4,6 @@ epic: M1-E1
 milestone: M1
 title: "Check one idea or feature group text alone"
 claim: P28
-stores_done: false
 build:
   - "The export checkDocument(kind, text), for the kinds idea and features, with its types."
   - "The house lists names.cases.checked_by, names.cases.vague_words and names.bets.sources inside the package, used by checkDocument."

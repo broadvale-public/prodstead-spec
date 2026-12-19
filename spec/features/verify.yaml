@@ -1,13 +1,6 @@
 kind: features
 group: verify
 title: Verdicts for every case
-render: checklist
-stores_done: false
-show:
-  - title
-  - proposition
-  - reason
-  - cases
 items:
   - id: P7
     action: add

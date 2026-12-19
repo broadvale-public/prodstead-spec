@@ -1,8 +1,6 @@
 kind: milestone
 id: M5
 title: "Probe cases"
-render: checklist
-stores_done: false
 delivers:
   - id: P12
   - id: P15

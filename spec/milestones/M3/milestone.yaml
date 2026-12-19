@@ -1,8 +1,6 @@
 kind: milestone
 id: M3
 title: "Verifier cases: stored scripts replayed against the running app"
-render: checklist
-stores_done: false
 delivers:
   - id: P9
   - id: P10

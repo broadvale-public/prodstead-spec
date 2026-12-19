@@ -4,7 +4,6 @@ epic: M4-E2
 milestone: M4
 title: "A worked example of an existing app"
 claim: P23
-stores_done: false
 build:
   - "example/existing-app/: a small app with tests that were written before the spec."
   - "The spec the skill produced for it, the scripts for its verifier cases, and its test results."

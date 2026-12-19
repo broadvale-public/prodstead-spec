@@ -4,7 +4,6 @@ epic: M2-E2
 milestone: M2
 title: "The change apply command"
 claim: P18
-stores_done: false
 build:
   - "The command change apply with a change id."
   - "It runs check with the change. When check fails it prints the errors and writes nothing."

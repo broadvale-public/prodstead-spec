@@ -1,4 +1,5 @@
 kind: idea
+format: prodstead-spec/2
 status: draft
 app_id: prodstead-spec
 stage: idea
@@ -112,7 +113,6 @@ unknowns:
     question: The fields of a script for a case, and the fields of the probe contract, are not written yet. They are written at the design stage.
   - id: thresholds
     question: The numbers 5 minutes in the start claim and 1 file in the change claim are defaults nobody gave.
-
 
 next: features/index.yaml
 milestones: milestones/index.yaml

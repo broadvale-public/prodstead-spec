@@ -5,7 +5,6 @@ milestone: M1
 title: "The npm package and its command"
 claim: P20
 part: "The package exists and runs with Node and no Ruby. No init command yet."
-stores_done: false
 build:
   - "app/package.json for one package named prodstead-spec, with one command of the same name."
   - "app/src/ in TypeScript and app/test/ with tests run by the Node test runner."

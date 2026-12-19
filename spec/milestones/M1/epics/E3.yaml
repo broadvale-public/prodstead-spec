@@ -3,7 +3,6 @@ id: M1-E3
 milestone: M1
 title: "prodstead-spec proves itself"
 goal: "The tests of this package name the cases of this repo's own spec, and a CI job runs check and verify on every commit."
-stores_done: false
 stories:
   - id: M1-E3-S1
     file: "../stories/M1-E3-S1.yaml"

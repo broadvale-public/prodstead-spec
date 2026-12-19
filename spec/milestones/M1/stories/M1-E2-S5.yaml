@@ -5,7 +5,6 @@ milestone: M1
 title: "The same test results give the same verdicts"
 claim: P15
 part: "Build cases only."
-stores_done: false
 build:
   - "A test that runs verify 20 times on fixed result files and compares the verdict rows."
 how:

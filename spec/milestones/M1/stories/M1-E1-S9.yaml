@@ -5,7 +5,6 @@ milestone: M1
 title: "The verify function only reads, and the command writes"
 claim: P27
 part: "The functions verify and verdictFile."
-stores_done: false
 build:
   - "The verify function takes the commit id as input, and test results as file paths or as text with a name. It writes no file and does not run git."
   - "The export verdictFile, which turns the result of verify into the text of the verdict file."

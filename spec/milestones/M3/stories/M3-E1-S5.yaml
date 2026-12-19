@@ -5,7 +5,6 @@ milestone: M3
 title: "The same answers from the app give the same verdicts"
 claim: P15
 part: "Verifier cases."
-stores_done: false
 build:
   - "A local test server with fixed answers, and a test that runs verify 20 times against it."
 how:

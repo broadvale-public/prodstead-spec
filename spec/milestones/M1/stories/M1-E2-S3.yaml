@@ -4,7 +4,6 @@ epic: M1-E2
 milestone: M1
 title: "Write the verdict file"
 claim: P13
-stores_done: false
 build:
   - "The file at the path in names.verdict_file, with the format version, the commit id, the target URL and probe URL that were given, one row for each case and one row for each claim."
   - "The claim verdict by the rule in names.claim_verdict."

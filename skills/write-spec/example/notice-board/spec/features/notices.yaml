@@ -1,13 +1,6 @@
 kind: features
 group: notices
 title: Notices
-render: checklist
-stores_done: false
-show:
-  - title
-  - proposition
-  - reason
-  - cases
 items:
   - id: P1
     action: add

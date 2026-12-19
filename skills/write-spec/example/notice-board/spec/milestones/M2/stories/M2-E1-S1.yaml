@@ -5,7 +5,6 @@ milestone: M2
 title: Hide ended notices
 claim: P2
 part: The board hides a notice after its end date.
-stores_done: false
 build:
   - The board query keeps only rows with ends_on on or after today and no removed_at.
 how:

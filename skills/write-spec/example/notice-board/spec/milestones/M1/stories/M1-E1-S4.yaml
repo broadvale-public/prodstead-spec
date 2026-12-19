@@ -4,7 +4,6 @@ epic: M1-E1
 milestone: M1
 title: A build test for model providers
 claim: P5
-stores_done: false
 build:
   - A test named "P5.1 P5.2" that searches app/ and runtime.yaml for the names in names.model_providers.
 how:

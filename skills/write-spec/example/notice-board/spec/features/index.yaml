@@ -6,14 +6,6 @@ action: add
 summary: Checklist of claims for Notice Board. Not a record of what is built.
 upstream_refs:
   - ../idea.yaml
-checklist:
-  render: checklist
-  show:
-    - title
-    - proposition
-    - reason
-    - cases
-  stores_done: false
 order:
   - file: notices.yaml
     id: notices

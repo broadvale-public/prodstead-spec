@@ -4,7 +4,6 @@ epic: M4-E2
 milestone: M4
 title: "A skill that writes the core part from an existing app"
 claim: P23
-stores_done: false
 build:
   - "skills/spec-from-app/SKILL.md: read what the app does through its pages, its API and its tests, write the idea and the features, name the case ids in the tests that already prove them, and write scripts for the rest."
   - "The skill import-app keeps its job, which is moving code into the layout."

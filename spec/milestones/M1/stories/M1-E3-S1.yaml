@@ -4,7 +4,6 @@ epic: M1-E3
 milestone: M1
 title: "The repo's own tests name its cases, and CI runs check and verify"
 claim: P24
-stores_done: false
 build:
   - "Each test of this package that proves a case of this spec holds the case id in its name."
   - "An accept file for the cases of later milestones, each with a person and the reason not built yet."

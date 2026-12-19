@@ -1,13 +1,6 @@
 kind: features
 group: self
 title: prodstead-spec proves itself
-render: checklist
-stores_done: false
-show:
-  - title
-  - proposition
-  - reason
-  - cases
 items:
   - id: P24
     action: add

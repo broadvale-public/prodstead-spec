@@ -4,7 +4,6 @@ epic: M1-E2
 milestone: M1
 title: "Exit status, strict mode and the accept file"
 claim: P14
-stores_done: false
 build:
   - "Exit status 1 when a case is refuted."
   - "The flag in names.strict. With it, a case that is not yet checked gives exit status 1, unless the accept file names it."

@@ -4,7 +4,6 @@ epic: M2-E2
 milestone: M2
 title: "A change file that lists only the changed claims"
 claim: P17
-stores_done: false
 build:
   - "The change folder in names.change.folder, with change.yaml and one claims file."
   - "Each row of the claims file has a claim id, an action from names.change.actions, the group, and for add and change the whole claim."

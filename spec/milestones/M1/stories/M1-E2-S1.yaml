@@ -4,7 +4,6 @@ epic: M1-E2
 milestone: M1
 title: "Read test results and give build cases a verdict"
 claim: P7
-stores_done: false
 build:
   - "A reader for JUnit XML and a reader for TAP 13 and 14. Each gives a list of test names with passed, failed or skipped."
   - "The verify command with one or more result files as arguments."

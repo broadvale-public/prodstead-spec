@@ -5,7 +5,6 @@ milestone: M1
 title: Keep ended notices in the table
 claim: P2
 part: An ended notice stays in the notices table. Hiding it from the board is M2.
-stores_done: false
 build:
   - No delete path removes a row whose ends_on has passed. Remove sets removed_at instead.
 how:

@@ -5,7 +5,6 @@ milestone: M2
 title: "The applyChange function"
 claim: P27
 part: "The function applyChange."
-stores_done: false
 build:
   - "The export applyChange, with its types. The command change apply calls it."
 how:

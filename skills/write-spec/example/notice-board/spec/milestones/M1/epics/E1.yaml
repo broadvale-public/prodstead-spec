@@ -3,7 +3,6 @@ id: M1-E1
 milestone: M1
 title: The board
 goal: An admin posts a notice with an end date, every member reads it at /, and only admins can write.
-stores_done: false
 stories:
   - id: M1-E1-S1
     file: "../stories/M1-E1-S1.yaml"

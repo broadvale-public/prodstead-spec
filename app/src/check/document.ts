@@ -28,6 +28,6 @@ export function checkDocument(kind: "idea" | "features", text: string): SpecErro
   checkFeatureGroup(doc, file, {
     checkers: [...builtInCheckedBy],
     vague: builtInVagueWords.map((word) => word.toLowerCase()),
-  }, errors);
+  }, errors, undefined, 2);
   return errors;
 }

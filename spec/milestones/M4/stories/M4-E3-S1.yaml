@@ -5,7 +5,6 @@ milestone: M4
 title: "The tests command"
 claim: P29
 part: "The tests command."
-stores_done: false
 build:
   - "The command tests, with --runner taking an id from names.test_runners and --out taking the folder for the files."
   - "It reads the spec, finds every build case that no test names, and writes one file for each feature group with one pending test for each such case."

@@ -1,13 +1,6 @@
 kind: features
 group: start
 title: Starting
-render: checklist
-stores_done: false
-show:
-  - title
-  - proposition
-  - reason
-  - cases
 items:
   - id: P20
     action: add

@@ -1,13 +1,6 @@
 kind: features
 group: rules
 title: Who may do what
-render: checklist
-stores_done: false
-show:
-  - title
-  - proposition
-  - reason
-  - cases
 items:
   - id: P4
     action: add

@@ -3,7 +3,6 @@ id: M3-E1
 milestone: M3
 title: "Scripts for verifier cases"
 goal: "A verifier case gets its verdict from a reviewed script file replayed against a URL, with no model and without reading the code."
-stores_done: false
 stories:
   - id: M3-E1-S1
     file: "../stories/M3-E1-S1.yaml"

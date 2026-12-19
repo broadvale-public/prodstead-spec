@@ -4,7 +4,6 @@ epic: M2-E1
 milestone: M2
 title: "The format version key and the reading of older specs"
 claim: P5
-stores_done: false
 build:
   - "The key in names.format.version_key in idea.yaml."
   - "Check refuses a version it does not know, and names the version."

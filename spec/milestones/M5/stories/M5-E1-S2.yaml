@@ -4,7 +4,6 @@ epic: M5-E1
 milestone: M5
 title: "Replay probe scripts"
 claim: P12
-stores_done: false
 build:
   - "The probe kind of script: one read of one kind of evidence, with a filter, and one assertion on the facts."
   - "The verify command takes the probe URL as an argument and the token from an environment variable."

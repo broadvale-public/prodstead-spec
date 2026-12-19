@@ -4,7 +4,6 @@ epic: M1-E2
 milestone: M1
 title: "The report command"
 claim: P16
-stores_done: false
 build:
   - "The report command. It reads the verdict file and prints one line for each claim and case."
   - "Refuted rows first, then not yet checked, then proven."

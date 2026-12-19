@@ -4,7 +4,6 @@ epic: M2-E1
 milestone: M2
 title: "The skills and the example in version 2"
 claim: P4
-stores_done: false
 build:
   - "skills/write-spec/SKILL.md, reference/schemas.md and the notice-board example rewritten for version 2."
   - "This repo's own spec moved to version 2."

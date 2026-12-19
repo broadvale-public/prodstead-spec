@@ -4,7 +4,6 @@ epic: M3-E1
 milestone: M3
 title: "The script file and the http kind"
 claim: P9
-stores_done: false
 build:
   - "The script file format: the case id, the hash of the case, the kind, the steps and one assertion."
   - "A JSON Schema file for the script."

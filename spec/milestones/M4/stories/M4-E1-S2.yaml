@@ -4,7 +4,6 @@ epic: M4-E1
 milestone: M4
 title: "Command files for the coding agents"
 claim: P21
-stores_done: false
 build:
   - "Init writes AGENTS.md always, and the file of each other agent in names.agents by names.agents_rule: the agents named with --agents, or each agent whose folder already exists. --agents all writes them all."
   - "Each file holds the steps to write a spec, to write a change, to write a script and to fill a pending test, taken from the skills in this repo."

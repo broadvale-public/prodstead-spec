@@ -4,7 +4,6 @@ epic: M1-E1
 milestone: M1
 title: "Check the bets"
 claim: P3
-stores_done: false
 build:
   - "The bet rules of idea.rb in TypeScript: no bet, a missing field, kill_if with no digit, review_by that is not a date, an unknown source, an unknown feature group."
 how:

@@ -1,6 +1,5 @@
 kind: names
-render: false
-note: Objects the checklist points at. Not checklist rows. names.cases and names.bets are the house lists; copy them as they are.
+note: Objects the claims point at. Not claims. This file keeps names.cases and names.bets because the claims here name those lists. A new spec does not copy them.
 names:
   parts:
     - id: core

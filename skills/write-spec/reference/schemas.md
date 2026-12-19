@@ -17,6 +17,7 @@ file under `research/`.
 | Key | Rule |
 |---|---|
 | `kind` | `idea` |
+| `format` | `prodstead-spec/2` |
 | `app_id`, `summary` | the app id; one sentence |
 | `problem`, `outcome`, `how_a_claim_is_written` | non-empty text |
 | `who` | list of `{id, who, needs}` |
@@ -30,12 +31,12 @@ file under `research/`.
 
 ## features/index.yaml
 
-`kind: features`, `checklist.stores_done: false`, and `order`: a list of `{file, id, title, items}` where `items` is the
-exact number of claims in that file. `features/names.yaml` and `features/plan.yaml` must exist.
+`kind: features` and `order`: a list of `{file, id, title, items}` where `items` is the
+exact number of claims in that file. `features/names.yaml` must exist. `features/plan.yaml` is optional.
 
 ## features/<group>.yaml
 
-`kind: features`, `group`, `title`, `render: checklist`, `stores_done: false`, `show`, `items`. Each item:
+`kind: features`, `group`, `title`, `items`. Do not add `render`, `stores_done` or `show`. Each item:
 
 | Key | Rule |
 |---|---|
@@ -46,54 +47,53 @@ exact number of claims in that file. `features/names.yaml` and `features/plan.ya
 | never | `refuted_if`, `done`, `implemented`, `status` |
 
 Each case: `id` (`P7.1`, `P7.2`, in order), `given`, `do`, `refuted_when`, `checked_by` (verifier, probe or build), and
-optionally `threshold` (must hold a digit). No other fields. `refuted_when` may not use a word in `names.cases.vague_words`.
+optionally `threshold` (must hold a digit). No other fields. `refuted_when` may not use a vague word. The tool has that list. A spec may add a word. It cannot remove one.
 
 ## features/names.yaml
 
-`kind: names`, `render: false`, and `names:` holding the app's nouns plus `names.cases` (fields, `checked_by`,
-`vague_words`, evidence kinds) and `names.bets` (fields, `sources`, verdicts). Copy `names.cases` and `names.bets` from the
-example unchanged.
+`kind: names` and `names:` holding the app's nouns. Do not copy `names.cases` or `names.bets`. The tool already has those lists. The example shows the words so a reader can see them.
 
 ## features/plan.yaml
 
+Optional.
+
 ```yaml
 kind: plan
-render: false
 note: The delivery list is ../milestones/index.yaml. This file is only a pointer.
 see: ../milestones/index.yaml
 ```
 
 ## milestones/index.yaml
 
-`kind: milestones`, `stores_done: false`, `order`: list of `{id: M1, title, file: M1/milestone.yaml}` in delivery order.
+`kind: milestones`, `order`: list of `{id: M1, title, file: M1/milestone.yaml}` in delivery order.
 
 ## milestones/M<n>/milestone.yaml
 
-`kind: milestone`, `id` (matches the index), `stores_done: false`, `delivers`: list of `{id: P<n>}` or
+`kind: milestone`, `id` (matches the index), `delivers`: list of `{id: P<n>}` or
 `{id: P<n>, part: <slice>}`, `epics`: list of `{id: M<n>-E<k>, title, file: epics/E<k>.yaml}`.
 
 Every claim is delivered whole by exactly one milestone, or in parts by two or more. A single `part` fails.
 
 ## milestones/M<n>/epics/E<k>.yaml
 
-`kind: epic`, `id: M<n>-E<k>`, `milestone: M<n>`, `title`, `goal`, `stores_done: false`, `stories`: list of
+`kind: epic`, `id: M<n>-E<k>`, `milestone: M<n>`, `title`, `goal`, `stories`: list of
 `{id: M<n>-E<k>-S<j>, file: "../stories/M<n>-E<k>-S<j>.yaml"}`. Never `build`, `how`, `proves`, `refuted_if`.
 
 ## milestones/M<n>/stories/M<n>-E<k>-S<j>.yaml
 
 `kind: story`, `id`, `epic`, `milestone`, `title`, `claim` (a claim this milestone delivers), `part` (when that delivery has
-one), `stores_done: false`, `build` (non-empty list), `how` (non-empty list), optional `out_of_scope`, `refuted_if` (one
+one), `build` (non-empty list), `how` (non-empty list), optional `out_of_scope`, `refuted_if` (one
 sentence). Every delivered claim has at least one story.
 
 ## design/design.yaml
 
-`kind: design`, `stage: software_design`, `milestone`, `stores_done: false`, `covers` (non-empty), `screens` (each `id`,
+`kind: design`, `stage: software_design`, `milestone`, `covers` (non-empty), `screens` (each `id`,
 `title`, `layout`, `components`, optional `actions`), `states` (non-empty), `errors` (each `id`, `when`, `text`),
 `contract.actions` (each `name`), `out_of_scope` (non-empty).
 
 ## design/architecture.yaml
 
-`kind: architecture`, `stage: software_architecture`, `milestone`, `stores_done: false`, `covers`, `components` (each
+`kind: architecture`, `stage: software_architecture`, `milestone`, `covers`, `components` (each
 `id`), `data.tables` (each `name`), `network`, `secrets`, `cloud` (maps), `terraform.modules` (list), `payment.binding`,
 `support.widget` (on or off), `otlp.exporter`, `ui` (`components_dir`, `tokens_file`, `no_javascript`, `packages` each with
 `name` and `why`, `browser_packages`, `checks`), `environments.uat` and `environments.production`, `transactions` (each
@@ -102,7 +102,7 @@ here; a check with no declared number fails.
 
 ## design/ui.yaml
 
-`kind: ui`, `stores_done: false`, `tokens.colors` (`#rrggbb` each), optional `tokens.dark` (overrides of existing names),
+`kind: ui`, `tokens.colors` (`#rrggbb` each), optional `tokens.dark` (overrides of existing names),
 `tokens.fonts`, `text_pairs` (`{text, background}` token names, at least 4.5 to 1 in light and dark), `components` (each `id`,
 `story`, `does`, unique ids), `rules` (list of strings; quote one that has ": "), `dangerous_actions` (names from
 `design.yaml` contract actions). Every screen in `design.yaml` uses only components listed here; a screen showing a dangerous

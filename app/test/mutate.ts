@@ -1,3 +1,4 @@
+import { execFileSync } from "node:child_process";
 import { cpSync, mkdtempSync, mkdirSync, readFileSync, rmSync, unlinkSync, writeFileSync } from "node:fs";
 import { tmpdir } from "node:os";
 import path from "node:path";
@@ -6,11 +7,20 @@ import type { CheckMessageId } from "../src/messages.js";
 
 const here = path.dirname(fileURLToPath(import.meta.url));
 export const repoRoot = path.resolve(here, "../../..");
-const example = path.join(repoRoot, "skills/write-spec/example/notice-board");
+const EXAMPLE_COMMIT = "61c9457";
 
 export function copyExample(): string {
   const dir = mkdtempSync(path.join(tmpdir(), "prodstead-spec-test-"));
-  cpSync(example, dir, { recursive: true });
+  const hold = mkdtempSync(path.join(tmpdir(), "prodstead-spec-example-"));
+  try {
+    const archive = execFileSync("git", ["archive", EXAMPLE_COMMIT, "skills/write-spec/example/notice-board"], {
+      cwd: repoRoot,
+    });
+    execFileSync("tar", ["-x", "-C", hold], { input: archive });
+    cpSync(path.join(hold, "skills/write-spec/example/notice-board"), dir, { recursive: true });
+  } finally {
+    rmSync(hold, { recursive: true, force: true });
+  }
   return dir;
 }
 

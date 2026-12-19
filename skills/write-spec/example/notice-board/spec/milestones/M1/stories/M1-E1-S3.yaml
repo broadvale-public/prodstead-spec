@@ -4,7 +4,6 @@ epic: M1-E1
 milestone: M1
 title: Only admins write, and every write is audited
 claim: P4
-stores_done: false
 build:
   - Gateway rules for /, POST /notices, and DELETE /notices/{id}, as names.routes lists them.
   - A role check in the app for POST and DELETE, as a second line behind the gateway.

@@ -1,8 +1,6 @@
 kind: milestone
 id: M2
 title: "Format version 2, and a small file for each change"
-render: checklist
-stores_done: false
 delivers:
   - id: P4
   - id: P5

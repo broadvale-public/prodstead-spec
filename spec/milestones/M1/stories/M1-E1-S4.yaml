@@ -4,7 +4,6 @@ epic: M1-E1
 milestone: M1
 title: "Check the delivery part only when it is written"
 claim: P1
-stores_done: false
 build:
   - "The rules of milestones.rb, epics.rb and stories.rb in TypeScript."
   - "Check runs them when spec/milestones/ exists, and prints a note that they were not checked when it does not."

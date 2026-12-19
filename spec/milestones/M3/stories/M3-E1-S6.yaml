@@ -4,7 +4,6 @@ epic: M3-E1
 milestone: M3
 title: "A skill that tells an agent how to write a script for a case"
 claim: P9
-stores_done: false
 build:
   - "skills/write-script/SKILL.md: read the case, open the running app, write the script file, replay it, and show the person the file to review."
   - "A script for each verifier case of the notice-board example, and a small test server that plays the example app."

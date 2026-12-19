@@ -4,8 +4,6 @@ app_id: prodstead-spec
 upstream_refs:
   - ../idea.yaml
   - ../features/index.yaml
-render: checklist
-stores_done: false
 summary: >
   Each milestone is a folder. An epic groups stories and does not carry the
   build steps. Each story is a file under stories/. Nothing here stores

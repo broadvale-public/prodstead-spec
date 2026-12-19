@@ -5,7 +5,6 @@ milestone: M1
 title: "Check, verify and report run with no network"
 claim: P26
 part: "The check, verify and report commands."
-stores_done: false
 build:
   - "A test that runs check, verify with a result file, and report with the network turned off."
   - "A test that runs the three commands behind a proxy that records requests, and expects none."

@@ -5,7 +5,6 @@ milestone: M1
 title: "The package holds the skill files"
 claim: P27
 part: "The skill files in the package."
-stores_done: false
 build:
   - "The build copies every file under skills/ at the top of the repo into the package, at the same path, as names.package_files says."
   - "The package exports the path prodstead-spec/skills/*, so a program can import or read a skill file by that name."

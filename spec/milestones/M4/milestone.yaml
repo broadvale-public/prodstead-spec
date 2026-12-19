@@ -1,8 +1,6 @@
 kind: milestone
 id: M4
 title: "Start in five minutes"
-render: checklist
-stores_done: false
 delivers:
   - id: P20
     part: "The init command."

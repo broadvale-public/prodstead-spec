@@ -4,7 +4,6 @@ epic: M4-E1
 milestone: M4
 title: "The CI step for GitHub Actions"
 claim: P22
-stores_done: false
 build:
   - "An action in this repo that runs check, then verify in strict mode with the result files it is given, and writes the markdown report to the job summary."
   - "Inputs: the app folder, the result files, the target URL and the probe URL."

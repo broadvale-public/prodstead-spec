@@ -5,7 +5,6 @@ milestone: M4
 title: "A skill that tells an agent how to fill a pending test"
 claim: P29
 part: "The write-tests skill."
-stores_done: false
 build:
   - "skills/write-tests/SKILL.md, shipped in the package under names.package_files."
   - "The steps: run tests, open one pending test, set up the given, do the do, assert that the refuted_when observation is not seen, remove the pending mark, run the test, then run verify and read the verdict."

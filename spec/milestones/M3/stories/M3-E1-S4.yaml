@@ -4,7 +4,6 @@ epic: M3-E1
 milestone: M3
 title: "Verify opens no file under app/"
 claim: P11
-stores_done: false
 build:
   - "A test that runs verify with app/ made unreadable."
   - "A test that traces the files verify opens and expects none under app/."

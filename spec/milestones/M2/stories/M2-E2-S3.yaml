@@ -4,7 +4,6 @@ epic: M2-E2
 milestone: M2
 title: "Removing a claim retires its id"
 claim: P19
-stores_done: false
 build:
   - "The action remove in a change. Apply takes the claim out of its group file and copies it to the archive."
   - "A list of retired ids in features/index.yaml, written by apply."
