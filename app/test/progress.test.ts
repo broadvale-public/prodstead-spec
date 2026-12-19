@@ -5,6 +5,7 @@ import { tmpdir } from "node:os";
 import path from "node:path";
 import test from "node:test";
 import { runCli } from "./cli-run.js";
+import { repoRoot } from "./mutate.js";
 
 type Verdict = "proven" | "refuted" | "not yet checked";
 
@@ -292,6 +293,53 @@ test("P30.6 next and status write nothing", () => {
     for (const [file, text] of before) assert.deepEqual(after.get(file), text, file);
   } finally {
     rmSync(dir, { recursive: true, force: true });
+  }
+});
+
+const AGENT_FILES = [
+  "AGENTS.md",
+  ".claude/commands/prodstead-spec.md",
+  ".cursor/rules/prodstead-spec.mdc",
+  ".gemini/commands/prodstead-spec.toml",
+  ".github/prompts/prodstead-spec.prompt.md",
+  ".windsurf/workflows/prodstead-spec.md",
+  ".clinerules/prodstead-spec.md",
+  ".kiro/steering/prodstead-spec.md",
+  ".roo/commands/prodstead-spec.md",
+  ".opencode/command/prodstead-spec.md",
+  ".opencode/commands/prodstead-spec.md",
+];
+
+test("P30.7 the package has build-story and init agent files name next and status", () => {
+  const skill = path.join(repoRoot, "skills/build-story/SKILL.md");
+  const text = readFileSync(skill, "utf8");
+  assert.match(text, /never marked done by hand/);
+  assert.match(text, /cases are proven/);
+  assert.match(text, /every story is done/);
+  assert.match(text, /Never change a case/);
+  assert.match(text, /prodstead-spec next/);
+  assert.match(text, /prodstead-spec status/);
+  const work = mkdtempSync(path.join(tmpdir(), "prodstead-spec-pack-"));
+  const dir = fresh();
+  try {
+    const packedName = execFileSync("npm", ["pack", "--silent", "--ignore-scripts", "--pack-destination", work], {
+      cwd: path.join(repoRoot, "app"),
+      encoding: "utf8",
+    }).trim().split("\n").pop();
+    execFileSync("tar", ["-xzf", path.join(work, packedName ?? ""), "-C", work]);
+    const packed = readFileSync(path.join(work, "package", "skills", "build-story", "SKILL.md"), "utf8");
+    assert.equal(packed, text);
+    const made = runCli(["init", dir, "--agents", "all"], dir);
+    assert.equal(made.code, 0, made.err);
+    for (const file of AGENT_FILES) {
+      const body = readFileSync(path.join(dir, file), "utf8");
+      assert.match(body, /prodstead-spec next/, file);
+      assert.match(body, /prodstead-spec status/, file);
+      assert.match(body, /skills\/build-story\/SKILL.md/, file);
+    }
+  } finally {
+    rmSync(dir, { recursive: true, force: true });
+    rmSync(work, { recursive: true, force: true });
   }
 });
 

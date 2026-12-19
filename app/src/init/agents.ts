@@ -8,7 +8,7 @@ export const SECTION_END = "<!-- prodstead-spec:end -->";
 
 const WINDSURF_MAX = 12000;
 
-const SKILL_FILES = ["write-spec/SKILL.md", "write-script/SKILL.md", "write-tests/SKILL.md"];
+const SKILL_FILES = ["build-story/SKILL.md", "write-spec/SKILL.md", "write-script/SKILL.md", "write-tests/SKILL.md"];
 
 type Kind = "md" | "cursor" | "toml" | "copilot" | "windsurf";
 
@@ -111,10 +111,11 @@ function windsurfSteps(): string {
     "",
     "This file stays under 12000 characters. The steps are in the skill files.",
     "",
-    "1. Write the spec with skills/write-spec/SKILL.md, then run prodstead-spec check.",
-    "2. Write a change as spec/changes/<id>/ with change.yaml and claims.yaml. Run prodstead-spec check --change <id>, then prodstead-spec change apply <id>.",
-    "3. Write a verifier script with skills/write-script/SKILL.md, then run prodstead-spec verify.",
-    "4. Fill a pending test with the command tests. The steps are in skills/write-tests/SKILL.md.",
+    "1. Run prodstead-spec next, then build that story. The steps are in skills/build-story/SKILL.md. Run prodstead-spec status to see the counts.",
+    "2. Write the spec with skills/write-spec/SKILL.md, then run prodstead-spec check.",
+    "3. Write a change as spec/changes/<id>/ with change.yaml and claims.yaml. Run prodstead-spec check --change <id>, then prodstead-spec change apply <id>.",
+    "4. Write a verifier script with skills/write-script/SKILL.md, then run prodstead-spec verify.",
+    "5. Fill a pending test with the command tests. The steps are in skills/write-tests/SKILL.md.",
     "",
   ].join("\n");
 }
@@ -127,8 +128,11 @@ function header(): string[] {
     "- prodstead-spec check",
     "- prodstead-spec verify",
     "- prodstead-spec tests",
+    "- prodstead-spec next",
+    "- prodstead-spec status",
     "- prodstead-spec change apply",
     "",
+    "Work through the stories with skills/build-story/SKILL.md.",
     "Write a spec and a change with skills/write-spec/SKILL.md.",
     "Write a script with skills/write-script/SKILL.md.",
     "Fill a pending test with the command tests. The steps are in skills/write-tests/SKILL.md.",
