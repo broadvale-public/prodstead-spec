@@ -4,6 +4,7 @@ import { existsSync, mkdirSync, readFileSync, statSync, writeFileSync } from "no
 import path from "node:path";
 import { applyChange } from "./change/apply.js";
 import { check, type CheckResult } from "./check/run.js";
+import { knownAgent } from "./init/agents.js";
 import { planInit } from "./init/run.js";
 import { report } from "./report.js";
 import { SpecToolError, type VerdictFile } from "./types.js";
@@ -14,7 +15,7 @@ const USAGE = [
   "usage: prodstead-spec verify [--strict] [--target <url>] [--probe <url>] <result file>...",
   "usage: prodstead-spec report [--markdown] [verdict file]",
   "usage: prodstead-spec change apply <id> [app folder]",
-  "usage: prodstead-spec init [folder]",
+  "usage: prodstead-spec init [folder] [--agents <id,id|all>]",
 ].join("\n");
 
 function main(argv: string[]): void {
@@ -28,11 +29,26 @@ function main(argv: string[]): void {
 }
 
 function runInit(args: string[]): void {
-  if (args.length > 1 || args.some((arg) => arg.startsWith("--"))) failUsage();
-  const folder = args[0] ?? process.cwd();
+  const folders: string[] = [];
+  let agents: string[] | undefined;
+  for (let i = 0; i < args.length; i++) {
+    const arg = args[i];
+    if (arg === "--agents") {
+      const value = args[i + 1] ?? "";
+      if (value === "" || value.startsWith("--")) failUsage();
+      agents = value.split(",").map((part) => part.trim()).filter((part) => part !== "");
+      if (agents.length === 0 || agents.some((id) => !knownAgent(id))) failUsage();
+      i += 1;
+      continue;
+    }
+    if (arg === undefined || arg.startsWith("--")) failUsage();
+    folders.push(arg);
+  }
+  if (folders.length > 1) failUsage();
+  const folder = folders[0] ?? process.cwd();
   const target = path.resolve(folder);
   if (!existsSync(target) || !statSync(target).isDirectory()) failUsage();
-  const plan = planInit(target);
+  const plan = planInit(target, { agents });
   if (plan.error) {
     console.error(`error: ${plan.error}`);
     process.exit(1);
