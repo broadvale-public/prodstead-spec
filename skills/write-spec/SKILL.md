@@ -1,6 +1,6 @@
 ---
 name: write-spec
-description: Write or change a spec in Prodstead's format for an app (idea with bets, claims as falsifiable cases, milestones, epics, stories, runtime.yaml) and check it with the validators.
+description: Write or change a spec in Prodstead's format for an app (idea with bets, claims as falsifiable cases, milestones, epics, stories, runtime.yaml) and check it with the prodstead-spec check command.
 ---
 
 # Write a Prodstead spec
@@ -18,7 +18,7 @@ it. If you were pointed here, read this file, then the worked example in `exampl
 
 To bring an existing app's code into the layout first, use the `import-app` skill beside this one.
 
-Prodstead's own spec uses the same format and these same validators. Prodstead's repo adds its own change prompts and its
+Prodstead's own spec uses the same format and the same check command. Prodstead's repo adds its own change prompts and its
 own change script on top, because it also keeps an archive and guides. To change Prodstead's own spec, follow the
 prompts in that repo.
 
@@ -36,7 +36,7 @@ prompts in that repo.
    problem, the people who use the app, and what it must do. Do not use a price, a pilot's terms, or the order of
    selling as an input. Such notes go in `business/`, never in `spec/`, and they do not change a claim, a constraint or
    a milestone. The owner decides the price apart from the design.
-6. Run `scripts/check_spec.rb` before you say the spec is done. It must print `ok`.
+6. Run the `prodstead-spec` check command before you say the spec is done. It must print `ok`.
 
 ## Where the files go
 
@@ -88,7 +88,7 @@ app's design is in `spec/design/`.
 
 A spec has two parts. Part one is research, idea and features: what the app must make true. Part two is milestones,
 epics and stories: the order of delivery. You may stop after part one. Write part two when the owner wants a delivery
-plan. `check_spec.rb` checks part two only when `spec/milestones/` exists. When you stop after part one,
+plan. The check command checks part two only when `spec/milestones/` exists. When you stop after part one,
 `features/plan.yaml` still exists and still points at `../milestones/index.yaml`.
 
 Write the stages in this order. Each one reads the one before it.
@@ -225,13 +225,13 @@ Never edit the live files for a change. Make `spec/changes/<id>/` with:
 - A complete copy of every spec file the change replaces or adds, at the same path it has in the live spec
   (`changes/<id>/features/notices.yaml`, `changes/<id>/milestones/M3/...`). Each is the whole file, not a fragment.
 - New claim ids continue after the last P number. Never renumber or reuse an id.
-- The format has no settled rule for removing a claim yet: the validator wants P1 to the last P with no gaps, each in a
+- The format has no settled rule for removing a claim yet: the check wants P1 to the last P with no gaps, each in a
   milestone. Ask the owner before you remove one.
 
 Check the live spec with the change laid over it:
 
 ```sh
-ruby <this skill>/scripts/check_spec.rb <app folder> --change <id>
+prodstead-spec check <app folder> --change <id>
 ```
 
 When it passes and the owner agrees, apply it: copy each replaced live file to `spec/archive/<version>/` (versions are v001, v002, ...) at the same path,
@@ -239,22 +239,21 @@ copy the change files into place, and set `status: applied` and `archive: <versi
 
 ## Check it
 
-From anywhere, with Ruby installed (macOS has it):
+The command is `prodstead-spec check`. This repo ships that package in `app/`. From this repo's top, after `npm ci` and `npm run build` in `app/`:
 
 ```sh
-ruby <this skill>/scripts/check_spec.rb <app folder>
+node <this repo>/app/dist/src/cli.js check <app folder>
 ```
+
+When the package is on the path, the same command is `prodstead-spec check <app folder>`.
 
 It copies the spec to a temp folder (never edits it), runs research, idea and features, runs milestones, epics and stories
 when `spec/milestones/` exists, and runs design, architecture and ui when those files exist. It also checks `runtime.yaml` and warns about extra files at the app's
 top. It prints `ok` and exits 0, or prints one `error:` line per problem and exits 1. Fix every error; warnings are advice.
 
-The validators in `validators/` are the only copy. Prodstead runs these same files (see `validators/README.md`). To use
-another copy, set `PRODSTEAD_VALIDATORS=<folder>`.
-
 ## Before you say it is done
 
-- `check_spec.rb` prints `ok`.
+- The check command prints `ok`.
 - Every case can be turned into a test without asking anyone a question.
 - Numbers you invented (bet kill numbers, thresholds) are listed in `unknowns` for the owner to confirm.
 - Nothing in the spec stores whether work is done.
@@ -266,5 +265,4 @@ another copy, set `PRODSTEAD_VALIDATORS=<folder>`.
 - `SKILL.md`: this file.
 - `example/notice-board/`: a small made-up app with a complete spec up to stories, and its runtime.yaml. It passes the check.
 - `reference/schemas.md`: every file's fields in one place, including design, architecture and ui.
-- `scripts/check_spec.rb`: the check.
-- `validators/`: the validators, the same ones Prodstead runs.
+- The check command is the `prodstead-spec` package in this repo's `app/` folder.
