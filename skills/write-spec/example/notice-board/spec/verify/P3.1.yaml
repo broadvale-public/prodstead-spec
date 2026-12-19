@@ -1,0 +1,10 @@
+case: P3.1
+hash: b6d4d20afff7e3309e3127f0297b3a2204ce321c9ad845c1a1d4a62fea87340b
+kind: http
+steps:
+  - method: GET
+    path: /
+    headers:
+      x-role: member
+assert:
+  contains: "The 95th percentile response time is above 500 ms"

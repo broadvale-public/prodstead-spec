@@ -1,0 +1,10 @@
+case: P2.1
+hash: b158cde1c08fd5973920064eb5286db87b49df94e54d09e9a1f236f555e41e40
+kind: http
+steps:
+  - method: GET
+    path: /
+    headers:
+      x-role: member
+assert:
+  contains: "The board shows the notice"

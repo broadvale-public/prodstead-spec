@@ -1,0 +1,10 @@
+case: P4.2
+hash: 56576ddf8efe0ed4fcea7dfe904860d4204e4fbbeb2023bc717ac665367a46f4
+kind: http
+steps:
+  - method: GET
+    path: /
+    headers:
+      x-role: member
+assert:
+  contains: "The post form or any remove button is shown"

@@ -1,0 +1,13 @@
+case: P4.1
+hash: 7f805e406f2bbaa5cb5d1f7110c5e51e96861db943c1c2673b00ce3715b60a7b
+kind: http
+steps:
+  - method: POST
+    path: /notices
+    headers:
+      content-type: application/json
+      x-role: member
+    body: '{"title":"Member post","body":"No","end":"2099-01-01"}'
+assert:
+  contains: "The response status is 2xx"
+  status: 200

@@ -1,0 +1,12 @@
+case: P1.2
+hash: 330708827d4216b002b16d002d733d6047288f88a83e129ab32346f76c2d016b
+kind: http
+steps:
+  - method: POST
+    path: /notices
+    headers:
+      content-type: application/json
+      x-role: admin
+    body: '{"title":"No date","body":"Closed"}'
+assert:
+  contains: "The notice is saved"
