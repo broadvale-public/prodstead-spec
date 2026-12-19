@@ -1,0 +1,25 @@
+kind: idea
+format: prodstead-spec/2
+problem: "The ci-app sample is here so the CI step can run."
+who:
+  - id: owner
+    who: The person who owns the app.
+    needs: A spec that passes check.
+outcome: The sample claim is replaced with a real one.
+how_a_claim_is_written: A claim has cases with given, do and refuted_when.
+constraints:
+  - Replace the sample claim.
+non_goals:
+  - A second product.
+bets:
+  - id: B1
+    bet: The owner replaces the sample.
+    features: [ci-app]
+    metric: Sample claims left.
+    source: records
+    kill_if: 0 owners replace the sample in 30 days.
+    review_by: "2027-06-30"
+unknowns:
+  - id: name
+    question: What should the sample claim say?
+next: features/index.yaml

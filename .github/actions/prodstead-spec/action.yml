@@ -1,0 +1,29 @@
+name: prodstead-spec
+description: Run check, then verify in strict mode, and write the markdown report to the job summary.
+inputs:
+  app:
+    description: App folder
+    required: false
+    default: "."
+  results:
+    description: Test result files, separated by spaces
+    required: true
+  target:
+    description: Target URL for verifier scripts
+    required: false
+    default: ""
+  probe:
+    description: Probe URL
+    required: false
+    default: ""
+runs:
+  using: composite
+  steps:
+    - name: check and verify
+      shell: bash
+      env:
+        INPUT_APP: ${{ inputs.app }}
+        INPUT_RESULTS: ${{ inputs.results }}
+        INPUT_TARGET: ${{ inputs.target }}
+        INPUT_PROBE: ${{ inputs.probe }}
+      run: node "$GITHUB_ACTION_PATH/run.mjs"

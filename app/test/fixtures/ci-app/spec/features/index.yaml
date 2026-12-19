@@ -1,0 +1,6 @@
+kind: features
+order:
+  - file: sample.yaml
+    id: ci-app
+    title: Sample group to replace
+    items: 1

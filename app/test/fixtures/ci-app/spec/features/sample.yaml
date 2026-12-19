@@ -1,0 +1,20 @@
+kind: features
+group: ci-app
+title: Sample group to replace
+items:
+  - id: P1
+    action: add
+    title: Sample claim to replace
+    proposition: The sample page shows the word ready.
+    reason: A sample claim is here so the spec passes check. Replace it.
+    cases:
+      - id: P1.1
+        given: The sample page is open
+        do: Read the sample page
+        refuted_when: The page does not show the word ready
+        checked_by: build
+      - id: P1.2
+        given: The second sample page is open
+        do: Read the second sample page
+        refuted_when: The second page does not show the word ready
+        checked_by: build

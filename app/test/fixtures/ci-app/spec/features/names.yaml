@@ -1,0 +1,5 @@
+kind: names
+names:
+  roles:
+    - id: owner
+      may: Replace the sample claim.
