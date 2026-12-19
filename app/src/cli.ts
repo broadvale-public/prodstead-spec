@@ -1,8 +1,10 @@
 #!/usr/bin/env node
 import { execFileSync } from "node:child_process";
-import { existsSync, mkdirSync, readFileSync, statSync, writeFileSync } from "node:fs";
+import { existsSync, mkdirSync, mkdtempSync, readFileSync, rmSync, statSync, writeFileSync } from "node:fs";
+import { tmpdir } from "node:os";
 import path from "node:path";
-import { applyChange } from "./change/apply.js";
+import { applyChange, type ApplyFile } from "./change/apply.js";
+import { specDirectory } from "./cases.js";
 import { check, type CheckResult } from "./check/run.js";
 import { knownAgent } from "./init/agents.js";
 import { planInit } from "./init/run.js";
@@ -121,7 +123,35 @@ function runChange(args: string[]): void {
     console.error(`${result.errors.length} errors`);
     process.exit(1);
   }
+  writeApplied(specDirectory(target), result.files);
   console.log(`applied ${id} ${result.archive}`);
+}
+
+function writeApplied(specDir: string, files: ApplyFile[]): void {
+  const stage = mkdtempSync(path.join(tmpdir(), "prodstead-spec-apply-"));
+  try {
+    for (const file of files) {
+      const staged = path.join(stage, ...safeParts(file.path));
+      mkdirSync(path.dirname(staged), { recursive: true });
+      writeFileSync(staged, file.text);
+    }
+    for (const file of files) {
+      const staged = path.join(stage, ...safeParts(file.path));
+      const dest = path.join(specDir, ...safeParts(file.path));
+      mkdirSync(path.dirname(dest), { recursive: true });
+      writeFileSync(dest, readFileSync(staged));
+    }
+  } finally {
+    rmSync(stage, { recursive: true, force: true });
+  }
+}
+
+function safeParts(filePath: string): string[] {
+  const parts = filePath.split("/");
+  if (parts.length === 0 || parts.some((part) => part === "" || part === "." || part === "..")) {
+    throw new Error(`refusing path ${filePath}`);
+  }
+  return parts;
 }
 
 function runCheck(args: string[]): void {

@@ -63,9 +63,6 @@ cases:
   - id: P32.3
     person: claude
     reason: Milestone M6. Not built yet.
-  - id: P27.10
-    person: claude
-    reason: Spec fix before M6. Not built yet.
   - id: P33.1
     person: claude
     reason: Spec fix before M6. Not built yet.

@@ -122,6 +122,20 @@ function claimBlock(text: string, id: string): string {
   return lines.slice(starts[pos]?.index ?? 0, end).join("\n");
 }
 
+function snapshotAll(spec: string): Map<string, string> {
+  const out = new Map<string, string>();
+  const visit = (dir: string): void => {
+    for (const name of readdirSync(dir)) {
+      if (name === ".DS_Store") continue;
+      const full = path.join(dir, name);
+      if (statSync(full).isDirectory()) visit(full);
+      else out.set(path.relative(spec, full), readFileSync(full, "utf8"));
+    }
+  };
+  visit(spec);
+  return out;
+}
+
 function snapshotSpec(spec: string): Map<string, string> {
   const out = new Map<string, string>();
   const visit = (dir: string): void => {
@@ -298,7 +312,7 @@ test("P19.3 verify rejects a test that names case P3.1 of a retired claim", () =
   }
 });
 
-test("applyChange and the change apply command leave the same files", () => {
+test("P27.10 applyChange writes no file and returns the text change apply writes", () => {
   const left = mkdtempSync(path.join(tmpdir(), "prodstead-spec-fn-"));
   const right = mkdtempSync(path.join(tmpdir(), "prodstead-spec-fn-"));
   try {
@@ -314,12 +328,26 @@ test("applyChange and the change apply command leave the same files", () => {
     writeV2App(right, fiveClaims());
     writeChange(left, "edit-p2", claims);
     writeChange(right, "edit-p2", claims);
-    const cli = runCli(["change", "apply", "edit-p2", left], left);
-    assert.equal(cli.code, 0, cli.err);
+    const before = snapshotAll(path.join(right, "spec"));
     const called = applyChange(right, "edit-p2");
     assert.deepEqual(called.errors, []);
     assert.equal(called.archive, "v001");
-    assert.deepEqual(snapshotSpec(path.join(left, "spec")), snapshotSpec(path.join(right, "spec")));
+    assert.deepEqual(snapshotAll(path.join(right, "spec")), before);
+    const cli = runCli(["change", "apply", "edit-p2", left], left);
+    assert.equal(cli.code, 0, cli.err);
+    assert.match(cli.out, /applied edit-p2 v001/);
+    const after = snapshotAll(path.join(left, "spec"));
+    const changed = [...after.entries()].filter(([rel, text]) => before.get(rel) !== text);
+    assert.ok(changed.length > 0);
+    for (const [rel, text] of changed) {
+      const row = called.files.find((file) => file.path === rel.split(path.sep).join("/"));
+      assert.ok(row, rel);
+      assert.equal(row.text, text);
+    }
+    for (const row of called.files) {
+      assert.equal(after.get(row.path.split("/").join(path.sep)), row.text, row.path);
+    }
+    for (const rel of before.keys()) assert.equal(after.has(rel), true, rel);
   } finally {
     rmSync(left, { recursive: true, force: true });
     rmSync(right, { recursive: true, force: true });

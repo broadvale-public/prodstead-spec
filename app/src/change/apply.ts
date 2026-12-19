@@ -1,12 +1,17 @@
-import { cpSync, existsSync, mkdirSync, mkdtempSync, readdirSync, readFileSync, rmSync, statSync, writeFileSync } from "node:fs";
+import { cpSync, existsSync, mkdtempSync, readdirSync, readFileSync, rmSync, statSync } from "node:fs";
 import { tmpdir } from "node:os";
 import path from "node:path";
 import { applyClaims, overlayChange } from "./claims.js";
 import { check } from "../check/run.js";
 import type { SpecError } from "../types.js";
 
+export type ApplyFile = {
+  path: string;
+  text: string;
+};
+
 export type ApplyResult = {
-  files: string[];
+  files: ApplyFile[];
   archive: string;
   errors: SpecError[];
 };
@@ -40,7 +45,7 @@ export function applyChange(targetInput: string, id: string): ApplyResult {
     applyClaims(specTmp, changeDir, errors);
     if (errors.length > 0) return { files: [], archive: "", errors };
 
-    const writes: Array<{ rel: string; text: string }> = [];
+    const writes: ApplyFile[] = [];
     for (const rel of filesUnder(specTmp)) {
       if (rel === "changes" || rel.startsWith(`changes${path.sep}`)) continue;
       if (rel === "archive" || rel.startsWith(`archive${path.sep}`)) continue;
@@ -48,31 +53,18 @@ export function applyChange(targetInput: string, id: string): ApplyResult {
       const livePath = path.join(specDir, rel);
       const previous = existsSync(livePath) ? readFileSync(livePath, "utf8") : null;
       if (previous === next) continue;
-      if (previous !== null) writes.push({ rel: path.join("archive", version, rel), text: previous });
-      writes.push({ rel, text: next });
+      if (previous !== null) writes.push({ path: posix(path.join("archive", version, rel)), text: previous });
+      writes.push({ path: posix(rel), text: next });
     }
-    const marked = markApplied(changeText, version);
-    writes.push({ rel: path.join("changes", id, "change.yaml"), text: marked });
-
-    const scratch = path.join(stage, "out");
-    for (const row of writes) {
-      const staged = path.join(scratch, row.rel);
-      mkdirSync(path.dirname(staged), { recursive: true });
-      writeFileSync(staged, row.text);
-    }
-    for (const row of writes) {
-      const dest = path.join(specDir, row.rel);
-      mkdirSync(path.dirname(dest), { recursive: true });
-      writeFileSync(dest, row.text);
-    }
-    return {
-      files: writes.map((row) => row.rel.split(path.sep).join("/")),
-      archive: version,
-      errors: [],
-    };
+    writes.push({ path: posix(path.join("changes", id, "change.yaml")), text: markApplied(changeText, version) });
+    return { files: writes, archive: version, errors: [] };
   } finally {
     rmSync(stage, { recursive: true, force: true });
   }
+}
+
+function posix(filePath: string): string {
+  return filePath.split(path.sep).join("/");
 }
 
 function specDirOf(target: string): string {
