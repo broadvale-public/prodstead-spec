@@ -1,0 +1,87 @@
+kind: features
+group: work
+title: Working through a spec
+items:
+  - id: P30
+    action: add
+    title: The next story comes from the verdicts
+    proposition: The command next prints the next story that is not done by names.story_done, with its build steps and each case of its claim with its verdict. The command status prints the count of done stories for each milestone. Both read the spec and the verdict file and write nothing. The repo holds a skill that tells an agent to run next, build the story, fill its tests, run verify, and repeat.
+    reason: An agent needs to know what to do next. A task list that a person ticks goes stale. A story that is done only when its cases are proven cannot.
+    cases:
+      - id: P30.1
+        given: A spec with stories S1 and S2 in that order, and a verdict file of the current commit in which every case of the claim of S1 is proven and one case of the claim of S2 is not yet checked
+        do: Run next and read its output
+        refuted_when: The output names a story other than S2, or lacks a case of the claim of S2 with its verdict
+        checked_by: build
+      - id: P30.2
+        given: The same spec with no verdict file
+        do: Run next and read its output
+        refuted_when: The output does not name S1, or does not say that no verdict file was found
+        checked_by: build
+      - id: P30.3
+        given: The same spec and a verdict file whose commit id is not the current commit
+        do: Run next and read its output
+        refuted_when: The output does not say that the verdicts are from another commit
+        checked_by: build
+      - id: P30.4
+        given: A spec with no delivery part, and a verdict file in which claim P1 is proven and claim P2 has a case that is not yet checked
+        do: Run next and read its output
+        refuted_when: The output does not name P2
+        checked_by: build
+      - id: P30.5
+        given: A spec with a delivery part and a verdict file of the current commit
+        do: Run status, then count for each milestone the stories whose claim has every case proven
+        refuted_when: A milestone line shows a count of done stories or a total that differs from the count
+        checked_by: build
+      - id: P30.6
+        given: A spec and a verdict file
+        do: Run next and status, then compare every file in the folder with its copy from before
+        refuted_when: A file differs, or a new file exists
+        checked_by: build
+      - id: P30.7
+        given: The package installed from npm and an empty folder
+        do: Read skills/build-story/SKILL.md in the package, then run init and read the agent files it writes
+        refuted_when: The skill file is missing, or an agent file does not name the commands next and status
+        checked_by: build
+  - id: P31
+    action: add
+    title: The editor checks spec files while you type
+    proposition: The command init writes the setting in names.editor, so an editor with a YAML language server checks each spec file against its schema while it is typed and offers its field names. init --editor writes only that setting in a folder that already holds a spec.
+    reason: A field written wrong is found at once in the editor, not later in a check run.
+    cases:
+      - id: P31.1
+        given: An empty folder
+        do: Run init, install the package, then read .vscode/settings.json and each schema path in yaml.schemas
+        refuted_when: yaml.schemas has no entry for the idea, the feature group files, the milestone, epic or story files, or a schema path does not exist
+        checked_by: build
+      - id: P31.2
+        given: Every file of the example spec, and a copy of each with one field of the wrong type
+        do: Validate each file against the schema that yaml.schemas maps its path to
+        refuted_when: An example file is not valid, or a changed copy is valid
+        checked_by: build
+      - id: P31.3
+        given: A folder that holds spec/ and a .vscode/settings.json with other keys
+        do: Run init --editor, then compare the other keys and every file under spec/ with their copies from before
+        refuted_when: yaml.schemas is missing, a key other than yaml.schemas changed, or a file under spec/ changed
+        checked_by: build
+  - id: P32
+    action: add
+    title: A spec from OpenSpec or Spec Kit becomes claims and cases
+    proposition: The repo holds a skill that tells an agent how to turn a spec from a tool in names.imports into claims and cases, and one worked example for each tool. Each example holds the source spec, the spec the skill produced, and the file in names.import_map.
+    reason: A team that already writes specs in another tool should not start again from nothing to get verdicts.
+    cases:
+      - id: P32.1
+        given: Each worked import example in this repo
+        do: Run check on the produced spec
+        refuted_when: The exit status is not 0
+        checked_by: build
+      - id: P32.2
+        given: Each worked import example in this repo
+        do: List the requirements of the source spec by the rule in names.imports, then read the import map
+        refuted_when: A requirement is missing from the map, or the map names a claim id that is not in the produced spec
+        checked_by: build
+      - id: P32.3
+        given: The package installed from npm and an empty folder
+        do: Read skills/import-spec/SKILL.md in the package, then run init and read the agent files it writes
+        refuted_when: The skill file is missing, or no agent file names the skill
+        checked_by: build

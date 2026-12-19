@@ -1,0 +1,8 @@
+kind: epic
+id: M6-E3
+milestone: M6
+title: "Switching from other tools"
+goal: "A team with an OpenSpec or Spec Kit spec gets claims and cases without starting again."
+stories:
+  - id: M6-E3-S1
+    file: "../stories/M6-E3-S1.yaml"

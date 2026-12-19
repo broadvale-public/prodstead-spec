@@ -1,0 +1,19 @@
+kind: milestone
+id: M6
+title: "The work loop, the editor, and switching from other tools"
+delivers:
+  - id: P1
+    part: "The research note is optional."
+  - id: P30
+  - id: P31
+  - id: P32
+epics:
+  - id: M6-E1
+    title: "The work loop"
+    file: epics/E1.yaml
+  - id: M6-E2
+    title: "Easier to write"
+    file: epics/E2.yaml
+  - id: M6-E3
+    title: "Switching from other tools"
+    file: epics/E3.yaml

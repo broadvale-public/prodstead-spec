@@ -1,0 +1,13 @@
+kind: story
+id: M2-E2-S6
+epic: M2-E2
+milestone: M2
+title: "applyChange returns the files and writes none"
+claim: P27
+part: "The function applyChange."
+build:
+  - "applyChange returns the full text of every file change apply would write, add or remove, and the new archive files. It writes nothing."
+  - "The command change apply writes those files from the result, through a temp copy, as M2-E2-S2 says."
+how:
+  - "The command keeps its output and its files the same as today. Only where the writing happens moves."
+refuted_if: "applyChange changes a file, or the command change apply writes other files than today."

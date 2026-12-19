@@ -24,3 +24,6 @@ order:
   - id: M5
     title: "Probe cases"
     file: M5/milestone.yaml
+  - id: M6
+    title: "The work loop, the editor, and switching from other tools"
+    file: M6/milestone.yaml

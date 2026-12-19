@@ -1,0 +1,15 @@
+kind: story
+id: M6-E2-S2
+epic: M6-E2
+milestone: M6
+title: "Editor settings for the schemas"
+claim: P31
+build:
+  - "Init writes .vscode/settings.json with yaml.schemas, mapping each kind of spec file by its path pattern to its schema in node_modules/prodstead-spec/schemas/."
+  - "The flag init --editor writes only this setting, also in a folder that holds spec/."
+  - "Each schema file says which fields exist and their types, so the editor offers the field names."
+how:
+  - "When settings.json exists and is plain JSON, init adds or replaces only the key yaml.schemas."
+  - "When settings.json holds comments, init does not change it. It prints the lines to add and exits 0."
+  - "The schemas are the ones M2-E1-S3 built. This story only wires them."
+refuted_if: "A spec file kind has no mapped schema, an example file fails its schema, or init --editor changes another key or a file under spec/."

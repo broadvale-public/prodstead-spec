@@ -5,7 +5,7 @@ items:
   - id: P1
     action: add
     title: A spec may stop after features
-    proposition: A spec has the parts listed in names.parts. The core part is research, idea and features, and it is required. The delivery part is milestones, epics and stories, and it is checked only when spec/milestones/ exists. A spec with only the core part passes check.
+    proposition: A spec has the parts listed in names.parts. The core part is idea and features, and it is required. The research note is optional, and it is checked when it exists. The delivery part is milestones, epics and stories, and it is checked only when spec/milestones/ exists. A spec with only the core part passes check.
     reason: A small app and a first draft need the claims, not a delivery plan.
     cases:
       - id: P1.1
@@ -22,6 +22,11 @@ items:
         given: A spec with a valid core part and no spec/milestones/ folder
         do: Run check on the app folder and read its output
         refuted_when: The output does not say that milestones, epics and stories were not checked
+        checked_by: build
+      - id: P1.4
+        given: A spec with a valid idea and features, and no spec/research/ folder
+        do: Run check on the app folder and read its output
+        refuted_when: The exit status is not 0, or the output does not say that research was not checked
         checked_by: build
   - id: P2
     action: add

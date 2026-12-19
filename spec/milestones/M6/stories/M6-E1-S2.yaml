@@ -1,0 +1,15 @@
+kind: story
+id: M6-E1-S2
+epic: M6-E1
+milestone: M6
+title: "A skill that drives an agent through the stories"
+claim: P30
+part: "The build-story skill."
+build:
+  - "skills/build-story/SKILL.md, shipped in the package."
+  - "The steps: run next, build the story, run tests to get pending tests for its cases, fill them, run the test suite, run verify, run next again. Stop when next says every story is done."
+  - "The agent files that init writes name next and status and point to this skill."
+how:
+  - "The skill says a story is never marked done by hand. It is done when its cases are proven."
+  - "The skill says to stop and ask the person when a case looks wrong, and never to change a case to make a test pass."
+refuted_if: "The skill file is missing from the package, or an agent file written by init does not name next and status."

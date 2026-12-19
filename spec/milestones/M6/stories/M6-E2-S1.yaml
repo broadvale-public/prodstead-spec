@@ -1,0 +1,14 @@
+kind: story
+id: M6-E2-S1
+epic: M6-E2
+milestone: M6
+title: "The research note is optional"
+claim: P1
+part: "The research note is optional."
+build:
+  - "Check passes a spec with no spec/research/ folder and prints a note that research was not checked."
+  - "When spec/research/note.md exists, check applies the same rules to it as today."
+  - "Init writes no research note. The write-spec skill says the note is optional and when it helps."
+how:
+  - "The research part is in names.parts with present_when, like the delivery part."
+refuted_if: "Check fails a valid spec only because it has no research note, or does not say that research was not checked."

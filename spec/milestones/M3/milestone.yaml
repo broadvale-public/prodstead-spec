@@ -5,6 +5,7 @@ delivers:
   - id: P9
   - id: P10
   - id: P11
+  - id: P33
   - id: P15
     part: "Verifier cases. Probe cases are M5."
 epics:

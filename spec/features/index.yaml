@@ -14,7 +14,7 @@ order:
   - file: verify.yaml
     id: verify
     title: Verdicts for every case
-    items: 10
+    items: 11
   - file: change.yaml
     id: change
     title: Changing a spec
@@ -23,6 +23,10 @@ order:
     id: start
     title: Starting
     items: 5
+  - file: work.yaml
+    id: work
+    title: Working through a spec
+    items: 3
   - file: self.yaml
     id: self
     title: prodstead-spec proves itself

@@ -1,0 +1,17 @@
+kind: story
+id: M6-E3-S1
+epic: M6-E3
+milestone: M6
+title: "A skill and worked examples to import OpenSpec and Spec Kit"
+claim: P32
+build:
+  - "skills/import-spec/SKILL.md, shipped in the package."
+  - "skills/import-spec/example/openspec/: a small OpenSpec spec, the spec the skill produced, and import-map.yaml."
+  - "skills/import-spec/example/spec-kit/: the same for a small Spec Kit spec."
+  - "A test that lists the source requirements by the rule in names.imports and checks the import map."
+how:
+  - "A source scenario says what should happen. A case says what would be seen if the claim were false. The skill tells the agent to write refuted_when as the opposite observation, with a number where the source used a vague word."
+  - "A source requirement may become more than one claim. Each claim id is in the map."
+  - "The skill ends with check. The agent fixes every error before it stops."
+  - "Write each example source in the form the tool's current docs show. Write each produced spec by following the skill, not by hand."
+refuted_if: "A produced spec fails check, a source requirement is missing from its map, or the skill file is missing from the package."

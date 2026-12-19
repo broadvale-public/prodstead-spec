@@ -54,7 +54,7 @@ how_a_claim_is_written: >
 constraints:
   - prodstead-spec runs with no Prodstead. No command needs Prodstead's code, a Prodstead host or a Prodstead account.
   - Prodstead follows this repo. This repo never changes to fit Prodstead's code.
-  - A spec has two parts. Part one is research, idea and features. Part two is milestones, epics and stories. A spec may stop after part one. Design files are written later and are optional, as they are today.
+  - A spec has two parts. Part one is idea and features, with an optional research note. Part two is milestones, epics and stories. A spec may stop after part one. Design files are written later and are optional, as they are today.
   - The tool is one npm package written in TypeScript. The repo holds no Ruby once the check command exists.
   - The package is a command and a library. Everything a command does is a function a program can import, as names.library lists. A platform such as Prodstead imports the library. It does not copy the rules and it does not parse the command's output.
   - The commands are listed in names.commands. There are no others.
@@ -83,7 +83,7 @@ non_goals:
 bets:
   - id: B1
     bet: A builder who starts a spec goes on to get verdicts for it.
-    features: [verify, start]
+    features: [verify, start, work]
     metric: Share of public GitHub repos that hold a spec in this format and also hold a verdict file or the CI step.
     source: records
     kill_if: Under 30 percent of those repos hold a verdict file or the CI step, 90 days after the verify command is first released.
@@ -103,8 +103,6 @@ unknowns:
     question: The default for removing a claim is that its id is retired and never used again, and the numbering keeps the gap. Does the owner confirm it?
   - id: skills_folder
     question: The skills are at skills/ at the top of this repo, and the layout rule allows only spec/, app/ and a few files there. Do the skills move under app/, or does the layout rule allow skills/ at the top?
-  - id: research_required
-    question: Research is required in part one today. Should a small app be allowed to start at the idea with no research note?
   - id: package_name
     question: What is the name of the npm package and of the command? The default is prodstead-spec for both.
   - id: node_version

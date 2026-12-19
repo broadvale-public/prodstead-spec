@@ -3,6 +3,7 @@ id: M1
 title: "Check in TypeScript, and verdicts for build cases"
 delivers:
   - id: P1
+    part: "The core and delivery parts, and check with no delivery part."
   - id: P2
   - id: P3
   - id: P7

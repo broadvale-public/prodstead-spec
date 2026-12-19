@@ -21,3 +21,60 @@ cases:
   - id: P24.3
     person: grok-build
     reason: This session does not push, so the CI job result for this commit is not known yet.
+  - id: P1.4
+    person: claude
+    reason: Milestone M6. Not built yet.
+  - id: P30.1
+    person: claude
+    reason: Milestone M6. Not built yet.
+  - id: P30.2
+    person: claude
+    reason: Milestone M6. Not built yet.
+  - id: P30.3
+    person: claude
+    reason: Milestone M6. Not built yet.
+  - id: P30.4
+    person: claude
+    reason: Milestone M6. Not built yet.
+  - id: P30.5
+    person: claude
+    reason: Milestone M6. Not built yet.
+  - id: P30.6
+    person: claude
+    reason: Milestone M6. Not built yet.
+  - id: P30.7
+    person: claude
+    reason: Milestone M6. Not built yet.
+  - id: P31.1
+    person: claude
+    reason: Milestone M6. Not built yet.
+  - id: P31.2
+    person: claude
+    reason: Milestone M6. Not built yet.
+  - id: P31.3
+    person: claude
+    reason: Milestone M6. Not built yet.
+  - id: P32.1
+    person: claude
+    reason: Milestone M6. Not built yet.
+  - id: P32.2
+    person: claude
+    reason: Milestone M6. Not built yet.
+  - id: P32.3
+    person: claude
+    reason: Milestone M6. Not built yet.
+  - id: P27.10
+    person: claude
+    reason: Spec fix before M6. Not built yet.
+  - id: P33.1
+    person: claude
+    reason: Spec fix before M6. Not built yet.
+  - id: P33.2
+    person: claude
+    reason: Spec fix before M6. Not built yet.
+  - id: P33.3
+    person: claude
+    reason: Spec fix before M6. Not built yet.
+  - id: P33.4
+    person: claude
+    reason: Spec fix before M6. Not built yet.

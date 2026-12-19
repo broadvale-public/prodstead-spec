@@ -2,8 +2,12 @@ kind: names
 note: Objects the claims point at. Not claims. This file keeps names.cases and names.bets because the claims here name those lists. A new spec does not copy them.
 names:
   parts:
+    - id: research
+      holds: [research]
+      required: false
+      present_when: The file spec/research/note.md exists.
     - id: core
-      holds: [research, idea, features]
+      holds: [idea, features]
       required: true
     - id: delivery
       holds: [milestones, epics, stories]
@@ -24,6 +28,10 @@ names:
       does: Gives every case a verdict and writes the verdict file. It only reads the spec.
     - id: report
       does: Prints the verdict file as text or as markdown.
+    - id: next
+      does: Prints the next story by names.story_done, with its build steps and each case of its claim with its verdict. With no delivery part it prints the next claim that is not proven. It only reads.
+    - id: status
+      does: Prints, for each milestone, the count of stories that are done by names.story_done and the total, and the count of claims by verdict. It only reads.
     - id: change apply
       does: Applies one change to the live spec after check passes, and archives what it replaced.
   library:
@@ -39,6 +47,8 @@ names:
       gives: The errors of one idea text or one feature group text, checked alone with the lists in names.format.built_in_lists. Each error has a file, a code and a message.
     - id: claimVerdict
       gives: The verdict of a claim from the verdicts of its cases.
+    - id: progress
+      gives: For a spec and a verdict file text, the list of stories in milestone order, each with its done flag by names.story_done, and the next story. The commands next and status print it.
     - id: report
       gives: The report text for a set of verdict rows, as text or as markdown.
     - id: applyChange
@@ -55,6 +65,20 @@ names:
   error_shape:
     fields: [file, code, message]
     code: A short fixed name for the rule, such as case_missing_field or vague_word. The message may change. The code does not.
+  story_done: A story is done when its claim has at least one case and every case of that claim is proven in the verdict file of the current commit. The stories of one claim become done together. Nothing in the spec stores it. A verdict file from another commit is stale, and next and status say so.
+  editor:
+    file: .vscode/settings.json
+    key: yaml.schemas
+    maps: Each kind of spec file, by its path pattern under spec/, to its schema file in the installed package.
+    flag: init --editor writes only this setting, also in a folder that already holds spec/, and changes no file under spec/.
+  imports:
+    - id: openspec
+      reads: openspec/specs/<capability>/spec.md and the changes under openspec/changes/
+      requirement: Each heading that starts with "### Requirement:"
+    - id: spec-kit
+      reads: specs/<feature>/spec.md
+      requirement: Each functional requirement line with an id such as FR-001
+  import_map: A file import-map.yaml beside the produced spec. Each row has the source file, the source requirement and the claim ids made from it.
   claim_verdict: A claim is refuted when any of its cases is refuted. It is proven when every case is proven. Otherwise it is not yet checked.
   checkers:
     - id: build
@@ -81,6 +105,18 @@ names:
       what: A list of browser steps and one assertion on the page.
     - id: probe
       what: One read of the probe and one assertion on the facts it returns.
+  script_asserts:
+    - id: contains
+      refuted_when: The body of the last response holds the given text.
+    - id: lacks
+      refuted_when: The body of the last response does not hold the given text.
+    - id: status
+      refuted_when: The status of the last response is in the given list.
+    - id: json
+      refuted_when: The value at the given dot path of the last response equals, is over, is under, is missing or exists, as the script says.
+    - id: duration
+      refuted_when: The last step is sent the given number of times, and the given percentile of the response times is over the given number of milliseconds.
+  script_values: A step or an assertion may use {{name}} for a value saved by an earlier step, {{run_id}} for a value unique to one run of verify, and {{env.NAME}} for an environment variable. A text in an assertion is a value the app returns, such as the title the script created. It is never a sentence of the case.
   verdict_file:
     path: .prodstead/verdicts.json
     holds: The format version, the commit id, the target URL, the probe URL, one row for each case with its claim id, checker and verdict, and one row for each claim with its verdict.

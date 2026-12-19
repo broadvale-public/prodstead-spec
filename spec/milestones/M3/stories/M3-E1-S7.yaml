@@ -1,0 +1,18 @@
+kind: story
+id: M3-E1-S7
+epic: M3-E1
+milestone: M3
+title: "Assertions on what the app returns"
+claim: P33
+build:
+  - "The assertions in names.script_asserts and the values in names.script_values, in the script schema and in both replay engines. A browser script asserts on the text of the page with contains and lacks."
+  - "A check rule, with its own error code, that refuses a script whose assertion text holds the refuted_when sentence of its case, ignoring case and the full stop at the end."
+  - "A small app for the notice-board example under skills/write-spec/example/notice-board/app/, with no dependency, that does what the example claims say, and a test copy that breaks P2.1."
+  - "Every script of the example rewritten. Each script makes the state its given describes through the app, with titles that hold {{run_id}}, and asserts on the values the app returns."
+  - "The write-script skill rewritten to teach this, with the example of P2.1."
+how:
+  - "P2.1 as an example: create a notice titled 'ended {{run_id}}' with an end date of yesterday, open / as a member, and assert contains 'ended {{run_id}}'. The working app gives proven. The broken copy gives refuted."
+  - "P3.1 uses the duration assertion with 300 sends and the 95th percentile over 500 milliseconds."
+  - "The test servers in the existing tests answer as a real app would. No test server prints a case sentence."
+  - "When a case cannot be turned into an assertion in names.script_asserts, the skill says to leave it with no script, so it stays not yet checked, and to say why."
+refuted_if: "A script whose assertion holds its case sentence passes check, the example app does not give proven for each verifier case, or the broken copy does not give P2.1 refuted."

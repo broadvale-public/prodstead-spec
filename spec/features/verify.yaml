@@ -47,7 +47,7 @@ items:
   - id: P9
     action: add
     title: A verifier case is a stored script replayed against the running app
-    proposition: For a case checked by verifier, verify reads the script for that case under spec/verify/ and replays it against the target URL. A script is of a kind in names.script_kinds and ends in one assertion taken from refuted_when. The verdict follows names.checkers for verifier. A case with no script is not yet checked. Replaying calls no model.
+    proposition: For a case checked by verifier, verify reads the script for that case under spec/verify/ and replays it against the target URL. A script is of a kind in names.script_kinds and ends in one assertion from names.script_asserts that tests the observation in refuted_when against what the app returned. The steps first make the state the given describes, such as the data it needs. The verdict follows names.checkers for verifier. A case with no script is not yet checked. Replaying calls no model.
     reason: A test built from the case text and kept as a file can be reviewed by a person and gives the same answer each time.
     cases:
       - id: P9.1
@@ -237,4 +237,30 @@ items:
         given: A verdict file and the list of files in the folder
         do: Run report as markdown, then list the files in the folder again
         refuted_when: A file was added or changed
+        checked_by: build
+  - id: P33
+    action: add
+    title: A script tests what the app returns, not the words of its case
+    proposition: The assertion of a script is one of names.script_asserts, with values as names.script_values says. Check refuses a script whose assertion text holds the refuted_when sentence of its case. The worked example has a small app that does what its claims say, and verify gives each of its verifier cases proven against that app and refuted against a copy that breaks the claim.
+    reason: A script that looks for the sentence of its case finds nothing in a real app, so it would say proven for every app. A verdict that cannot be refuted is worse than no verdict.
+    cases:
+      - id: P33.1
+        given: A spec with the verifier case P2.1, and a script for it whose assertion text holds the refuted_when sentence of P2.1
+        do: Run check on the app folder
+        refuted_when: The exit status is 0
+        checked_by: build
+      - id: P33.2
+        given: The notice-board example, its small app, and a copy of the app in which a notice whose end date has passed stays on the board
+        do: Start each app, run verify against it, then read the verdict of P2.1
+        refuted_when: The first app does not give proven, or the copy does not give refuted
+        checked_by: build
+      - id: P33.3
+        given: For each assertion in names.script_asserts, a script and two local test servers, one whose answer shows the observation and one whose answer does not
+        do: Run verify against each server, then read the verdict
+        refuted_when: A server that shows the observation does not give refuted, or a server that does not show it does not give proven
+        checked_by: build
+      - id: P33.4
+        given: A script whose steps create the data its case needs, with a title that holds {{run_id}}
+        do: Run verify twice against the same running app, then compare the two verdicts
+        refuted_when: The verdicts differ
         checked_by: build

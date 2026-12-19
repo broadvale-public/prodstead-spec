@@ -1,0 +1,10 @@
+kind: epic
+id: M6-E1
+milestone: M6
+title: "The work loop"
+goal: "An agent asks what to build next, builds it, and knows it is done when its cases are proven."
+stories:
+  - id: M6-E1-S1
+    file: "../stories/M6-E1-S1.yaml"
+  - id: M6-E1-S2
+    file: "../stories/M6-E1-S2.yaml"

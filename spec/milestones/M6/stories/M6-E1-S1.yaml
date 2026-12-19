@@ -1,0 +1,16 @@
+kind: story
+id: M6-E1-S1
+epic: M6-E1
+milestone: M6
+title: "The next and status commands, and the progress function"
+claim: P30
+part: "The commands next and status, and the function progress."
+build:
+  - "The function progress in names.library: from the spec and the verdict file text, the stories in milestone order with a done flag by names.story_done, and the next story."
+  - "The command next: the next story with its build steps and each case of its claim with its verdict. With no delivery part, the next claim that is not proven, with its cases."
+  - "The command status: one line for each milestone with done stories and the total, and the count of claims by verdict."
+  - "When there is no verdict file, or it is from another commit, both commands say so and treat every case as not yet checked."
+how:
+  - "Both commands only read. They do not run verify."
+  - "The current commit comes from git, as in verify. When there is no git repo, the verdict file is taken as current and the output says so."
+refuted_if: "Next names a story whose claim has every case proven, status counts differ from names.story_done, or a command writes a file."

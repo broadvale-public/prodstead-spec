@@ -106,3 +106,8 @@ items:
         do: Call verdictFile on it, and run the verify command with the same inputs, then compare the text with the file the command wrote
         refuted_when: The two texts differ
         checked_by: build
+      - id: P27.10
+        given: A Node program that imports the package, a spec folder, and a change that passes check
+        do: Call applyChange, then compare every file in the folder with its copy from before
+        refuted_when: A file differs, a new file exists, or the result lacks the text of a file that change apply would write
+        checked_by: build

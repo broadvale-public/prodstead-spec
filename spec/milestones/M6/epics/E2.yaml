@@ -1,0 +1,10 @@
+kind: epic
+id: M6-E2
+milestone: M6
+title: "Easier to write"
+goal: "A builder starts at the idea, and the editor finds a wrong field while they type."
+stories:
+  - id: M6-E2-S1
+    file: "../stories/M6-E2-S1.yaml"
+  - id: M6-E2-S2
+    file: "../stories/M6-E2-S2.yaml"
