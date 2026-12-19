@@ -10,8 +10,9 @@ top of the app folder. You move the code, you do not rewrite it. You also write 
 **as it is today**. This file is plain markdown so any coding agent (Claude, Grok Build, Codex, Cursor) can follow it.
 
 This skill needs no running Prodstead. To send the result to a Prodstead server, follow the page that server gives you;
-it uses these same steps. To write the full spec later (claims with cases, milestones, stories), use the `write-spec`
-skill beside this one.
+it uses these same steps. To write claims from what the running app does today, use the `spec-from-app` skill. This
+skill only moves the code into the layout. To write the full spec later (claims with cases, milestones, stories), use
+the `write-spec` skill beside this one.
 
 ## Rules
 
