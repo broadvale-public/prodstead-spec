@@ -226,20 +226,23 @@ Never edit the live files for a change. Make `spec/changes/<id>/` with:
 
 - `change.yaml`: `id`, `sentence` (the owner's ask in one sentence), `asked_by`, `asked_on`, `decisions` (what the owner
   decided), `status: draft`.
-- A complete copy of every spec file the change replaces or adds, at the same path it has in the live spec
-  (`changes/<id>/features/notices.yaml`, `changes/<id>/milestones/M3/...`). Each is the whole file, not a fragment.
+- `claims.yaml`: one row per claim this change adds, changes or removes. A row has `id`, `action` (`add`, `change` or
+  `remove`), `group`, and for `add` and `change` the whole claim under `claim`. A claim the change does not list stays
+  as it is. This is the only file beside `change.yaml` when the change is claims alone.
+- A whole file at the live path when the change also edits the idea, the names or the delivery part
+  (`changes/<id>/idea.yaml`, `changes/<id>/milestones/M3/...`).
 - New claim ids continue after the last P number. Never renumber or reuse an id.
-- The format has no settled rule for removing a claim yet: the check wants P1 to the last P with no gaps, each in a
-  milestone. Ask the owner before you remove one.
 
-Check the live spec with the change laid over it:
+Check the live spec with the change laid over it, then apply it:
 
 ```sh
 prodstead-spec check <app folder> --change <id>
+prodstead-spec change apply <id> <app folder>
 ```
 
-When it passes and the owner agrees, apply it: copy each replaced live file to `spec/archive/<version>/` (versions are v001, v002, ...) at the same path,
-copy the change files into place, and set `status: applied` and `archive: <version>` in `change.yaml`.
+Apply runs that check. When check fails it writes nothing. When check passes it writes the claims into the live group
+files, copies the text it replaced to `spec/archive/<version>/` (versions are v001, v002, ...) at the same path, and
+sets `status: applied` and `archive: <version>` in `change.yaml`.
 
 ## Check it
 

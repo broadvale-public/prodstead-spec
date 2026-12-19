@@ -45,18 +45,6 @@ cases:
   - id: P12.5
     person: grok-build
     reason: Probe cases are milestone M5. This commit checks build cases only.
-  - id: P18.1
-    person: grok-build
-    reason: Change apply is milestone M2. This commit builds M1.
-  - id: P18.2
-    person: grok-build
-    reason: Change apply is milestone M2. This commit builds M1.
-  - id: P18.3
-    person: grok-build
-    reason: Change apply is milestone M2. This commit builds M1.
-  - id: P18.4
-    person: grok-build
-    reason: Change apply is milestone M2. This commit builds M1.
   - id: P19.1
     person: grok-build
     reason: Change apply is milestone M2. This commit builds M1.

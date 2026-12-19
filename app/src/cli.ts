@@ -2,6 +2,7 @@
 import { execFileSync } from "node:child_process";
 import { existsSync, mkdirSync, readFileSync, statSync, writeFileSync } from "node:fs";
 import path from "node:path";
+import { applyChange } from "./change/apply.js";
 import { check, type CheckResult } from "./check/run.js";
 import { report } from "./report.js";
 import { SpecToolError, type VerdictFile } from "./types.js";
@@ -11,6 +12,7 @@ const USAGE = [
   "usage: prodstead-spec check <app folder | spec root> [--change <id>] [--addon prodstead]",
   "usage: prodstead-spec verify [--strict] [--target <url>] [--probe <url>] <result file>...",
   "usage: prodstead-spec report [--markdown] [verdict file]",
+  "usage: prodstead-spec change apply <id> [app folder]",
 ].join("\n");
 
 function main(argv: string[]): void {
@@ -18,7 +20,25 @@ function main(argv: string[]): void {
   if (command === "check") return runCheck(args);
   if (command === "verify") return runVerify(args);
   if (command === "report") return runReport(args);
+  if (command === "change") return runChange(args);
   failUsage();
+}
+
+function runChange(args: string[]): void {
+  if (args[0] !== "apply") failUsage();
+  const id = args[1] ?? "";
+  const folder = args[2] ?? process.cwd();
+  if (id === "" || id.startsWith("--") || id.includes("/") || id.includes("..") || args.length > 3) failUsage();
+  if (args[2] !== undefined && args[2].startsWith("--")) failUsage();
+  const target = path.resolve(folder);
+  if (!existsSync(target) || !statSync(target).isDirectory()) failUsage();
+  const result = applyChange(target, id);
+  if (result.errors.length > 0) {
+    for (const error of result.errors) console.error(`error: ${error.message}`);
+    console.error(`${result.errors.length} errors`);
+    process.exit(1);
+  }
+  console.log(`applied ${id} ${result.archive}`);
 }
 
 function runCheck(args: string[]): void {
