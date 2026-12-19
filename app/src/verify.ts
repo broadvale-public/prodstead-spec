@@ -5,7 +5,9 @@ import { readYaml } from "./load.js";
 import { verifyMessages } from "./messages.js";
 import { looksLikeJunit, parseJunit } from "./results/junit.js";
 import { looksLikeTap, parseTap } from "./results/tap.js";
-import { SpecToolError, VERDICT_FORMAT, type CaseVerdict, type ClaimVerdictRow, type TestResult, type VerdictFile } from "./types.js";
+import { foreignHost, loadScript } from "./scripts/read.js";
+import { replayHttp } from "./scripts/replay.js";
+import { SpecToolError, VERDICT_FORMAT, type CaseVerdict, type ClaimVerdictRow, type SpecCase, type TestResult, type Verdict, type VerdictFile } from "./types.js";
 import { embed, fill, isMap } from "./util.js";
 import { caseNumber, claimNumber, claimVerdict } from "./verdict.js";
 
@@ -50,8 +52,13 @@ export function verify(input: VerifyInput): VerifyResult {
     problems.push(fill(verifyMessages.unknownCase, { test: item.test, id: item.id }));
   }
 
+  const replayed = replayVerifiers(spec.cases, specDir, input.target, notes, problems);
   const caseRows: CaseVerdict[] = spec.cases.map((item) => {
-    const verdict = item.checked_by === "build" ? buildVerdict(item.id, tests) : "not yet checked";
+    const verdict = item.checked_by === "build"
+      ? buildVerdict(item.id, tests)
+      : item.checked_by === "verifier"
+        ? (replayed.get(item.id) ?? "not yet checked")
+        : "not yet checked";
     const row: CaseVerdict = {
       id: item.id,
       claim: item.claim,
@@ -107,6 +114,51 @@ export function verify(input: VerifyInput): VerifyResult {
 
 export function verdictFile(result: VerifyResult): string {
   return serialize(result.verdict);
+}
+
+function replayVerifiers(
+  specCases: SpecCase[],
+  specDir: string,
+  target: string | undefined,
+  notes: string[],
+  problems: string[],
+): Map<string, Verdict> {
+  const found = new Map<string, Verdict>();
+  const ordered = specCases
+    .filter((item) => item.checked_by === "verifier")
+    .sort((a, b) => claimNumber(a.claim) - claimNumber(b.claim) || caseNumber(a.id) - caseNumber(b.id) || a.id.localeCompare(b.id));
+  for (const item of ordered) found.set(item.id, replayVerifier(item, specDir, target, notes, problems));
+  return found;
+}
+
+function replayVerifier(
+  item: SpecCase,
+  specDir: string,
+  target: string | undefined,
+  notes: string[],
+  problems: string[],
+): Verdict {
+  if (!/^P\d+\.\d+$/.test(item.id)) return "not yet checked";
+  const filePath = path.join(specDir, "verify", `${item.id}.yaml`);
+  if (!existsSync(filePath)) return "not yet checked";
+  const loaded = loadScript(filePath);
+  if ("error" in loaded) {
+    problems.push(fill(verifyMessages.scriptError, { id: item.id, detail: loaded.error }));
+    return "not yet checked";
+  }
+  if (loaded.script.kind !== "http") return "not yet checked";
+  if (target === undefined || target === "") return "not yet checked";
+  const host = foreignHost(loaded.script, target);
+  if (host !== null) {
+    problems.push(fill(verifyMessages.scriptError, { id: item.id, detail: host }));
+    return "not yet checked";
+  }
+  const outcome = replayHttp(loaded.script, target);
+  if ("error" in outcome) {
+    notes.push(fill(verifyMessages.scriptUnchecked, { id: item.id, reason: outcome.error }));
+    return "not yet checked";
+  }
+  return outcome.seen ? "refuted" : "proven";
 }
 
 function buildVerdict(id: string, tests: TestResult[]): CaseVerdict["verdict"] {

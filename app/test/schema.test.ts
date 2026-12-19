@@ -25,6 +25,7 @@ function schemaName(rel: string): string | null {
   if (rel.endsWith("/change.yaml")) return "change.schema.json";
   if (rel.endsWith("/claims.yaml")) return "claims.schema.json";
   if (rel === "verify/accepted.yaml") return "accept.schema.json";
+  if (/^verify\/P\d+\.\d+\.yaml$/.test(rel)) return "script.schema.json";
   return null;
 }
 
@@ -77,7 +78,7 @@ test("P5.3 every notice-board spec file matches the schema for its kind", () => 
     }
   }
   assert.deepEqual(errors, []);
-  for (const name of ["change.schema.json", "claims.schema.json", "accept.schema.json"]) {
+  for (const name of ["change.schema.json", "claims.schema.json", "accept.schema.json", "script.schema.json"]) {
     assert.equal(statSync(path.join(schemaDir, name)).isFile(), true);
   }
 });

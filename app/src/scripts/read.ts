@@ -1,0 +1,134 @@
+import path from "node:path";
+import { readYaml } from "../load.js";
+import { embed, hasKey, isMap } from "../util.js";
+import type { HttpStep, ScriptFile, ScriptSave } from "./types.js";
+
+const KINDS = new Set(["http", "browser", "probe"]);
+
+export function loadScript(filePath: string): { script: ScriptFile } | { error: string } {
+  let doc: unknown;
+  try {
+    doc = readYaml(filePath);
+  } catch (error) {
+    return { error: error instanceof Error ? error.message : String(error) };
+  }
+  if (!isMap(doc)) return { error: "script is not a map" };
+  const caseId = embed(doc.case).trim();
+  const hash = embed(doc.hash).trim();
+  const kind = embed(doc.kind).trim();
+  if (!/^P\d+\.\d+$/.test(caseId)) return { error: "case id is missing" };
+  const base = path.basename(filePath, ".yaml");
+  if (base !== caseId) return { error: `file is ${base} but case is ${caseId}` };
+  if (!/^[a-f0-9]{64}$/.test(hash)) return { error: "hash is missing" };
+  if (!KINDS.has(kind)) return { error: `kind ${kind} is unknown` };
+  if (!Array.isArray(doc.steps) || doc.steps.length === 0) return { error: "steps are missing" };
+  if (!isMap(doc.assert)) return { error: "assert is missing" };
+  const contains = embed(doc.assert.contains);
+  if (contains.trim() === "") return { error: "assert contains is missing" };
+  const steps: HttpStep[] = [];
+  for (const row of doc.steps) {
+    if (!isMap(row)) return { error: "a step is not a map" };
+    const step = readStep(row, kind);
+    if ("error" in step) return step;
+    steps.push(step.step);
+  }
+  let status: number | undefined;
+  if (hasKey(doc.assert, "status") && doc.assert.status !== undefined && doc.assert.status !== null) {
+    if (typeof doc.assert.status !== "number" || !Number.isInteger(doc.assert.status)) {
+      return { error: "assert status is not a number" };
+    }
+    status = doc.assert.status;
+  }
+  return { script: { caseId, hash, kind, steps, assert: { contains, status } } };
+}
+
+function readStep(row: Record<string, unknown>, kind: string): { step: HttpStep } | { error: string } {
+  if (kind !== "http") {
+    return {
+      step: {
+        method: embed(row.method).trim(),
+        path: embed(row.path).trim(),
+        url: embed(row.url).trim(),
+        headers: {},
+        save: [],
+      },
+    };
+  }
+  const method = embed(row.method).trim();
+  const pathValue = embed(row.path).trim();
+  const url = embed(row.url).trim();
+  if (method === "") return { error: "a step has no method" };
+  if (pathValue === "" && url === "") return { error: "a step has no path" };
+  let headers: Record<string, string> = {};
+  if (hasKey(row, "headers") && row.headers !== undefined && row.headers !== null) {
+    if (!isMap(row.headers)) return { error: "a step headers value is not a map" };
+    for (const [key, value] of Object.entries(row.headers)) {
+      if (typeof value !== "string") return { error: `header ${key} is not text` };
+      headers[key] = value;
+    }
+  }
+  let body: string | undefined;
+  if (hasKey(row, "body") && row.body !== undefined && row.body !== null) body = embed(row.body);
+  let timeout: number | undefined;
+  if (hasKey(row, "timeout_ms") && row.timeout_ms !== undefined && row.timeout_ms !== null) {
+    if (typeof row.timeout_ms !== "number" || !Number.isInteger(row.timeout_ms) || row.timeout_ms < 1) {
+      return { error: "timeout_ms is not a positive number" };
+    }
+    timeout = row.timeout_ms;
+  }
+  const saved = readSaves(row.save);
+  if ("error" in saved) return saved;
+  return { step: { method, path: pathValue, url, headers, body, timeout_ms: timeout, save: saved.saves } };
+}
+
+function readSaves(value: unknown): { saves: ScriptSave[] } | { error: string } {
+  if (value === undefined || value === null) return { saves: [] };
+  if (!Array.isArray(value)) return { error: "save is not a list" };
+  const saves: ScriptSave[] = [];
+  for (const row of value) {
+    if (!isMap(row)) return { error: "a save row is not a map" };
+    const name = embed(row.name).trim();
+    if (!/^[A-Za-z_][A-Za-z0-9_]*$/.test(name)) return { error: "a save name is missing" };
+    const sources = [row.json, row.header, row.match].filter((item) => item !== undefined && item !== null);
+    if (sources.length !== 1) return { error: `save ${name} needs one source` };
+    const save: ScriptSave = { name };
+    if (row.json !== undefined && row.json !== null) save.json = embed(row.json);
+    if (row.header !== undefined && row.header !== null) save.header = embed(row.header);
+    if (row.match !== undefined && row.match !== null) {
+      const pattern = embed(row.match);
+      try {
+        new RegExp(pattern);
+      } catch {
+        return { error: `save ${name} match is not a valid pattern` };
+      }
+      save.match = pattern;
+    }
+    saves.push(save);
+  }
+  return { saves };
+}
+
+// A step may name only the target host. Checked before any request is sent.
+export function foreignHost(script: ScriptFile, target: string): string | null {
+  if (script.kind !== "http") return null;
+  let targetUrl: URL;
+  try {
+    targetUrl = new URL(target);
+  } catch {
+    return null;
+  }
+  for (const step of script.steps) {
+    const raw = step.url !== "" ? step.url : step.path;
+    if (raw === "") return "a step has no path";
+    let resolved: URL;
+    try {
+      resolved = new URL(raw, targetUrl);
+    } catch {
+      return "a step URL is not valid";
+    }
+    if (resolved.host !== targetUrl.host) {
+      return `calls ${resolved.host}, which is not the target ${targetUrl.host}`;
+    }
+  }
+  return null;
+}

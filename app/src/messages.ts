@@ -201,6 +201,8 @@ export const verifyMessages = {
   missingResult: "missing {path}",
   emptyCommit: "the commit id is empty",
   noFeatures: "missing {path}",
+  scriptError: "{id} script: {detail}",
+  scriptUnchecked: "{id} is not yet checked: {reason}",
 } as const;
 
 export type CheckMessageId = keyof typeof checkMessages;

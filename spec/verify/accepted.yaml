@@ -1,21 +1,6 @@
 # Cases this commit does not prove. A case leaves this file in the commit that adds its test.
 cases:
-  - id: P9.1
-    person: grok-build
-    reason: Verifier scripts are milestone M3. This commit checks build cases only.
-  - id: P9.2
-    person: grok-build
-    reason: Verifier scripts are milestone M3. This commit checks build cases only.
   - id: P9.3
-    person: grok-build
-    reason: Verifier scripts are milestone M3. This commit checks build cases only.
-  - id: P9.4
-    person: grok-build
-    reason: Verifier scripts are milestone M3. This commit checks build cases only.
-  - id: P9.5
-    person: grok-build
-    reason: Verifier scripts are milestone M3. This commit checks build cases only.
-  - id: P9.6
     person: grok-build
     reason: Verifier scripts are milestone M3. This commit checks build cases only.
   - id: P10.1
