@@ -18,4 +18,5 @@ export {
   type VerdictFile,
 } from "./types.js";
 export { claimVerdict } from "./verdict.js";
+export { writeTests, type WrittenTest } from "./tests/write.js";
 export { verdictFile, verify, type ResultSource, type VerifyInput, type VerifyResult } from "./verify.js";

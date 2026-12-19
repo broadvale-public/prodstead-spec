@@ -18,15 +18,6 @@ cases:
   - id: P20.2
     person: grok-build
     reason: The time from npx on a clean machine cannot be measured in this session.
-  - id: P29.1
-    person: grok-build
-    reason: The tests command is milestone M4. This commit has not built it yet.
-  - id: P29.2
-    person: grok-build
-    reason: The tests command is milestone M4. This commit has not built it yet.
-  - id: P29.3
-    person: grok-build
-    reason: The tests command is milestone M4. This commit has not built it yet.
   - id: P29.4
     person: grok-build
     reason: The tests command is milestone M4. This commit has not built it yet.

@@ -8,6 +8,7 @@ import { knownAgent } from "./init/agents.js";
 import { planInit } from "./init/run.js";
 import { report } from "./report.js";
 import { SpecToolError, type VerdictFile } from "./types.js";
+import { TEST_RUNNERS, writeTests } from "./tests/write.js";
 import { verdictFile, verify } from "./verify.js";
 
 const USAGE = [
@@ -16,6 +17,7 @@ const USAGE = [
   "usage: prodstead-spec report [--markdown] [verdict file]",
   "usage: prodstead-spec change apply <id> [app folder]",
   "usage: prodstead-spec init [folder] [--agents <id,id|all>]",
+  "usage: prodstead-spec tests --runner <id> --out <folder> [app folder]",
 ].join("\n");
 
 function main(argv: string[]): void {
@@ -25,6 +27,7 @@ function main(argv: string[]): void {
   if (command === "verify") return runVerify(args);
   if (command === "report") return runReport(args);
   if (command === "change") return runChange(args);
+  if (command === "tests") return runTests(args);
   failUsage();
 }
 
@@ -59,6 +62,49 @@ function runInit(args: string[]): void {
     writeFileSync(full, file.text);
   }
   console.log(`ok ${target}`);
+}
+
+function runTests(args: string[]): void {
+  let runner = "";
+  let out = "";
+  const folders: string[] = [];
+  for (let i = 0; i < args.length; i++) {
+    const arg = args[i];
+    if (arg === "--runner" || arg === "--out") {
+      const value = args[i + 1] ?? "";
+      if (value === "" || value.startsWith("--")) failUsage();
+      if (arg === "--runner") runner = value;
+      else out = value;
+      i += 1;
+      continue;
+    }
+    if (arg === undefined || arg.startsWith("--")) failUsage();
+    folders.push(arg);
+  }
+  if (runner === "" || folders.length > 1) failUsage();
+  if (!(TEST_RUNNERS as readonly string[]).includes(runner)) failUsage();
+  const folder = folders[0] ?? process.cwd();
+  const target = path.resolve(folder);
+  if (!existsSync(target) || !statSync(target).isDirectory()) failUsage();
+  const outDir = out === "" ? path.join(target, "tests") : path.resolve(out);
+  try {
+    const files = writeTests(target, runner, outDir);
+    for (const file of files) {
+      const full = path.join(outDir, file.path);
+      if (existsSync(full)) continue;
+      mkdirSync(path.dirname(full), { recursive: true });
+      writeFileSync(full, file.text);
+      const rel = path.relative(target, full).split(path.sep).join("/");
+      console.log(rel);
+    }
+    console.log(`ok ${target}`);
+  } catch (error) {
+    if (error instanceof SpecToolError) {
+      console.error(`error: ${error.message}`);
+      process.exit(1);
+    }
+    throw error;
+  }
 }
 
 function runChange(args: string[]): void {
