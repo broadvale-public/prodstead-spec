@@ -1,0 +1,8 @@
+case: P1.1
+hash: 605f92e0243ee28a7b07dbac43a00bf9342f18e3c8c82dd8f5d5871944809e6b
+kind: http
+steps:
+  - method: GET
+    path: /
+assert:
+  contains: "lamp: off"

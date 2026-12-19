@@ -54,11 +54,15 @@ test("P25.1 every check message appears in a passed test", () => {
   assert.deepEqual(missing, []);
 });
 
-test("P25.2 check on the notice-board example exits 0", () => {
-  const example = path.join(repoRoot, "skills/write-spec/example/notice-board");
-  const cli = runCli(["check", example], repoRoot);
-  assert.equal(cli.code, 0, cli.err);
-  assert.match(cli.out, /ok /);
+test("P25.2 check on the notice-board example and the existing-app example exits 0", () => {
+  for (const example of [
+    path.join(repoRoot, "skills/write-spec/example/notice-board"),
+    path.join(repoRoot, "skills/spec-from-app/example/existing-app"),
+  ]) {
+    const cli = runCli(["check", example], repoRoot);
+    assert.equal(cli.code, 0, `${example}\n${cli.err}`);
+    assert.match(cli.out, /ok /);
+  }
 });
 
 function networkOff(dir: string): string {

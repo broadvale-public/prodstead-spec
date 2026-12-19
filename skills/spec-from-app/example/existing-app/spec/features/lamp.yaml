@@ -1,0 +1,37 @@
+kind: features
+group: lamp
+title: Lamp
+items:
+  - id: P1
+    action: add
+    title: The lamp page starts on
+    proposition: A new visit to / shows that the lamp is on.
+    reason: The server starts with the lamp on, and GET / returns that label.
+    cases:
+      - id: P1.1
+        given: The lamp starts on
+        do: Open /
+        refuted_when: "lamp: off"
+        checked_by: verifier
+  - id: P2
+    action: add
+    title: Posting off is shown on the next open
+    proposition: After a post of off to /lamp, the next open of / shows that the lamp is off.
+    reason: The server stores the posted state and GET / returns it.
+    cases:
+      - id: P2.1
+        given: The lamp starts on
+        do: Post off to /lamp, then open /
+        refuted_when: "lamp: on"
+        checked_by: verifier
+  - id: P3
+    action: add
+    title: "The label for on is lamp: on"
+    proposition: "The label function returns lamp: on when the lamp is on."
+    reason: app/label.test.mjs already asserts that text.
+    cases:
+      - id: P3.1
+        given: The lamp value is on
+        do: Read the label
+        refuted_when: "lamp: off"
+        checked_by: build

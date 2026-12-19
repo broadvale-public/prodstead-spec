@@ -1,0 +1,25 @@
+kind: idea
+format: prodstead-spec/2
+problem: "A person cannot see whether the lamp is on without opening the page."
+who:
+  - id: owner
+    who: The person who uses the lamp page.
+    needs: The page shows on or off.
+outcome: The page shows the lamp state that was set.
+how_a_claim_is_written: A claim has cases with given, do and refuted_when.
+constraints:
+  - Claims describe only behaviour that was seen in the app or in its test.
+non_goals:
+  - A second lamp.
+bets:
+  - id: B1
+    bet: The owner opens the lamp page to read the state.
+    features: [lamp]
+    metric: Opens of the lamp page.
+    source: records
+    kill_if: 0 opens in 30 days.
+    review_by: "2027-06-30"
+unknowns:
+  - id: unplugged
+    question: What should the page show when the lamp is unplugged? That was not seen.
+next: features/index.yaml

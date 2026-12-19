@@ -1,0 +1,11 @@
+case: P2.1
+hash: 2dd4a0a0846b3a410239d1a834f27a7c119984eaaf90f223af49458b739bc31c
+kind: http
+steps:
+  - method: POST
+    path: /lamp
+    body: "off"
+  - method: GET
+    path: /
+assert:
+  contains: "lamp: on"

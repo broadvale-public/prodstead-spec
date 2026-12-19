@@ -1,0 +1,6 @@
+kind: features
+order:
+  - file: lamp.yaml
+    id: lamp
+    title: Lamp
+    items: 3

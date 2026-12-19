@@ -18,12 +18,6 @@ cases:
   - id: P20.2
     person: grok-build
     reason: The time from npx on a clean machine cannot be measured in this session.
-  - id: P23.1
-    person: grok-build
-    reason: The CI step other repos use is milestone M4. This commit builds M1.
-  - id: P23.2
-    person: grok-build
-    reason: The CI step other repos use is milestone M4. This commit builds M1.
   - id: P29.1
     person: grok-build
     reason: The tests command is milestone M4. This commit has not built it yet.
