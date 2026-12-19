@@ -6,6 +6,7 @@ import { verifyMessages } from "./messages.js";
 import { looksLikeJunit, parseJunit } from "./results/junit.js";
 import { looksLikeTap, parseTap } from "./results/tap.js";
 import { replayBrowser } from "./scripts/browser.js";
+import { scriptHash } from "./scripts/hash.js";
 import { foreignHost, loadScript } from "./scripts/read.js";
 import { replayHttp } from "./scripts/replay.js";
 import { SpecToolError, VERDICT_FORMAT, type CaseVerdict, type ClaimVerdictRow, type SpecCase, type TestResult, type Verdict, type VerdictFile } from "./types.js";
@@ -145,6 +146,10 @@ function replayVerifier(
   const loaded = loadScript(filePath);
   if ("error" in loaded) {
     problems.push(fill(verifyMessages.scriptError, { id: item.id, detail: loaded.error }));
+    return "not yet checked";
+  }
+  if (loaded.script.hash !== scriptHash(item)) {
+    notes.push(fill(verifyMessages.scriptStale, { id: item.id }));
     return "not yet checked";
   }
   if (loaded.script.kind !== "http" && loaded.script.kind !== "browser") return "not yet checked";

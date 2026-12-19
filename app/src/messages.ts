@@ -173,6 +173,7 @@ export const checkMessages = {
   runtimeSecret: "runtime.yaml secrets must be names only, found {secret}",
   runtimeNotMap: "runtime.yaml is not a map",
   runtimeParse: "runtime.yaml: {message}",
+  scriptUnknown: "script {id} is not in the spec",
 } as const;
 
 export const checkNotes = {
@@ -180,6 +181,8 @@ export const checkNotes = {
   counts: "{claims} claims, {cases} cases, {milestones} milestones, {epics} epics, {stories} stories",
   skipped: "skipped {stage}: spec/design/{file} is not written yet",
   overlaid: "checked the live spec with changes/{id}/ laid over it",
+  scriptStale: "{id} script is stale",
+  scriptUnreadable: "{id} script cannot be read: {detail}",
 } as const;
 
 export const checkWarnings = {
@@ -203,6 +206,7 @@ export const verifyMessages = {
   noFeatures: "missing {path}",
   scriptError: "{id} script: {detail}",
   scriptUnchecked: "{id} is not yet checked: {reason}",
+  scriptStale: "{id} script is stale",
 } as const;
 
 export type CheckMessageId = keyof typeof checkMessages;
@@ -378,6 +382,7 @@ export const checkCodes = {
   runtimeSecret: "runtime_secret",
   runtimeNotMap: "runtime_not_map",
   runtimeParse: "runtime_parse",
+  scriptUnknown: "script_unknown",
 } as const;
 
 const codeKeysMatch: keyof typeof checkMessages extends keyof typeof checkCodes

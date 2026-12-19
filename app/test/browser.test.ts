@@ -89,7 +89,7 @@ function writeBrowserScript(dir: string, id: string, steps: string, contains = O
   mkdirSync(path.join(dir, "spec", "verify"), { recursive: true });
   writeFileSync(path.join(dir, "spec", "verify", `${id}.yaml`), [
     `case: ${id}`,
-    `hash: ${scriptHash({ ...CASE_TEXT, refuted_when: contains })}`,
+    `hash: ${scriptHash(CASE_TEXT)}`,
     "kind: browser",
     "steps:",
     steps,

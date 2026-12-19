@@ -9,7 +9,7 @@ import { SpecToolError, type VerdictFile } from "./types.js";
 import { verdictFile, verify } from "./verify.js";
 
 const USAGE = [
-  "usage: prodstead-spec check <app folder | spec root> [--change <id>] [--addon prodstead]",
+  "usage: prodstead-spec check <app folder | spec root> [--change <id>] [--addon prodstead] [--scripts]",
   "usage: prodstead-spec verify [--strict] [--target <url>] [--probe <url>] <result file>...",
   "usage: prodstead-spec report [--markdown] [verdict file]",
   "usage: prodstead-spec change apply <id> [app folder]",
@@ -44,9 +44,14 @@ function runChange(args: string[]): void {
 function runCheck(args: string[]): void {
   let change: string | undefined;
   let addon: string | undefined;
+  let scripts = false;
   const rest: string[] = [];
   for (let i = 0; i < args.length; i++) {
     const arg = args[i];
+    if (arg === "--scripts") {
+      scripts = true;
+      continue;
+    }
     if (arg === "--change" || arg === "--addon") {
       const value = args[i + 1] ?? "";
       if (value === "" || value.startsWith("--")) failUsage();
@@ -68,7 +73,7 @@ function runCheck(args: string[]): void {
   const target = path.resolve(rest[0]);
   if (!existsSync(target) || !statSync(target).isDirectory()) failUsage();
   try {
-    const stat = check(target, { change, addon });
+    const stat = check(target, { change, addon, scripts });
     printCheck(stat);
   } catch (error) {
     if (error instanceof SpecToolError) {

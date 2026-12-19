@@ -367,6 +367,7 @@ const setups: Record<string, Apply> = {
     edit(dir, "spec/idea.yaml", "kind: idea\n", "kind: idea\nformat: prodstead-spec/2\n");
     edit(dir, "spec/features/index.yaml", "order:\n", "retired:\n  - P1\norder:\n");
   },
+  scriptUnknown: (dir) => writeRel(dir, "spec/verify/P99.9.yaml", "case: P99.9\n"),
 };
 
 const keyToSetup: Record<CheckMessageId, string> = {
@@ -400,6 +401,7 @@ const keyToSetup: Record<CheckMessageId, string> = {
   vagueRemoved: "vagueRemoved",
   claimsRow: "claimsRow",
   claimRetired: "claimRetired",
+  scriptUnknown: "scriptUnknown",
   noCases: "noCases",
   notACase: "notACase",
   caseId: "caseId",

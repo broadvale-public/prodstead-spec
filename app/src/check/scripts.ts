@@ -1,0 +1,41 @@
+import { existsSync, readdirSync, statSync } from "node:fs";
+import path from "node:path";
+import { readSpec } from "../cases.js";
+import { checkNotes, fault } from "../messages.js";
+import { scriptHash } from "../scripts/hash.js";
+import { loadScript } from "../scripts/read.js";
+import type { SpecError } from "../types.js";
+import { fill } from "../util.js";
+
+const SCRIPT_FILE = /^P\d+\.\d+\.yaml$/;
+
+export function checkScripts(root: string, list: boolean): { errors: SpecError[]; notes: string[] } {
+  const dir = path.join(root, "verify");
+  const errors: SpecError[] = [];
+  const notes: string[] = [];
+  if (!existsSync(dir) || !statSync(dir).isDirectory()) return { errors, notes };
+  let byId = new Map<string, { given: string; do: string; refuted_when: string; checked_by: string }>();
+  try {
+    byId = new Map(readSpec(root).cases.map((item) => [item.id, item]));
+  } catch {
+    byId = new Map();
+  }
+  const names = readdirSync(dir).filter((name) => SCRIPT_FILE.test(name)).sort();
+  for (const name of names) {
+    const id = name.slice(0, -".yaml".length);
+    const rel = path.join("verify", name);
+    const specCase = byId.get(id);
+    if (specCase === undefined) {
+      errors.push(fault(rel, "scriptUnknown", { id }));
+      continue;
+    }
+    if (!list) continue;
+    const loaded = loadScript(path.join(dir, name));
+    if ("error" in loaded) {
+      notes.push(fill(checkNotes.scriptUnreadable, { id, detail: loaded.error }));
+      continue;
+    }
+    if (loaded.script.hash !== scriptHash(specCase)) notes.push(fill(checkNotes.scriptStale, { id }));
+  }
+  return { errors, notes };
+}

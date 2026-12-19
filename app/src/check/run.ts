@@ -17,6 +17,7 @@ import { validateRuntime } from "./runtime.js";
 import { validateStories } from "./stories.js";
 import { validateUi } from "./ui.js";
 import { applyClaims, overlayChange } from "../change/claims.js";
+import { checkScripts } from "./scripts.js";
 
 const LAYOUT_TOP = ["spec", "app", "runtime.yaml", "business", "README.md", "CLAUDE.md", "AGENTS.md", ".gitignore"];
 const REPO_FILES = ["LICENSE"];
@@ -29,7 +30,7 @@ export type CheckResult = {
   target: string;
 };
 
-export function check(targetInput: string, options?: { change?: string; addon?: string }): CheckResult {
+export function check(targetInput: string, options?: { change?: string; addon?: string; scripts?: boolean }): CheckResult {
   const target = path.resolve(targetInput);
   if (!existsSync(target) || !statSync(target).isDirectory()) {
     throw new SpecToolError(`not a directory: ${target}`);
@@ -102,6 +103,9 @@ export function check(targetInput: string, options?: { change?: string; addon?: 
         notes.push(fill(checkNotes.skipped, { stage, file }));
       }
     }
+    const scripts = checkScripts(tmp, options?.scripts === true);
+    errors.push(...scripts.errors);
+    notes.push(...scripts.notes);
     return {
       errors: relocate(errors, tmp),
       warnings,

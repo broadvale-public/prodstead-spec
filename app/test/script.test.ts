@@ -5,11 +5,13 @@ import { tmpdir } from "node:os";
 import path from "node:path";
 import test from "node:test";
 import { Worker } from "node:worker_threads";
+import { check } from "../src/check/run.js";
 import { scriptHash } from "../src/scripts/hash.js";
 import type { VerdictFile } from "../src/types.js";
 import { runCli } from "./cli-run.js";
 import { removeCopy } from "./mutate.js";
 import { junit, writeBuildSpec } from "./spec-files.js";
+import { writeV2App } from "./v2-spec.js";
 
 const OBSERVATION = "the row is missing";
 const CASE_TEXT = {
@@ -293,6 +295,79 @@ test("a redirect to another host is not requested", async () => {
     assert.equal(readFileSync(server.log, "utf8"), "GET /go\n");
   } finally {
     await server.stop();
+    removeCopy(dir);
+  }
+});
+
+function writeStaleScript(dir: string, id: string): void {
+  mkdirSync(path.join(dir, "spec", "verify"), { recursive: true });
+  const hash = scriptHash({ ...CASE_TEXT, refuted_when: "an earlier observation" });
+  writeFileSync(path.join(dir, "spec", "verify", `${id}.yaml`), [
+    `case: ${id}`,
+    `hash: ${hash}`,
+    "kind: http",
+    "steps:",
+    "  - method: GET",
+    "    path: /board",
+    "assert:",
+    `  contains: ${JSON.stringify(OBSERVATION)}`,
+    "",
+  ].join("\n"));
+}
+
+test("P10.1 a stale script does not prove or refute P2.1", async () => {
+  const dir = fresh();
+  const server = await serve(dir, { "/board": { body: OBSERVATION } });
+  try {
+    writeCases(dir, ["P2.1"]);
+    writeStaleScript(dir, "P2.1");
+    const cli = runCli(["verify", "--target", server.url, resultsFile(dir)], dir);
+    assert.equal(cli.code, 0, cli.err);
+    assert.equal(verdict(dir, "P2.1"), "not yet checked");
+    assert.match(cli.out, /P2\.1/);
+    assert.match(cli.out, /stale/);
+  } finally {
+    await server.stop();
+    removeCopy(dir);
+  }
+});
+
+test("P10.2 a stale script sends no request for P2.1", async () => {
+  const dir = fresh();
+  const server = await serve(dir, { "/board": { body: OBSERVATION } });
+  try {
+    writeCases(dir, ["P2.1"]);
+    writeStaleScript(dir, "P2.1");
+    const cli = runCli(["verify", "--target", server.url, resultsFile(dir)], dir);
+    assert.equal(cli.code, 0, cli.err);
+    assert.equal(readFileSync(server.log, "utf8"), "");
+  } finally {
+    await server.stop();
+    removeCopy(dir);
+  }
+});
+
+test("check --scripts lists a stale script and a missing case is an error", () => {
+  const dir = fresh();
+  try {
+    writeV2App(dir, [{
+      id: "P1",
+      cases: [{
+        id: "P1.1",
+        given: "given",
+        do: "do the step",
+        refuted_when: OBSERVATION,
+        checked_by: "verifier",
+      }],
+    }]);
+    writeStaleScript(dir, "P1.1");
+    const listed = runCli(["check", "--scripts", dir], dir);
+    assert.equal(listed.code, 0, listed.err);
+    assert.match(listed.out, /P1\.1 script is stale/);
+    writeFileSync(path.join(dir, "spec", "verify", "P9.9.yaml"), "case: P9.9\n");
+    const missing = check(dir);
+    assert.ok(missing.errors.some((error) => error.message.includes("P9.9") && error.message.includes("not in the spec")));
+  } finally {
     removeCopy(dir);
   }
 });
