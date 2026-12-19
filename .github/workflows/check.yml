@@ -1,0 +1,21 @@
+name: check
+
+on:
+  push:
+  pull_request:
+
+jobs:
+  check:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+      - name: Install, build and test
+        working-directory: app
+        run: npm ci && npm run build && npm test
+      - name: Check this repo
+        run: node app/dist/src/cli.js check .
+      - name: Verify this repo
+        run: node app/dist/src/cli.js verify --strict app/test-results/junit.xml

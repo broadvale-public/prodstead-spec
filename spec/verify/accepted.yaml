@@ -1,0 +1,137 @@
+# Cases this commit does not prove. A case leaves this file in the commit that adds its test.
+cases:
+  - id: P4.1
+    person: grok-build
+    reason: Format version 2 is milestone M2. This commit builds M1.
+  - id: P4.2
+    person: grok-build
+    reason: Format version 2 is milestone M2. This commit builds M1.
+  - id: P4.3
+    person: grok-build
+    reason: Format version 2 is milestone M2. This commit builds M1.
+  - id: P5.1
+    person: grok-build
+    reason: Format version 2 is milestone M2. This commit builds M1.
+  - id: P5.2
+    person: grok-build
+    reason: Format version 2 is milestone M2. This commit builds M1.
+  - id: P5.3
+    person: grok-build
+    reason: Format version 2 is milestone M2. This commit builds M1.
+  - id: P6.1
+    person: grok-build
+    reason: Format version 2 is milestone M2. This commit builds M1.
+  - id: P6.2
+    person: grok-build
+    reason: Format version 2 is milestone M2. This commit builds M1.
+  - id: P6.3
+    person: grok-build
+    reason: Format version 2 is milestone M2. This commit builds M1.
+  - id: P9.1
+    person: grok-build
+    reason: Verifier scripts are milestone M3. This commit checks build cases only.
+  - id: P9.2
+    person: grok-build
+    reason: Verifier scripts are milestone M3. This commit checks build cases only.
+  - id: P9.3
+    person: grok-build
+    reason: Verifier scripts are milestone M3. This commit checks build cases only.
+  - id: P9.4
+    person: grok-build
+    reason: Verifier scripts are milestone M3. This commit checks build cases only.
+  - id: P9.5
+    person: grok-build
+    reason: Verifier scripts are milestone M3. This commit checks build cases only.
+  - id: P9.6
+    person: grok-build
+    reason: Verifier scripts are milestone M3. This commit checks build cases only.
+  - id: P10.1
+    person: grok-build
+    reason: Script hashes are milestone M3. This commit checks build cases only.
+  - id: P10.2
+    person: grok-build
+    reason: Script hashes are milestone M3. This commit checks build cases only.
+  - id: P11.1
+    person: grok-build
+    reason: The file-open trace for verify is milestone M3. This commit checks build cases only.
+  - id: P11.2
+    person: grok-build
+    reason: The file-open trace for verify is milestone M3. This commit checks build cases only.
+  - id: P12.1
+    person: grok-build
+    reason: Probe cases are milestone M5. This commit checks build cases only.
+  - id: P12.2
+    person: grok-build
+    reason: Probe cases are milestone M5. This commit checks build cases only.
+  - id: P12.3
+    person: grok-build
+    reason: Probe cases are milestone M5. This commit checks build cases only.
+  - id: P12.4
+    person: grok-build
+    reason: Probe cases are milestone M5. This commit checks build cases only.
+  - id: P12.5
+    person: grok-build
+    reason: Probe cases are milestone M5. This commit checks build cases only.
+  - id: P17.1
+    person: grok-build
+    reason: Change apply is milestone M2. This commit builds M1.
+  - id: P17.2
+    person: grok-build
+    reason: Change apply is milestone M2. This commit builds M1.
+  - id: P17.3
+    person: grok-build
+    reason: Change apply is milestone M2. This commit builds M1.
+  - id: P18.1
+    person: grok-build
+    reason: Change apply is milestone M2. This commit builds M1.
+  - id: P18.2
+    person: grok-build
+    reason: Change apply is milestone M2. This commit builds M1.
+  - id: P18.3
+    person: grok-build
+    reason: Change apply is milestone M2. This commit builds M1.
+  - id: P18.4
+    person: grok-build
+    reason: Change apply is milestone M2. This commit builds M1.
+  - id: P19.1
+    person: grok-build
+    reason: Change apply is milestone M2. This commit builds M1.
+  - id: P19.2
+    person: grok-build
+    reason: Change apply is milestone M2. This commit builds M1.
+  - id: P19.3
+    person: grok-build
+    reason: Change apply is milestone M2. This commit builds M1.
+  - id: P20.1
+    person: grok-build
+    reason: The init command is milestone M4. This commit has check, verify and report only.
+  - id: P20.2
+    person: grok-build
+    reason: The init command is milestone M4. This commit has check, verify and report only.
+  - id: P20.3
+    person: grok-build
+    reason: The init command is milestone M4. This commit has check, verify and report only.
+  - id: P21.1
+    person: grok-build
+    reason: Agent command files from init are milestone M4. This commit builds M1.
+  - id: P21.2
+    person: grok-build
+    reason: Agent command files from init are milestone M4. This commit builds M1.
+  - id: P22.1
+    person: grok-build
+    reason: The worked example of an existing app is milestone M4. This commit builds M1.
+  - id: P22.2
+    person: grok-build
+    reason: The worked example of an existing app is milestone M4. This commit builds M1.
+  - id: P22.3
+    person: grok-build
+    reason: The worked example of an existing app is milestone M4. This commit builds M1.
+  - id: P23.1
+    person: grok-build
+    reason: The CI step other repos use is milestone M4. This commit builds M1.
+  - id: P23.2
+    person: grok-build
+    reason: The CI step other repos use is milestone M4. This commit builds M1.
+  - id: P24.3
+    person: grok-build
+    reason: This session does not push, so the CI job result for this commit is not known yet.

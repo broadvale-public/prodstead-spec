@@ -1,0 +1,149 @@
+import assert from "node:assert/strict";
+import { execFileSync } from "node:child_process";
+import { createServer } from "node:net";
+import { mkdirSync, readdirSync, readFileSync, writeFileSync } from "node:fs";
+import path from "node:path";
+import test from "node:test";
+import { checkMessages } from "../src/messages.js";
+import { caseIdsIn } from "../src/cases.js";
+import { runCli } from "./cli-run.js";
+import { copyExample, removeCopy, repoRoot } from "./mutate.js";
+import { junit } from "./spec-files.js";
+
+test("P24.1 check on the top of this repo exits 0", () => {
+  const cli = runCli(["check", repoRoot], repoRoot);
+  assert.equal(cli.code, 0, cli.err);
+  assert.match(cli.out, /ok /);
+});
+
+test("P24.2 strict verify on this repo exits 0", () => {
+  const titles: string[] = [];
+  for (const name of readdirSync(path.join(repoRoot, "app/test"))) {
+    if (!name.endsWith(".ts")) continue;
+    const text = readFileSync(path.join(repoRoot, "app/test", name), "utf8");
+    for (const match of text.matchAll(/test\(\s*"((?:\\.|[^"\\])*)"/g)) {
+      titles.push(match[1] ?? "");
+    }
+  }
+  const resultsDir = path.join(repoRoot, "app/test-results");
+  mkdirSync(resultsDir, { recursive: true });
+  const file = path.join(resultsDir, "self-junit.xml");
+  writeFileSync(file, junit(titles.map((name) => ({ name, status: "passed" as const }))));
+  const cli = runCli(["verify", "--strict", file], repoRoot);
+  assert.equal(cli.code, 0, cli.err);
+  const ids = new Set(titles.flatMap((title) => caseIdsIn(title)));
+  for (const id of ["P1.1", "P7.5", "P8.1", "P14.6", "P27.5"]) assert.equal(ids.has(id), true);
+});
+
+test("P25.1 every check message appears in a passed test", () => {
+  const destDir = path.join(repoRoot, "app/test-results");
+  mkdirSync(destDir, { recursive: true });
+  const dest = path.join(destDir, "messages-junit.xml");
+  const file = path.join(repoRoot, "app/dist/test/check-messages.test.js");
+  const env = { ...process.env };
+  delete env.NODE_TEST_CONTEXT;
+  delete env.NODE_TEST_WORKER_ID;
+  execFileSync(process.execPath, ["--test", "--test-reporter=junit", "--test-reporter-destination", dest, file], {
+    cwd: path.join(repoRoot, "app"),
+    stdio: "pipe",
+    env,
+  });
+  const xml = readFileSync(dest, "utf8");
+  const missing = Object.values(checkMessages).filter((message) => !xml.includes(message));
+  assert.deepEqual(missing, []);
+});
+
+test("P25.2 check on the notice-board example exits 0", () => {
+  const example = path.join(repoRoot, "skills/write-spec/example/notice-board");
+  const cli = runCli(["check", example], repoRoot);
+  assert.equal(cli.code, 0, cli.err);
+  assert.match(cli.out, /ok /);
+});
+
+function networkOff(dir: string): string {
+  const file = path.join(dir, "network-off.mjs");
+  writeFileSync(file, `import net from "node:net";
+import dns from "node:dns";
+import http from "node:http";
+import https from "node:https";
+const fail = () => { throw new Error("network is off"); };
+http.request = fail;
+http.get = fail;
+https.request = fail;
+https.get = fail;
+net.createConnection = fail;
+net.connect = fail;
+dns.lookup = fail;
+dns.promises.lookup = async () => { throw new Error("network is off"); };
+globalThis.fetch = fail;
+`);
+  return file;
+}
+
+function runOff(args: string[], cwd: string, preload: string): { code: number; out: string; err: string } {
+  const cli = path.join(repoRoot, "app/dist/src/cli.js");
+  try {
+    const out = execFileSync(process.execPath, ["--import", preload, cli, ...args], {
+      cwd,
+      encoding: "utf8",
+      stdio: ["ignore", "pipe", "pipe"],
+    });
+    return { code: 0, out, err: "" };
+  } catch (error) {
+    const failed = error as { status?: number; stdout?: string; stderr?: string };
+    return { code: failed.status ?? 1, out: failed.stdout ?? "", err: failed.stderr ?? "" };
+  }
+}
+
+test("P26.1 check, verify and report exit 0 with the network off", () => {
+  const dir = copyExample();
+  try {
+    const preload = networkOff(dir);
+    const results = path.join(dir, "results.xml");
+    writeFileSync(results, junit([{ name: "no case id here", status: "passed" }]));
+    const checkRun = runOff(["check", dir], dir, preload);
+    assert.equal(checkRun.code, 0, checkRun.err);
+    const verifyRun = runOff(["verify", results], dir, preload);
+    assert.equal(verifyRun.code, 0, verifyRun.err);
+    const reportRun = runOff(["report"], dir, preload);
+    assert.equal(reportRun.code, 0, reportRun.err);
+    assert.match(reportRun.out, /^P1\t/m);
+  } finally {
+    removeCopy(dir);
+  }
+});
+
+test("P26.2 check, verify and report make no outbound request", async () => {
+  const hits: string[] = [];
+  const server = createServer((socket) => {
+    hits.push("hit");
+    socket.destroy();
+  });
+  await new Promise<void>((resolve) => server.listen(0, "127.0.0.1", () => resolve()));
+  const address = server.address();
+  if (address === null || typeof address === "string") throw new Error("no port");
+  const proxy = `http://127.0.0.1:${address.port}`;
+  const dir = copyExample();
+  try {
+    const results = path.join(dir, "results.xml");
+    writeFileSync(results, junit([{ name: "no case id here", status: "passed" }]));
+    const env = {
+      ...process.env,
+      http_proxy: proxy,
+      https_proxy: proxy,
+      HTTP_PROXY: proxy,
+      HTTPS_PROXY: proxy,
+      ALL_PROXY: proxy,
+      all_proxy: proxy,
+      NODE_USE_ENV_PROXY: "1",
+    };
+    const cli = path.join(repoRoot, "app/dist/src/cli.js");
+    for (const args of [["check", dir], ["verify", results], ["report"]]) {
+      execFileSync(process.execPath, [cli, ...args], { cwd: dir, env, stdio: "pipe" });
+    }
+    assert.deepEqual(hits, []);
+  } finally {
+    server.close();
+    removeCopy(dir);
+  }
+});
