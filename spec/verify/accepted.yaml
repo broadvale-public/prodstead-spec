@@ -1,11 +1,5 @@
 # Cases this commit does not prove. A case leaves this file in the commit that adds its test.
 cases:
-  - id: P11.1
-    person: grok-build
-    reason: The file-open trace for verify is milestone M3. This commit checks build cases only.
-  - id: P11.2
-    person: grok-build
-    reason: The file-open trace for verify is milestone M3. This commit checks build cases only.
   - id: P12.1
     person: grok-build
     reason: Probe cases are milestone M5. This commit checks build cases only.
