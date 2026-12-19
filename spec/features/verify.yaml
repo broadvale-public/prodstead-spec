@@ -80,6 +80,11 @@ items:
         do: Run verify with the URL of the test server
         refuted_when: The proxy recorded a request to a host other than the test server
         checked_by: build
+      - id: P9.7
+        given: A spec with the verifier case P2.1 and an http script for it, a local test server, and no test result file
+        do: Run verify with --target and the URL of the test server, and no result file
+        refuted_when: The exit status is 2, or the verdict of P2.1 is not yet checked
+        checked_by: build
   - id: P10
     action: add
     title: A script goes stale when its case changes
@@ -263,4 +268,9 @@ items:
         given: A script whose steps create the data its case needs, with a title that holds {{run_id}}
         do: Run verify twice against the same running app, then compare the two verdicts
         refuted_when: The verdicts differ
+        checked_by: build
+      - id: P33.5
+        given: A script that posts a notice with the end date {{today-1d}}, and two local test servers that hide a notice whose end date is before their own date, one whose date is the date of the run and one whose date is 2 days earlier
+        do: Run verify with --today set to a fixed date against each server, then read the verdict
+        refuted_when: The first server does not give proven, or the second server does not give refuted
         checked_by: build

@@ -101,8 +101,6 @@ unknowns:
     question: The kill numbers and review dates of B1 and B2 are defaults nobody gave. Does the owner confirm them?
   - id: remove_rule
     question: The default for removing a claim is that its id is retired and never used again, and the numbering keeps the gap. Does the owner confirm it?
-  - id: skills_folder
-    question: The skills are at skills/ at the top of this repo, and the layout rule allows only spec/, app/ and a few files there. Do the skills move under app/, or does the layout rule allow skills/ at the top?
   - id: package_name
     question: What is the name of the npm package and of the command? The default is prodstead-spec for both.
   - id: node_version

@@ -1,0 +1,14 @@
+kind: story
+id: M2-E1-S6
+epic: M2-E1
+milestone: M2
+title: "The folder rules move into the prodstead add-on"
+claim: P6
+build:
+  - "Check with no add-on applies no folder rule. It prints nothing about app/ or about the names at the top of the repo."
+  - "Check with the add-on prodstead applies the folder rules as they are today."
+  - "The write-spec skill, the sample spec from init and the agent files do not tell a general user to put code in app/."
+how:
+  - "The rules move as they are. This story changes none of them."
+  - "This repo's own CI runs check with no add-on, so the warning about skills/ at the top goes away."
+refuted_if: "Check with no add-on prints a line about app/ or the top of the repo, or check with the add-on does not."

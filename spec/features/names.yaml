@@ -116,7 +116,7 @@ names:
       refuted_when: The value at the given dot path of the last response equals, is over, is under, is missing or exists, as the script says.
     - id: duration
       refuted_when: The last step is sent the given number of times, and the given percentile of the response times is over the given number of milliseconds.
-  script_values: A step or an assertion may use {{name}} for a value saved by an earlier step, {{run_id}} for a value unique to one run of verify, and {{env.NAME}} for an environment variable. A text in an assertion is a value the app returns, such as the title the script created. It is never a sentence of the case.
+  script_values: A step or an assertion may use {{name}} for a value saved by an earlier step, {{run_id}} for a value unique to one run of verify, {{env.NAME}} for an environment variable, and {{today}}, {{today-Nd}} and {{today+Nd}} for a date as YYYY-MM-DD in UTC, N days before or after the date of the run. The date of the run is the UTC date when verify starts, or the date given with --today. A text in an assertion is a value the app returns, such as the title the script created. It is never a sentence of the case.
   verdict_file:
     path: .prodstead/verdicts.json
     holds: The format version, the commit id, the target URL, the probe URL, one row for each case with its claim id, checker and verdict, and one row for each claim with its verdict.
@@ -173,7 +173,7 @@ names:
     built_in_lists: [names.cases.checked_by, names.cases.vague_words, names.bets.sources]
   addons:
     - id: prodstead
-      adds: runtime.yaml at the top of the app folder, and its checks.
+      adds: runtime.yaml at the top of the app folder and its checks, and the Prodstead folder rules - which names may be at the top of the repo, and code in app/.
   change:
     folder: spec/changes/<id>/
     holds: change.yaml and one file that lists only the claims the change adds, changes or removes.

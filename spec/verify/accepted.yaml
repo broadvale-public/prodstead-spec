@@ -21,3 +21,15 @@ cases:
   - id: P24.3
     person: grok-build
     reason: This session does not push, so the CI job result for this commit is not known yet.
+  - id: P6.4
+    person: claude
+    reason: Fix from the first-use test. Not built yet.
+  - id: P6.5
+    person: claude
+    reason: Fix from the first-use test. Not built yet.
+  - id: P9.7
+    person: claude
+    reason: Fix from the first-use test. Not built yet.
+  - id: P33.5
+    person: claude
+    reason: Fix from the first-use test. Not built yet.

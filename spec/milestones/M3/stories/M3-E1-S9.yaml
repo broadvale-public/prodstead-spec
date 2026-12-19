@@ -1,0 +1,15 @@
+kind: story
+id: M3-E1-S9
+epic: M3-E1
+milestone: M3
+title: "Date values in scripts"
+claim: P33
+build:
+  - "The values {{today}}, {{today-Nd}} and {{today+Nd}} from names.script_values, in both replay engines and in the script schema."
+  - "The flag --today on verify, and the field today in the input of the library verify, to fix the date of the run."
+  - "The date of the run is written in the verdict file."
+  - "The example scripts use {{today-1d}} for yesterday and {{today+30d}} for a date ahead, in place of fixed dates."
+how:
+  - "The date is taken once when verify starts, so every script in one run sees the same date."
+  - "N is a whole number of days. Another form is an error when the script is read."
+refuted_if: "A script with {{today-1d}} gets another date than the day before the run, or two scripts in one run see different dates."

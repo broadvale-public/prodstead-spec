@@ -114,8 +114,8 @@ items:
         checked_by: build
   - id: P6
     action: add
-    title: runtime.yaml is a Prodstead add-on
-    proposition: The core format has no runtime.yaml. Check does not ask for it and does not read it. With the add-on prodstead from names.addons, check reads runtime.yaml and applies the same rules as before this spec.
+    title: runtime.yaml and the folder rules are a Prodstead add-on
+    proposition: The core format has no runtime.yaml. Check does not ask for it and does not read it. The core format has no folder rules. The code may be anywhere, and the top of the repo may hold any names. With the add-on prodstead from names.addons, check reads runtime.yaml, applies the same rules as before this spec, and applies the Prodstead folder rules.
     reason: runtime.yaml says how Prodstead deploys an app. A builder with another deploy tool has no use for it.
     cases:
       - id: P6.1
@@ -132,6 +132,16 @@ items:
         given: An app folder with a valid spec and a runtime.yaml that holds a secret value under secrets
         do: Run check on the app folder with the add-on prodstead
         refuted_when: The exit status is 0
+        checked_by: build
+      - id: P6.4
+        given: A repo with a valid spec, its code in src/, a folder tools/ at the top, and no app/ folder
+        do: Run check on the repo with no add-on and read its output
+        refuted_when: The exit status is not 0, or the output holds a line about app/ or about the names at the top of the repo
+        checked_by: build
+      - id: P6.5
+        given: The same repo
+        do: Run check on the repo with the add-on prodstead and read its output
+        refuted_when: The output holds no line about the folder tools/ at the top of the repo
         checked_by: build
   - id: P28
     action: add

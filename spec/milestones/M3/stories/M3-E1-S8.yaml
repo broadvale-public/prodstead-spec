@@ -1,0 +1,12 @@
+kind: story
+id: M3-E1-S8
+epic: M3-E1
+milestone: M3
+title: "Verify runs with only a target URL"
+claim: P9
+build:
+  - "The verify command accepts no result file when --target or --probe is given. Build cases are then not yet checked."
+  - "With no result file and no URL, verify prints its usage and exits 2, as today."
+how:
+  - "The library verify already takes an empty list of results. Only the command changes."
+refuted_if: "Verify with --target and no result file exits 2, or gives a verifier case with a script the verdict not yet checked."
