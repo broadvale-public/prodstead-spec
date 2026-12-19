@@ -1,0 +1,40 @@
+kind: features
+status: draft
+app_id: prodstead-spec
+stage: features
+action: add
+summary: Checklist of claims for prodstead-spec. Not a record of what is built.
+upstream_refs:
+  - ../idea.yaml
+checklist:
+  render: checklist
+  show:
+    - title
+    - proposition
+    - reason
+    - cases
+  stores_done: false
+order:
+  - file: format.yaml
+    id: format
+    title: The format
+    items: 6
+  - file: verify.yaml
+    id: verify
+    title: Verdicts for every case
+    items: 10
+  - file: change.yaml
+    id: change
+    title: Changing a spec
+    items: 3
+  - file: start.yaml
+    id: start
+    title: Starting
+    items: 4
+  - file: self.yaml
+    id: self
+    title: prodstead-spec proves itself
+    items: 3
+names: names.yaml
+plan: plan.yaml
+milestones: ../milestones/index.yaml

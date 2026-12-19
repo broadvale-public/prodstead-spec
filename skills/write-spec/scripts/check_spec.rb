@@ -13,8 +13,9 @@
 # The validators come from ../validators (a copy, see validators/README.md), or from
 # the folder in PRODSTEAD_VALIDATORS when that is set.
 #
-# Stages that are not written yet (design, architecture, ui) are skipped and named.
-# Every stage up to stories must exist and pass.
+# A spec has two parts. Part one is research, idea and features, and it must exist and pass.
+# Part two is milestones, epics and stories. It is checked when spec/milestones/ exists. A spec may stop after part one.
+# Design files that are not written yet (design, architecture, ui) are skipped and named.
 
 require "fileutils"
 require "tmpdir"
@@ -167,12 +168,19 @@ Dir.mktmpdir("prodstead-spec-") do |tmp|
   errors.concat(validate_idea(tmp))
   feature_errors, ids = validate_features(tmp)
   errors.concat(feature_errors)
-  milestone_errors, _seen, milestones = validate_milestones(tmp, ids)
-  errors.concat(milestone_errors)
-  epic_errors, epics = validate_epics(tmp)
-  errors.concat(epic_errors)
-  story_errors, stories = validate_stories(tmp)
-  errors.concat(story_errors)
+  # A spec has two parts. Part one is research, idea and features. Part two is delivery: milestones, epics and
+  # stories. A spec may stop after part one. Part two is checked only when spec/milestones/ exists.
+  milestones = epics = stories = 0
+  if File.directory?(File.join(tmp, "milestones"))
+    milestone_errors, _seen, milestones = validate_milestones(tmp, ids)
+    errors.concat(milestone_errors)
+    epic_errors, epics = validate_epics(tmp)
+    errors.concat(epic_errors)
+    story_errors, stories = validate_stories(tmp)
+    errors.concat(story_errors)
+  else
+    notes << "stopped after features: spec/milestones/ is not written, so milestones, epics and stories were not checked"
+  end
   cases = 0
   index = YAML.load_file(File.join(tmp, "features", "index.yaml")) rescue nil
   Array(index.is_a?(Hash) ? index["order"] : nil).each do |entry|

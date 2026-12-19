@@ -1,0 +1,137 @@
+kind: features
+group: format
+title: The format
+render: checklist
+stores_done: false
+show:
+  - title
+  - proposition
+  - reason
+  - cases
+items:
+  - id: P1
+    action: add
+    title: A spec may stop after features
+    proposition: A spec has the parts listed in names.parts. The core part is research, idea and features, and it is required. The delivery part is milestones, epics and stories, and it is checked only when spec/milestones/ exists. A spec with only the core part passes check.
+    reason: A small app and a first draft need the claims, not a delivery plan.
+    cases:
+      - id: P1.1
+        given: A spec with a valid research note, idea and features, and no spec/milestones/ folder
+        do: Run check on the app folder
+        refuted_when: The exit status is not 0
+        checked_by: build
+      - id: P1.2
+        given: A spec with a valid core part and a spec/milestones/ folder in which one claim is in no milestone
+        do: Run check on the app folder
+        refuted_when: The exit status is 0
+        checked_by: build
+      - id: P1.3
+        given: A spec with a valid core part and no spec/milestones/ folder
+        do: Run check on the app folder and read its output
+        refuted_when: The output does not say that milestones, epics and stories were not checked
+        checked_by: build
+  - id: P2
+    action: add
+    title: A case that nothing can refute is refused
+    proposition: Check refuses a claim with no case, a case that lacks one of the fields in names.cases.fields that is not optional, a refuted_when that holds a word from names.cases.vague_words, and a threshold with no digit.
+    reason: A statement that cannot be proven false cannot be tested, so it cannot get a verdict.
+    cases:
+      - id: P2.1
+        given: A features file with one claim that has an empty cases list
+        do: Run check on the app folder
+        refuted_when: The exit status is 0
+        checked_by: build
+      - id: P2.2
+        given: A features file with one case that has no refuted_when
+        do: Run check on the app folder
+        refuted_when: The exit status is 0
+        checked_by: build
+      - id: P2.3
+        given: A features file with one case whose refuted_when is the sentence The page is slow
+        do: Run check on the app folder
+        refuted_when: The exit status is 0, or the output does not name the case id and the refused word
+        checked_by: build
+      - id: P2.4
+        given: A features file with one case whose threshold is the words under the limit
+        do: Run check on the app folder
+        refuted_when: The exit status is 0
+        checked_by: build
+  - id: P3
+    action: add
+    title: A bet has a number that would stop the work
+    proposition: Check refuses an idea with no bet, and a bet whose kill_if holds no digit or whose review_by is not a date.
+    reason: Every case can pass while nobody uses the product. A bet says what use we expect and when we stop.
+    cases:
+      - id: P3.1
+        given: An idea whose bets list is empty
+        do: Run check on the app folder
+        refuted_when: The exit status is 0
+        checked_by: build
+      - id: P3.2
+        given: An idea with one bet whose kill_if is the words too few people use it
+        do: Run check on the app folder
+        refuted_when: The exit status is 0
+        checked_by: build
+  - id: P4
+    action: add
+    title: The format holds no field that only Prodstead uses
+    proposition: A spec in the version names.format.first_version needs none of the fields in names.format.removed_fields. The lists in names.format.built_in_lists are part of the tool, so a spec does not copy them into names.yaml. A spec may add words to the vague word list. It cannot remove one.
+    reason: A builder with no Prodstead should not write fields for Prodstead's screens or copy a list from an example.
+    cases:
+      - id: P4.1
+        given: A spec in the first version with no render, stores_done or show key in any file, and no names.cases or names.bets in names.yaml
+        do: Run check on the app folder
+        refuted_when: The exit status is not 0
+        checked_by: build
+      - id: P4.2
+        given: A spec in the first version with no names.cases in names.yaml, and one case whose refuted_when is the sentence The page is slow
+        do: Run check on the app folder
+        refuted_when: The exit status is 0
+        checked_by: build
+      - id: P4.3
+        given: A spec in the first version whose names.yaml adds the word snappy to the vague words, and one case whose refuted_when is the sentence The page is not snappy
+        do: Run check on the app folder
+        refuted_when: The exit status is 0
+        checked_by: build
+  - id: P5
+    action: add
+    title: A spec states its format version
+    proposition: The idea states the format version under the key in names.format.version_key. Check refuses a version the tool does not know. A spec with no version key is read as the format before this one, as names.format.before says. The repo publishes one JSON Schema file for each kind of spec file, and the example spec is valid against them.
+    reason: A format that changes without a version breaks every spec written before the change.
+    cases:
+      - id: P5.1
+        given: A spec whose idea states the format prodstead-spec/99
+        do: Run check on the app folder
+        refuted_when: The exit status is 0, or the output does not name the version 99
+        checked_by: build
+      - id: P5.2
+        given: The notice-board example as it was at commit 6587d74, which has no version key
+        do: Run check on the example folder
+        refuted_when: The exit status is not 0
+        checked_by: build
+      - id: P5.3
+        given: The published JSON Schema files and the example spec in the first version
+        do: Validate every file of the example spec against the schema file for its kind
+        refuted_when: The schema validator reports 1 or more errors
+        checked_by: build
+  - id: P6
+    action: add
+    title: runtime.yaml is a Prodstead add-on
+    proposition: The core format has no runtime.yaml. Check does not ask for it and does not read it. With the add-on prodstead from names.addons, check reads runtime.yaml and applies the same rules as before this spec.
+    reason: runtime.yaml says how Prodstead deploys an app. A builder with another deploy tool has no use for it.
+    cases:
+      - id: P6.1
+        given: An app folder with a valid spec and no runtime.yaml
+        do: Run check on the app folder with no add-on
+        refuted_when: The exit status is not 0, or the output holds the word runtime
+        checked_by: build
+      - id: P6.2
+        given: An app folder with a valid spec and a runtime.yaml that holds a secret value under secrets
+        do: Run check on the app folder with no add-on
+        refuted_when: The exit status is not 0
+        checked_by: build
+      - id: P6.3
+        given: An app folder with a valid spec and a runtime.yaml that holds a secret value under secrets
+        do: Run check on the app folder with the add-on prodstead
+        refuted_when: The exit status is 0
+        checked_by: build

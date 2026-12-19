@@ -1,0 +1,86 @@
+kind: features
+group: start
+title: Starting
+render: checklist
+stores_done: false
+show:
+  - title
+  - proposition
+  - reason
+  - cases
+items:
+  - id: P20
+    action: add
+    title: One command starts a spec that passes
+    proposition: On a machine with Node and no Ruby, the command init writes a spec into an empty folder, and check passes on it with no edit. No command of the tool needs Ruby.
+    reason: A builder who must install a language and copy an example by hand stops before the first claim.
+    cases:
+      - id: P20.1
+        given: An empty folder on a machine with Node 22 and no Ruby
+        do: Run init, then run check on the folder
+        refuted_when: The exit status of init or of check is not 0
+        checked_by: build
+      - id: P20.2
+        given: An empty folder on a machine with Node 22, no Ruby and a network link of 10 megabits per second
+        do: Run init through npx with nothing installed before, then run check, and measure the time from the first command to the end of check
+        refuted_when: The time is over 5 minutes
+        threshold: at most 5 minutes from the first command to a passed check
+        checked_by: build
+      - id: P20.3
+        given: A folder that already holds a spec/ folder
+        do: Run init, then compare every file under spec/ with its copy from before
+        refuted_when: The exit status is 0, or 1 or more files differ
+        checked_by: build
+  - id: P21
+    action: add
+    title: The common coding agents get their commands
+    proposition: The command init writes, for each agent in names.agents, the file that agent reads, with the steps to write a spec, to write a change and to write a script for a case. The steps are the text of the skills in this repo.
+    reason: A builder should not paste a skill into each agent by hand.
+    cases:
+      - id: P21.1
+        given: An empty folder
+        do: Run init, then list the files it wrote
+        refuted_when: The file of 1 or more agents in names.agents is missing
+        checked_by: build
+      - id: P21.2
+        given: An empty folder
+        do: Run init, then read each agent file it wrote
+        refuted_when: An agent file does not name the commands check and verify
+        checked_by: build
+  - id: P22
+    action: add
+    title: A CI step fails a pull request that refutes a case
+    proposition: The repo ships one CI step for GitHub Actions. It runs check, then verify in strict mode with the test results of the job, and writes the report into the job summary.
+    reason: A verdict nobody runs on each change does not stop a stale spec.
+    cases:
+      - id: P22.1
+        given: A repo with the CI step, and a pull request whose test results hold a failed test that names case P1.1
+        do: Let the CI job run
+        refuted_when: The job passes
+        checked_by: build
+      - id: P22.2
+        given: A repo with the CI step, and a pull request that adds a case no test names and no accept file lists
+        do: Let the CI job run
+        refuted_when: The job passes
+        checked_by: build
+      - id: P22.3
+        given: A repo with the CI step, and a pull request in which every case is proven
+        do: Let the CI job run, then read the job summary
+        refuted_when: The job fails, or the summary lacks a line for 1 or more cases
+        checked_by: build
+  - id: P23
+    action: add
+    title: An existing app gets claims and verdicts
+    proposition: The repo holds a skill that writes the core part of a spec from what an existing app does today, and a worked example of it. The example is a small app with tests, the spec the skill produced for it, and the scripts for its cases. Check passes on the example, and verify gives every case a verdict of proven.
+    reason: Most work is on code that already exists. A format that only fits a new app is used once.
+    cases:
+      - id: P23.1
+        given: The worked example of an existing app in this repo
+        do: Run check on the example folder
+        refuted_when: The exit status is not 0
+        checked_by: build
+      - id: P23.2
+        given: The worked example of an existing app in this repo, with the example app running and its test results written
+        do: Run verify in strict mode on the example folder
+        refuted_when: The exit status is not 0, or 1 or more cases have a verdict other than proven
+        checked_by: build

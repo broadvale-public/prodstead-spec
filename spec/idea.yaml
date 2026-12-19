@@ -1,0 +1,115 @@
+kind: idea
+status: draft
+app_id: prodstead-spec
+stage: idea
+base_revision: null
+action: add
+summary: prodstead-spec is a spec format and one tool. The spec states claims that can be proven false, and the tool gives every case a verdict of proven, refuted or not yet checked, with no Prodstead.
+
+problem: >
+  Teams that build with coding agents now write a spec before the code. The
+  spec is prose, so nothing can run it. After the first week the code changes
+  and the spec does not, and nothing fails. A person who must decide whether a
+  change may ship reads the agent's own report, because no tool says which
+  statements of the spec hold for this build. prodstead-spec already writes
+  each statement as a case that can be proven false, but a case gets a verdict
+  only inside Prodstead. Outside Prodstead the format is a way to write, with
+  Ruby to install, five levels to fill and a full file to copy for each change.
+
+who:
+  - id: builder
+    who: A developer or a small team that builds an app with a coding agent, on any stack and any deploy tool.
+    needs: To start in minutes, to write only as much spec as the work needs, and to see which cases hold after each change.
+  - id: agent
+    who: A coding agent such as Claude Code, Codex, Cursor or Grok Build, working for the builder.
+    needs: Plain instructions for writing a spec, a change and a script for a case, and a command whose output says what to fix.
+  - id: reviewer
+    who: A person who decides whether a change may merge or ship.
+    needs: One verdict for each claim on this commit, and a run that fails when a case is refuted or has no check.
+  - id: platform
+    who: A tool that builds and releases apps, such as Prodstead.
+    needs: One command to run and one verdict file to read, with no code of its own inside prodstead-spec.
+
+outcome: >
+  A builder runs one command and gets a spec that passes the check. They write
+  the idea and the features, and may stop there. They may go on to milestones,
+  epics and stories. Every case names who checks it. A build case is proven by
+  a passed test that names its id. A verifier case is proven by a stored
+  script replayed against the running app. A probe case is proven by a stored
+  fact read from a read-only endpoint. One command gives each case and each
+  claim a verdict and writes one verdict file for the commit. A refuted case,
+  a case with no check in strict mode, and a test that names a missing case
+  each fail the run. A change holds only the claims it changes and one command
+  applies it. prodstead-spec is specified in its own format and proves itself
+  with its own tool on every commit.
+
+how_a_claim_is_written: >
+  A claim is a proposition, the reason it is the claim, and one or more cases.
+  A case is a setup (given), an action (do), the one observation that would
+  prove the claim false (refuted_when), and who checks it (checked_by). A case
+  may carry a threshold with a number. Words such as fast or easy are refused.
+  Names are objects a claim points at. A bet is not a claim.
+
+constraints:
+  - prodstead-spec runs with no Prodstead. No command needs Prodstead's code, a Prodstead host or a Prodstead account.
+  - Prodstead follows this repo. This repo never changes to fit Prodstead's code.
+  - A spec has two parts. Part one is research, idea and features. Part two is milestones, epics and stories. A spec may stop after part one. Design files are written later and are optional, as they are today.
+  - The tool is one npm package written in TypeScript. After the validators are ported, no command needs Ruby.
+  - The commands are listed in names.commands. There are no others.
+  - A verdict is one of the three in names.verdicts. A check that did not run is not yet checked. It is never shown as proven.
+  - The verify command calls no model and no host other than the target URL and the probe URL it was given. A model is used only by the person's own agent, to write a script for a case.
+  - A script for a case is a file in the repo under spec/verify/, one for each case, so a person can review it.
+  - A script holds a hash of the text of its case. When the case text changes, the script is stale and the case is not yet checked.
+  - The verify command reads spec/, the test results it was given, the target URL and the probe URL. It does not read app/.
+  - The same spec, the same test results and the same answers from the app give the same verdicts.
+  - The tool sends no usage data to anyone.
+  - runtime.yaml is not part of the core format. It is a Prodstead add-on, checked only when the add-on is asked for.
+  - The format has a version number. A spec states the version it is written in.
+  - A claim id is never used again, also after the claim is removed.
+  - The spec stores no build state. No file says that a claim, a milestone or a story is done.
+  - The skills stay plain markdown that any coding agent can follow.
+  - The licence is MIT.
+
+non_goals:
+  - Writing the app's code from the spec.
+  - Agent roles that hand work to each other.
+  - An editor or an IDE.
+  - A hosted service.
+  - Building, deploying or releasing an app. A platform does that and reads the verdict file.
+  - Checks of security, load or cost. Those are a platform's checks.
+
+bets:
+  - id: B1
+    bet: A builder who starts a spec goes on to get verdicts for it.
+    features: [verify, start]
+    metric: Share of public GitHub repos that hold a spec in this format and also hold a verdict file or the CI step.
+    source: records
+    kill_if: Under 30 percent of those repos hold a verdict file or the CI step, 90 days after the verify command is first released.
+    review_by: "2027-09-30"
+  - id: B2
+    bet: A builder keeps the spec current after the first week, because a stale spec fails the run.
+    features: [verify, change]
+    metric: Share of public GitHub repos with a spec in this format whose spec/ folder has commits in 4 or more separate weeks.
+    source: records
+    kill_if: Under 25 percent of those repos have spec commits in 4 or more separate weeks, 120 days after the change command is first released.
+    review_by: "2027-12-31"
+
+unknowns:
+  - id: bet_numbers
+    question: The kill numbers and review dates of B1 and B2 are defaults nobody gave. Does the owner confirm them?
+  - id: remove_rule
+    question: The default for removing a claim is that its id is retired and never used again, and the numbering keeps the gap. Does the owner confirm it?
+  - id: skills_folder
+    question: The skills are at skills/ at the top of this repo, and the layout rule allows only spec/, app/ and a few files there. Do the skills move under app/, or does the layout rule allow skills/ at the top?
+  - id: research_required
+    question: Research is required in part one today. Should a small app be allowed to start at the idea with no research note?
+  - id: package_name
+    question: What is the name of the npm package and of the command? The default is prodstead-spec for both.
+  - id: node_version
+    question: The lowest Node version is 22 by default. Is that low enough for the builders we want?
+  - id: script_format
+    question: The fields of a script for a case, and the fields of the probe contract, are not written yet. They are written at the design stage.
+  - id: thresholds
+    question: The numbers 5 minutes in the start claim and 1 file in the change claim are defaults nobody gave.
+
+next: features/index.yaml

@@ -13,4 +13,19 @@ them. You do not need Prodstead's code to use them.
 - `skills/import-app/`: how to bring an existing app's code into the layout (`spec/`, `app/`, `runtime.yaml`) on a new
   branch, without rewriting the code.
 
+## Where this project is going
+
+This repo has its own spec, in its own format, in `spec/`. Start at `spec/idea.yaml`, then read the claims in
+`spec/features/`.
+
+- The spec says what prodstead-spec must make true: one tool with no Ruby, a verdict of proven, refuted or not yet
+  checked for every case with no Prodstead, a small file for each change, and a format with a version.
+- The spec does not say what is built. Today only the skills and the Ruby checker below exist. The commands `init`,
+  `verify`, `report` and `change apply` named in the spec are not written yet.
+- A spec has two parts. Part one is research, idea and features. Part two is milestones, epics and stories. A spec may
+  stop after part one, and this repo's own spec does so for now.
+
+Check this repo's own spec with `ruby skills/write-spec/scripts/check_spec.rb .`. It prints `ok`, with warnings that
+`skills/` is at the top and that `app/` and `runtime.yaml` do not exist yet.
+
 The licence is MIT. See `LICENSE`.

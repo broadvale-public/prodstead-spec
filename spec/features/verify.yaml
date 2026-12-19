@@ -1,0 +1,247 @@
+kind: features
+group: verify
+title: Verdicts for every case
+render: checklist
+stores_done: false
+show:
+  - title
+  - proposition
+  - reason
+  - cases
+items:
+  - id: P7
+    action: add
+    title: A build case gets its verdict from the test results
+    proposition: For a case checked by build, verify reads the test result files it was given, in a format from names.test_results. The verdict follows names.checkers for build. A test names a case by holding the case id in its name. The language of the tests does not matter.
+    reason: A team already has tests. Naming a case in a test is the smallest step that ties the spec to the code.
+    cases:
+      - id: P7.1
+        given: A spec with the build case P1.1, and a JUnit XML file in which 1 passed test has P1.1 in its name
+        do: Run verify with that file, then read the verdict file
+        refuted_when: The verdict of P1.1 is not proven
+        checked_by: build
+      - id: P7.2
+        given: A spec with the build case P1.1, and a JUnit XML file in which 2 tests have P1.1 in their names, 1 passed and 1 failed
+        do: Run verify with that file, then read the verdict file
+        refuted_when: The verdict of P1.1 is not refuted
+        checked_by: build
+      - id: P7.3
+        given: A spec with the build case P1.1, and a JUnit XML file in which no test has P1.1 in its name
+        do: Run verify with that file, then read the verdict file
+        refuted_when: The verdict of P1.1 is not the words not yet checked
+        checked_by: build
+      - id: P7.4
+        given: A spec with the build case P1.1, and a TAP file in which 1 passed test has P1.1 in its name
+        do: Run verify with that file, then read the verdict file
+        refuted_when: The verdict of P1.1 is not proven
+        checked_by: build
+      - id: P7.5
+        given: A spec with the build cases P1.1 and P1.10, and a JUnit XML file in which 1 passed test has P1.10 in its name and no test names P1.1
+        do: Run verify with that file, then read the verdict file
+        refuted_when: The verdict of P1.1 is proven
+        checked_by: build
+  - id: P8
+    action: add
+    title: A test that names a missing case fails the run
+    proposition: When a test result names a case id that is not in the spec, verify lists the test and the id and exits with status 1.
+    reason: When a claim is removed or renumbered and its tests stay, the tests prove nothing and nobody sees it.
+    cases:
+      - id: P8.1
+        given: A spec whose last claim is P5, and a JUnit XML file in which 1 passed test has P9.1 in its name
+        do: Run verify with that file
+        refuted_when: The exit status is 0, or the output does not name P9.1
+        checked_by: build
+  - id: P9
+    action: add
+    title: A verifier case is a stored script replayed against the running app
+    proposition: For a case checked by verifier, verify reads the script for that case under spec/verify/ and replays it against the target URL. A script is of a kind in names.script_kinds and ends in one assertion taken from refuted_when. The verdict follows names.checkers for verifier. A case with no script is not yet checked. Replaying calls no model.
+    reason: A test built from the case text and kept as a file can be reviewed by a person and gives the same answer each time.
+    cases:
+      - id: P9.1
+        given: A spec with the verifier case P2.1, an http script for it, and a local test server whose answer holds the observation of P2.1
+        do: Run verify with the URL of the test server, then read the verdict file
+        refuted_when: The verdict of P2.1 is not refuted
+        checked_by: build
+      - id: P9.2
+        given: A spec with the verifier case P2.1, an http script for it, and a local test server whose answer does not hold the observation of P2.1
+        do: Run verify with the URL of the test server, then read the verdict file
+        refuted_when: The verdict of P2.1 is not proven
+        checked_by: build
+      - id: P9.3
+        given: A spec with the verifier case P2.1, a browser script for it, and a local test server whose page shows the observation of P2.1
+        do: Run verify with the URL of the test server, then read the verdict file
+        refuted_when: The verdict of P2.1 is not refuted
+        checked_by: build
+      - id: P9.4
+        given: A spec with the verifier case P2.1 and no script for it
+        do: Run verify with the URL of a local test server, then read the verdict file
+        refuted_when: The verdict of P2.1 is not the words not yet checked
+        checked_by: build
+      - id: P9.5
+        given: A spec with the verifier case P2.1, an http script for it, and a target URL that refuses every connection
+        do: Run verify with that URL, then read the verdict file
+        refuted_when: The verdict of P2.1 is proven or refuted
+        checked_by: build
+      - id: P9.6
+        given: A spec with 3 verifier cases and their scripts, a local test server, and a proxy that records every outbound request
+        do: Run verify with the URL of the test server
+        refuted_when: The proxy recorded a request to a host other than the test server
+        checked_by: build
+  - id: P10
+    action: add
+    title: A script goes stale when its case changes
+    proposition: A script holds a hash of the given, do, refuted_when and checked_by of its case. When the hash does not match the case in the spec, verify does not replay the script, and the case is not yet checked. The output names the case and says the script is stale.
+    reason: A script written for an older sentence proves the older sentence, not the claim as it is now.
+    cases:
+      - id: P10.1
+        given: A spec with the verifier case P2.1, and a script for it whose hash is of an earlier refuted_when
+        do: Run verify with the URL of a local test server, then read the verdict file
+        refuted_when: The verdict of P2.1 is proven or refuted
+        checked_by: build
+      - id: P10.2
+        given: A spec with the verifier case P2.1, and a script for it whose hash is of an earlier refuted_when
+        do: Run verify with the URL of a local test server, then read the requests the test server received
+        refuted_when: The test server received 1 or more requests for P2.1
+        checked_by: build
+  - id: P11
+    action: add
+    title: Verify does not read the code
+    proposition: Verify reads only what the idea's constraints list, which is spec/, the test result files, the target URL and the probe URL. It opens no file under app/.
+    reason: A check that can read the code can pass because of how the code looks, not because of what the app does.
+    cases:
+      - id: P11.1
+        given: An app folder with a valid spec, scripts and test results, in which the app/ folder cannot be read by the user that runs the tool
+        do: Run verify with a local test server
+        refuted_when: The exit status is not 0, or the output holds a file read error
+        checked_by: build
+      - id: P11.2
+        given: An app folder with a valid spec, scripts and test results, run under a tracer that lists every file the tool opens
+        do: Run verify with a local test server
+        refuted_when: The tracer lists 1 or more files under app/
+        checked_by: build
+  - id: P12
+    action: add
+    title: A probe case reads stored facts from a read-only endpoint
+    proposition: For a case checked by probe, verify replays a script of the kind probe against the probe URL. The probe contract is published in this repo. It has GET requests only, one for each kind of evidence in names.cases.evidence that the probe offers, and a token in a header. The verdict follows names.checkers for probe. Any app or platform may serve the contract. With no probe URL, a probe case is not yet checked.
+    reason: Some facts, such as an audit row, cannot be seen through the app's pages. Any platform must be able to offer them the same way.
+    cases:
+      - id: P12.1
+        given: A spec with the probe case P3.1, a probe script for it, and a test probe server whose audit rows hold the observation of P3.1
+        do: Run verify with the URL of the test probe server, then read the verdict file
+        refuted_when: The verdict of P3.1 is not refuted
+        checked_by: build
+      - id: P12.2
+        given: A spec with the probe case P3.1, a probe script for it, and a test probe server whose audit rows do not hold the observation of P3.1
+        do: Run verify with the URL of the test probe server, then read the verdict file
+        refuted_when: The verdict of P3.1 is not proven
+        checked_by: build
+      - id: P12.3
+        given: A spec with 3 probe cases and their scripts, and a test probe server that records every request
+        do: Run verify with the URL of the test probe server
+        refuted_when: The server recorded a request with a method other than GET
+        checked_by: build
+      - id: P12.4
+        given: A spec with the probe case P3.1 and a probe script for it
+        do: Run verify with no probe URL, then read the verdict file
+        refuted_when: The verdict of P3.1 is not the words not yet checked
+        checked_by: build
+      - id: P12.5
+        given: A spec with the probe case P3.1, a probe script for it, and a probe token given to verify
+        do: Run verify with the URL of a test probe server, then read the output and the verdict file
+        refuted_when: The output or the verdict file holds the token
+        checked_by: build
+  - id: P13
+    action: add
+    title: One verdict file for each run
+    proposition: Verify writes the file in names.verdict_file, with what that entry says it holds. A claim gets its verdict from its cases by the rule in names.claim_verdict. Every case of the spec has a row, also a case that was not checked.
+    reason: A reviewer and a platform need one place to read, tied to one commit.
+    cases:
+      - id: P13.1
+        given: A git repo at one commit with a valid spec and test results
+        do: Run verify with a target URL, then read the verdict file
+        refuted_when: The file lacks the commit id, the target URL or the format version
+        checked_by: build
+      - id: P13.2
+        given: A spec with 26 claims and 80 cases, and test results that name 10 of the cases
+        do: Run verify, then count the rows of the verdict file
+        refuted_when: The file does not hold 80 case rows and 26 claim rows
+        checked_by: build
+      - id: P13.3
+        given: A spec with claim P1 that has 3 cases, of which 2 are proven and 1 is refuted
+        do: Run verify, then read the claim row of P1
+        refuted_when: The verdict of P1 is not refuted
+        checked_by: build
+      - id: P13.4
+        given: A spec with claim P1 that has 3 cases, of which 2 are proven and 1 has no check
+        do: Run verify, then read the claim row of P1
+        refuted_when: The verdict of P1 is proven
+        checked_by: build
+  - id: P14
+    action: add
+    title: A refuted case fails the run, and strict mode fails a case with no check
+    proposition: Verify exits with the status that names.exit_status gives. A refuted case always fails the run. With the flag in names.strict, a case that is not yet checked also fails the run, unless the accept file names it as names.strict says.
+    reason: A person approves what was not checked by name. A tool must not pass over it without saying so.
+    cases:
+      - id: P14.1
+        given: A spec and test results in which 1 case is refuted and every other case is proven
+        do: Run verify
+        refuted_when: The exit status is 0
+        checked_by: build
+      - id: P14.2
+        given: A spec and test results in which every case is proven but P1.2, which no test names
+        do: Run verify with no flag
+        refuted_when: The exit status is not 0
+        checked_by: build
+      - id: P14.3
+        given: A spec and test results in which every case is proven but P1.2, which no test names, and no accept file
+        do: Run verify in strict mode
+        refuted_when: The exit status is 0, or the output does not name P1.2
+        checked_by: build
+      - id: P14.4
+        given: A spec and test results in which every case is proven but P1.2, which no test names, and an accept file that names P1.2 with a person and a reason
+        do: Run verify in strict mode
+        refuted_when: The exit status is not 0
+        checked_by: build
+      - id: P14.5
+        given: A spec and test results in which P1.2 is refuted, and an accept file that names P1.2 with a person and a reason
+        do: Run verify in strict mode
+        refuted_when: The exit status is 0
+        checked_by: build
+      - id: P14.6
+        given: An accept file that names P1.2 with no person
+        do: Run verify in strict mode
+        refuted_when: The exit status is 0
+        checked_by: build
+  - id: P15
+    action: add
+    title: The same inputs give the same verdicts
+    proposition: Two runs of verify with the same spec, the same test result files and the same answers from the target and the probe write the same verdict for every case and every claim.
+    reason: A verdict that changes with no change in the app cannot be the reason to stop or allow a release.
+    cases:
+      - id: P15.1
+        given: A spec with build, verifier and probe cases, fixed test results, and test servers that give fixed answers
+        do: Run verify 20 times, and compare the case rows and claim rows of the 20 verdict files
+        refuted_when: 1 or more rows differ between two runs
+        threshold: 0 rows differ over 20 runs
+        checked_by: build
+  - id: P16
+    action: add
+    title: The report shows every claim and case with its verdict
+    proposition: The command report reads the verdict file and prints one line for each claim and each case, with its id, title, checker and verdict. Refuted rows come first, then rows that are not yet checked, then proven rows. It prints text, or markdown when asked. It reads no other input and changes no file.
+    reason: A reviewer reads what failed first, and a pull request needs the same list as a comment.
+    cases:
+      - id: P16.1
+        given: A verdict file with 80 case rows and 26 claim rows
+        do: Run report and count its lines that start with a claim id or a case id
+        refuted_when: The count is not 106
+        checked_by: build
+      - id: P16.2
+        given: A verdict file in which P4.2 is refuted, P1.1 is not yet checked and every other case is proven
+        do: Run report and read the order of the case lines
+        refuted_when: The line of P4.2 is not the first case line, or the line of P1.1 is not the second
+        checked_by: build
+      - id: P16.3
+        given: A verdict file and the list of files in the folder
+        do: Run report as markdown, then list the files in the folder again
+        refuted_when: A file was added or changed
+        checked_by: build

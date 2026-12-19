@@ -86,6 +86,11 @@ app's design is in `spec/design/`.
 
 ## The order of work
 
+A spec has two parts. Part one is research, idea and features: what the app must make true. Part two is milestones,
+epics and stories: the order of delivery. You may stop after part one. Write part two when the owner wants a delivery
+plan. `check_spec.rb` checks part two only when `spec/milestones/` exists. When you stop after part one,
+`features/plan.yaml` still exists and still points at `../milestones/index.yaml`.
+
 Write the stages in this order. Each one reads the one before it.
 
 1. **Research** (`research/note.md`). Record only what you opened, with a URL or file path. These headings, exactly:
@@ -240,8 +245,8 @@ From anywhere, with Ruby installed (macOS has it):
 ruby <this skill>/scripts/check_spec.rb <app folder>
 ```
 
-It copies the spec to a temp folder (never edits it), runs research, idea, features, milestones, epics and stories, and runs
-design, architecture and ui when those files exist. It also checks `runtime.yaml` and warns about extra files at the app's
+It copies the spec to a temp folder (never edits it), runs research, idea and features, runs milestones, epics and stories
+when `spec/milestones/` exists, and runs design, architecture and ui when those files exist. It also checks `runtime.yaml` and warns about extra files at the app's
 top. It prints `ok` and exits 0, or prints one `error:` line per problem and exits 1. Fix every error; warnings are advice.
 
 The validators in `validators/` are the only copy. Prodstead runs these same files (see `validators/README.md`). To use

@@ -1,0 +1,64 @@
+kind: features
+group: self
+title: prodstead-spec proves itself
+render: checklist
+stores_done: false
+show:
+  - title
+  - proposition
+  - reason
+  - cases
+items:
+  - id: P24
+    action: add
+    title: prodstead-spec has its own spec and its own verdicts
+    proposition: This repo is an app in its own format, with spec/ at its top. On every commit to main, check passes on the repo, and verify in strict mode passes with the repo's own test results.
+    reason: A tool that asks others for proof and gives none for itself is not believed.
+    cases:
+      - id: P24.1
+        given: The repo at the newest commit on main
+        do: Run check on the top of the repo
+        refuted_when: The exit status is not 0
+        checked_by: build
+      - id: P24.2
+        given: The repo at the newest commit on main, with its test results written
+        do: Run verify in strict mode on the top of the repo
+        refuted_when: The exit status is not 0
+        checked_by: build
+      - id: P24.3
+        given: The repo at the newest commit on main
+        do: Read the result of the CI job for that commit
+        refuted_when: The CI job did not run check and verify, or the job failed
+        checked_by: build
+  - id: P25
+    action: add
+    title: Every rule of check has a test
+    proposition: Each error that check can report has 1 or more tests that make check report it, and 1 or more tests in which a valid spec passes with no error.
+    reason: A rule with no test changes without anyone seeing it, and every spec written against it changes meaning.
+    cases:
+      - id: P25.1
+        given: The list of error messages in the source of check
+        do: Search the test results for each message
+        refuted_when: 1 or more messages appear in no passed test
+        checked_by: build
+      - id: P25.2
+        given: The notice-board example and the worked example of an existing app
+        do: Run check on each
+        refuted_when: The exit status of either run is not 0
+        checked_by: build
+  - id: P26
+    action: add
+    title: Every command runs with no Prodstead
+    proposition: The commands in names.commands run on a machine that has no Prodstead code and cannot reach any Prodstead host. The tool sends no usage data. The only hosts verify contacts are the target URL and the probe URL it was given.
+    reason: A builder with another deploy tool must get the whole value, and a platform must be able to run the tool in a closed network.
+    cases:
+      - id: P26.1
+        given: A machine with Node 22, this package, the notice-board example and no network
+        do: Run check, verify with a test result file, report, and change apply with a valid change
+        refuted_when: The exit status of 1 or more commands is not 0
+        checked_by: build
+      - id: P26.2
+        given: A machine with this package and a proxy that records every outbound request
+        do: Run init, check, verify with a test result file, report, and change apply
+        refuted_when: The proxy recorded 1 or more requests
+        checked_by: build

@@ -1,0 +1,80 @@
+kind: features
+group: change
+title: Changing a spec
+render: checklist
+stores_done: false
+show:
+  - title
+  - proposition
+  - reason
+  - cases
+items:
+  - id: P17
+    action: add
+    title: A change holds only the claims it changes
+    proposition: A change is the folder in names.change.folder. It holds what names.change.holds says. A claim the change does not list stays as it is. Check with a change reads the live spec with the change laid over it.
+    reason: A full copy of every file hides what changed and makes two changes collide.
+    cases:
+      - id: P17.1
+        given: A live spec with 5 claims, and a change whose file lists claim P2 with a new proposition and nothing else
+        do: Run check on the app folder with that change
+        refuted_when: The exit status is not 0
+        checked_by: build
+      - id: P17.2
+        given: A live spec with 5 claims, and a change to claim P2
+        do: Count the files in the change folder
+        refuted_when: The folder holds more than 1 file beside change.yaml
+        threshold: at most 1 file beside change.yaml
+        checked_by: build
+      - id: P17.3
+        given: A live spec with 5 claims, and a change whose file lists claim P2 with an empty cases list
+        do: Run check on the app folder with that change
+        refuted_when: The exit status is 0
+        checked_by: build
+  - id: P18
+    action: add
+    title: One command applies a change, or changes nothing
+    proposition: The command change apply runs check on the live spec with the change laid over it. When check passes it writes the changed claims into the live files, copies the text they replaced to spec/archive/ under the next version, and marks the change applied. When check fails it writes nothing.
+    reason: A change applied by hand is applied differently each time.
+    cases:
+      - id: P18.1
+        given: A live spec with 5 claims, and a valid change to the proposition of claim P2
+        do: Run change apply, then read the live features
+        refuted_when: Claim P2 does not hold the new proposition, or the text of P1, P3, P4 or P5 differs from before
+        checked_by: build
+      - id: P18.2
+        given: A live spec with 5 claims, and a valid change to the proposition of claim P2
+        do: Run change apply, then read spec/archive/
+        refuted_when: The archive does not hold the proposition P2 had before the change
+        checked_by: build
+      - id: P18.3
+        given: A live spec with 5 claims, and a change that gives claim P2 an empty cases list
+        do: Run change apply, then compare every file under spec/ outside the change folder with its copy from before
+        refuted_when: The exit status is 0, or 1 or more files differ
+        checked_by: build
+      - id: P18.4
+        given: A change that was applied
+        do: Run change apply on it again
+        refuted_when: The exit status is 0
+        checked_by: build
+  - id: P19
+    action: add
+    title: A removed claim keeps its id
+    proposition: A change may remove a claim with the action remove. After it is applied the claim is not in the live features, its text is in the archive, and its id is retired as names.change.removed_claim says. Check passes with the gap in the numbers. Check refuses a claim that uses a retired id.
+    reason: An id that comes back with a new meaning makes old verdicts, tests and scripts point at the wrong claim.
+    cases:
+      - id: P19.1
+        given: A live spec with claims P1 to P5, and an applied change that removes P3
+        do: Run check on the app folder
+        refuted_when: The exit status is not 0
+        checked_by: build
+      - id: P19.2
+        given: A live spec with claims P1 to P5, an applied change that removes P3, and a new change that adds a claim with the id P3
+        do: Run check on the app folder with the new change
+        refuted_when: The exit status is 0
+        checked_by: build
+      - id: P19.3
+        given: A live spec with claims P1 to P5, an applied change that removes P3, and a test result in which a test names P3.1
+        do: Run verify
+        refuted_when: The exit status is 0
+        checked_by: build

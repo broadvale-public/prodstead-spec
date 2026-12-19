@@ -1,0 +1,177 @@
+kind: names
+render: false
+note: Objects the checklist points at. Not checklist rows. names.cases and names.bets are the house lists; copy them as they are.
+names:
+  parts:
+    - id: core
+      holds: [research, idea, features]
+      required: true
+    - id: delivery
+      holds: [milestones, epics, stories]
+      required: false
+      present_when: The folder spec/milestones/ exists.
+    - id: design
+      holds: [design, architecture, ui]
+      required: false
+      present_when: The file for that stage exists under spec/design/.
+  commands:
+    - id: init
+      does: Writes a spec that passes check into an empty folder, and the command files for the agents in names.agents.
+    - id: check
+      does: Validates the spec, or the spec with one change laid over it. It only reads.
+    - id: verify
+      does: Gives every case a verdict and writes the verdict file. It only reads the spec.
+    - id: report
+      does: Prints the verdict file as text or as markdown.
+    - id: change apply
+      does: Applies one change to the live spec after check passes, and archives what it replaced.
+  verdicts:
+    - id: proven
+      means: The check ran and did not see the observation in refuted_when.
+    - id: refuted
+      means: The check ran and saw the observation in refuted_when.
+    - id: not yet checked
+      means: No check ran for this case on this commit.
+  claim_verdict: A claim is refuted when any of its cases is refuted. It is proven when every case is proven. Otherwise it is not yet checked.
+  checkers:
+    - id: build
+      reads: Test result files in a format from names.test_results.
+      proven_when: Every test that names the case id passed, and at least one test names it.
+      refuted_when: A test that names the case id failed.
+    - id: verifier
+      reads: The script for the case under spec/verify/, and the target URL.
+      proven_when: The replayed script did not see the observation.
+      refuted_when: The replayed script saw the observation.
+    - id: probe
+      reads: The script for the case under spec/verify/, and the probe URL.
+      proven_when: The stored facts do not hold the observation.
+      refuted_when: The stored facts hold the observation.
+  test_results:
+    - id: junit
+      what: JUnit XML, the file most test runners can write.
+    - id: tap
+      what: TAP version 13 or 14 text.
+  script_kinds:
+    - id: http
+      what: A list of HTTP requests and one assertion on the last response.
+    - id: browser
+      what: A list of browser steps and one assertion on the page.
+    - id: probe
+      what: One read of the probe and one assertion on the facts it returns.
+  verdict_file:
+    path: .prodstead/verdicts.json
+    holds: The format version, the commit id, the target URL, the probe URL, one row for each case with its claim id, checker and verdict, and one row for each claim with its verdict.
+  strict:
+    flag: --strict
+    accept_file: spec/verify/accepted.yaml
+    rule: In strict mode a case that is not yet checked fails the run, unless accept_file names its case id with the name of the person who accepted it and a reason.
+  exit_status:
+    - status: 0
+      when: The command did what it was asked and nothing failed.
+    - status: 1
+      when: The spec is not valid, a case is refuted, a strict run has a case that is not yet checked and not accepted, or a test names a case id that is not in the spec.
+    - status: 2
+      when: The command was called with arguments it does not know.
+  agents:
+    - id: claude-code
+      file: .claude/commands/
+    - id: codex
+      file: AGENTS.md
+    - id: cursor
+      file: .cursor/rules/
+  format:
+    version_key: format
+    first_version: prodstead-spec/2
+    before: The format before this spec had no version key. The tool reads it as prodstead-spec/1.
+    removed_fields: [render, stores_done, show]
+    built_in_lists: [names.cases.checked_by, names.cases.vague_words, names.bets.sources]
+  addons:
+    - id: prodstead
+      adds: runtime.yaml at the top of the app folder, and its checks.
+  change:
+    folder: spec/changes/<id>/
+    holds: change.yaml and one file that lists only the claims the change adds, changes or removes.
+    actions: [add, change, remove]
+    removed_claim: Its id is retired. The id is never used again and the numbering keeps the gap.
+  cases:
+    fields:
+      - id
+      - given
+      - do
+      - refuted_when
+      - threshold (optional, holds a number)
+      - checked_by
+    id: The claim id, a dot, and the case number from 1, such as P1.2.
+    rule: One case states one refutation. A claim is refuted when any case is refuted.
+    checked_by:
+      - verifier
+      - probe
+      - build
+    checked_by_means:
+      verifier: The Verifier reads the observation through the UAT URL or its API.
+      probe: The Verifier reads the observation from the evidence probe.
+      build: A test in the build reads the observation from the code, the repo, or the image, and names the case id.
+    vague_words:
+      - fast
+      - faster
+      - slow
+      - slower
+      - quick
+      - quickly
+      - easy
+      - easily
+      - simple
+      - clear
+      - clearly
+      - proper
+      - properly
+      - correct
+      - correctly
+      - reasonable
+      - appropriate
+      - good
+      - bad
+      - nice
+      - intuitive
+      - seamless
+      - robust
+      - efficient
+      - smooth
+      - soon
+      - user-friendly
+    evidence:
+      - id: audit
+        holds: Audit rows of the app.
+      - id: telemetry
+        holds: Spans, metrics, and log records the app sent from the environment under test.
+      - id: records
+        holds: Prodstead's records about the app, such as changes, artifacts, builds, reports, releases, resources, tasks, and setting values. No secret value.
+      - id: git_refs
+        holds: Branch names, commit ids, tags, pull request text, and the paths a commit changed. Never file content.
+      - id: app_data
+        holds: Rows of the app's declared data stores in the environment under test, read-only.
+      - id: outbound
+        holds: The host and path of each outbound call the app or the Harness made in the environment under test.
+    probe: Read-only. One app and one environment for each Verifier run. Secret material is stripped. Every call is audited.
+  bets:
+    lives_in: idea.yaml, key bets
+    fields:
+      - id
+      - bet
+      - features
+      - metric
+      - source
+      - kill_if
+      - review_by
+    id: B and a number from 1.
+    sources:
+      - records
+      - telemetry
+      - analytics
+      - audit
+    verdicts:
+      - not yet due
+      - holding
+      - missed
+      - not measured
+    blocks: While a bet is missed, a change that touches a feature group it covers cannot be approved. A change marked as a security fix is allowed and the release record names the bet.
