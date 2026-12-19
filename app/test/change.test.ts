@@ -1,4 +1,5 @@
 import assert from "node:assert/strict";
+import { applyChange } from "../src/change/apply.js";
 import { mkdtempSync, readdirSync, readFileSync, rmSync, statSync, writeFileSync } from "node:fs";
 import { tmpdir } from "node:os";
 import path from "node:path";
@@ -294,6 +295,34 @@ test("P19.3 verify rejects a test that names case P3.1 of a retired claim", () =
     assert.match(cli.err, /P3\.1/);
   } finally {
     rmSync(dir, { recursive: true, force: true });
+  }
+});
+
+test("applyChange and the change apply command leave the same files", () => {
+  const left = mkdtempSync(path.join(tmpdir(), "prodstead-spec-fn-"));
+  const right = mkdtempSync(path.join(tmpdir(), "prodstead-spec-fn-"));
+  try {
+    const claims = [
+      "items:",
+      "  - id: P2",
+      "    action: change",
+      "    group: app",
+      claimBody("P2", "The sample page shows the new word.", oneCase("P2.1", "The page hides word 2")),
+      "",
+    ].join("\n");
+    writeV2App(left, fiveClaims());
+    writeV2App(right, fiveClaims());
+    writeChange(left, "edit-p2", claims);
+    writeChange(right, "edit-p2", claims);
+    const cli = runCli(["change", "apply", "edit-p2", left], left);
+    assert.equal(cli.code, 0, cli.err);
+    const called = applyChange(right, "edit-p2");
+    assert.deepEqual(called.errors, []);
+    assert.equal(called.archive, "v001");
+    assert.deepEqual(snapshotSpec(path.join(left, "spec")), snapshotSpec(path.join(right, "spec")));
+  } finally {
+    rmSync(left, { recursive: true, force: true });
+    rmSync(right, { recursive: true, force: true });
   }
 });
 

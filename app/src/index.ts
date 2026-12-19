@@ -1,3 +1,4 @@
+export { applyChange, type ApplyResult } from "./change/apply.js";
 export { cases, caseHash, caseIdsIn, readSpec } from "./cases.js";
 export { checkDocument } from "./check/document.js";
 export { check, type CheckResult } from "./check/run.js";

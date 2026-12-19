@@ -154,8 +154,8 @@ test("P27.5 a strict TypeScript project imports the library", () => {
     let rel = path.relative(dir, target).replaceAll("\\", "/");
     if (!rel.startsWith(".")) rel = `./${rel}`;
     writeFileSync(path.join(dir, "package.json"), "{ \"type\": \"module\" }\n");
-    writeFileSync(path.join(dir, "probe.ts"), `import { check, checkDocument, cases, verify, verdictFile, claimVerdict, report } from ${JSON.stringify(rel)};
-export const api = { check, checkDocument, cases, verify, verdictFile, claimVerdict, report };
+    writeFileSync(path.join(dir, "probe.ts"), `import { check, checkDocument, cases, verify, verdictFile, claimVerdict, report, applyChange } from ${JSON.stringify(rel)};
+export const api = { check, checkDocument, cases, verify, verdictFile, claimVerdict, report, applyChange };
 `);
     writeFileSync(path.join(dir, "tsconfig.json"), JSON.stringify({
       compilerOptions: {
