@@ -1,0 +1,37 @@
+kind: features
+group: pantry
+title: Pantry list
+items:
+  - id: P1
+    action: add
+    title: The list shows an added item
+    proposition: An item a member adds is shown on the list.
+    reason: The household needs to see what to buy.
+    cases:
+      - id: P1.1
+        given: The list has no oats
+        do: Member Ada adds oats
+        refuted_when: The list does not show oats
+        checked_by: build
+  - id: P2
+    action: add
+    title: The list hides a bought item
+    proposition: An item a member marks bought is not shown on the list.
+    reason: A bought item is no longer needed.
+    cases:
+      - id: P2.1
+        given: The list shows oats
+        do: Member Ada marks oats bought
+        refuted_when: The list shows oats
+        checked_by: build
+  - id: P3
+    action: add
+    title: The same item stays one row
+    proposition: Adding the same item again within 1 day leaves one row.
+    reason: The source said soon. 1 day stands in for that word.
+    cases:
+      - id: P3.1
+        given: The list has no oats
+        do: Member Ada adds oats twice within 1 day
+        refuted_when: The list shows 2 rows for oats within 1 day
+        checked_by: build

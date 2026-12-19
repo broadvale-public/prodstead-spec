@@ -8,7 +8,13 @@ export const SECTION_END = "<!-- prodstead-spec:end -->";
 
 const WINDSURF_MAX = 12000;
 
-const SKILL_FILES = ["build-story/SKILL.md", "write-spec/SKILL.md", "write-script/SKILL.md", "write-tests/SKILL.md"];
+const SKILL_FILES = [
+  "build-story/SKILL.md",
+  "import-spec/SKILL.md",
+  "write-spec/SKILL.md",
+  "write-script/SKILL.md",
+  "write-tests/SKILL.md",
+];
 
 type Kind = "md" | "cursor" | "toml" | "copilot" | "windsurf";
 
@@ -116,6 +122,7 @@ function windsurfSteps(): string {
     "3. Write a change as spec/changes/<id>/ with change.yaml and claims.yaml. Run prodstead-spec check --change <id>, then prodstead-spec change apply <id>.",
     "4. Write a verifier script with skills/write-script/SKILL.md, then run prodstead-spec verify.",
     "5. Fill a pending test with the command tests. The steps are in skills/write-tests/SKILL.md.",
+    "6. Import an OpenSpec or a Spec Kit spec with skills/import-spec/SKILL.md.",
     "",
   ].join("\n");
 }
@@ -136,6 +143,7 @@ function header(): string[] {
     "Write a spec and a change with skills/write-spec/SKILL.md.",
     "Write a script with skills/write-script/SKILL.md.",
     "Fill a pending test with the command tests. The steps are in skills/write-tests/SKILL.md.",
+    "Import an OpenSpec or a Spec Kit spec with skills/import-spec/SKILL.md.",
   ];
 }
 

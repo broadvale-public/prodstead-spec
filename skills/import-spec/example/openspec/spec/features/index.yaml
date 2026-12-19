@@ -1,0 +1,6 @@
+kind: features
+order:
+  - file: shelf.yaml
+    id: shelf
+    title: Shelf
+    items: 5

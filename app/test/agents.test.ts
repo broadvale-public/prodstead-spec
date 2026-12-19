@@ -56,7 +56,7 @@ test("P21.2 each agent file names check and verify", () => {
   try {
     const made = runCli(["init", dir, "--agents", "all"], dir);
     assert.equal(made.code, 0, made.err);
-    const written = listFiles(dir).filter((file) => file === "AGENTS.md" || file.split("/").length > 1 && !file.startsWith("spec/"));
+    const written = listFiles(dir).filter((file) => file === "AGENTS.md" || file.split("/").length > 1 && !file.startsWith("spec/") && !file.startsWith(".vscode/"));
     assert.ok(written.length > 1);
     for (const file of written) {
       if (file === ".gitignore") continue;

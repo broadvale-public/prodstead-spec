@@ -1,0 +1,13 @@
+rows:
+  - source: openspec/specs/shelf/spec.md
+    requirement: "### Requirement: Show books that are in"
+    claims: [P1]
+  - source: openspec/specs/shelf/spec.md
+    requirement: "### Requirement: Borrow a book"
+    claims: [P2, P3]
+  - source: openspec/specs/shelf/spec.md
+    requirement: "### Requirement: Mark a loan late"
+    claims: [P4]
+  - source: openspec/changes/renew-loan/specs/shelf/spec.md
+    requirement: "### Requirement: Renew a loan"
+    claims: [P5]

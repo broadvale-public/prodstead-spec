@@ -1,0 +1,25 @@
+kind: idea
+format: prodstead-spec/2
+problem: A household cannot see which food to buy, or tell a bought item from one still needed.
+who:
+  - id: member
+    who: A member of the household.
+    needs: To add an item and to hide it after it is bought.
+outcome: The list shows an added item, hides a bought item, and keeps one row for the same item.
+how_a_claim_is_written: A claim has cases with given, do and refuted_when. refuted_when is the opposite of the source scenario.
+constraints:
+  - One shared list.
+non_goals:
+  - Accounts and sign-in.
+bets:
+  - id: B1
+    bet: Members add items to the shared list.
+    features: [pantry]
+    metric: Items added in 30 days.
+    source: records
+    kill_if: Under 5 items added in 30 days.
+    review_by: "2027-06-30"
+unknowns:
+  - id: duplicate-window
+    question: The source said soon. This spec uses 1 day and 2 rows. Are those the right numbers?
+next: features/index.yaml

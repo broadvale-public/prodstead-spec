@@ -1,0 +1,10 @@
+rows:
+  - source: specs/001-pantry-list/spec.md
+    requirement: "- **FR-001**: System MUST show an item on the list after a member adds it"
+    claims: [P1]
+  - source: specs/001-pantry-list/spec.md
+    requirement: "- **FR-002**: System MUST hide an item after a member marks it bought"
+    claims: [P2]
+  - source: specs/001-pantry-list/spec.md
+    requirement: "- **FR-003**: System MUST keep only one row when a member adds the same item again soon"
+    claims: [P3]

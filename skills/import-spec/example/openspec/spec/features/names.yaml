@@ -1,0 +1,8 @@
+kind: names
+names:
+  roles:
+    - id: member
+      may: Open the shelf, borrow a book, and renew a loan.
+  books:
+    - id: atlas
+      title: Atlas

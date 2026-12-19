@@ -1,0 +1,25 @@
+kind: idea
+format: prodstead-spec/2
+problem: A member cannot see which books are in, or keep a loan for a set number of days.
+who:
+  - id: member
+    who: A member of the library.
+    needs: To see a book that is in, borrow it, and renew it.
+outcome: The shelf lists books that are in, a loan names the member, and a late loan is marked after 14 days.
+how_a_claim_is_written: A claim has cases with given, do and refuted_when. refuted_when is the opposite of the source scenario.
+constraints:
+  - One shelf for one library.
+non_goals:
+  - Selling books.
+bets:
+  - id: B1
+    bet: Members borrow from the shelf on their own.
+    features: [shelf]
+    metric: Loans recorded in 30 days.
+    source: records
+    kill_if: Under 10 loans in 30 days.
+    review_by: "2027-06-30"
+unknowns:
+  - id: late-days
+    question: The source said soon. This spec uses 14 days. Is 14 the right number?
+next: features/index.yaml

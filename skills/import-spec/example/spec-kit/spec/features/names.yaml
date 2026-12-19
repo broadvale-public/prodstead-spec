@@ -1,0 +1,8 @@
+kind: names
+names:
+  roles:
+    - id: member
+      may: Add an item and mark it bought.
+  items:
+    - id: oats
+      title: oats

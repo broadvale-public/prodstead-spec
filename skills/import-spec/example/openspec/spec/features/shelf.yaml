@@ -1,0 +1,59 @@
+kind: features
+group: shelf
+title: Shelf
+items:
+  - id: P1
+    action: add
+    title: The shelf lists a book that is not on loan
+    proposition: A book that is not on loan is listed on the shelf.
+    reason: A member needs to see what can be borrowed.
+    cases:
+      - id: P1.1
+        given: The book Atlas is not on loan
+        do: A member opens the shelf
+        refuted_when: The shelf does not list Atlas
+        checked_by: build
+  - id: P2
+    action: add
+    title: A borrowed book leaves the shelf
+    proposition: When a member borrows a book, the shelf no longer lists it.
+    reason: The borrow requirement states this behavior on its own.
+    cases:
+      - id: P2.1
+        given: The book Atlas is not on loan
+        do: Member Ada borrows Atlas
+        refuted_when: The shelf lists Atlas
+        checked_by: build
+  - id: P3
+    action: add
+    title: A loan names the member
+    proposition: A loan record names the member who borrowed the book.
+    reason: The borrow requirement states this behavior on its own.
+    cases:
+      - id: P3.1
+        given: The book Atlas is not on loan
+        do: Member Ada borrows Atlas
+        refuted_when: The loan does not name Ada
+        checked_by: build
+  - id: P4
+    action: add
+    title: A loan is marked late after 14 days
+    proposition: A loan that is still open after 14 days is marked late.
+    reason: The source said soon. 14 days stands in for that word.
+    cases:
+      - id: P4.1
+        given: Member Ada borrowed Atlas 14 days ago and has not returned it
+        do: Read the loan for Atlas
+        refuted_when: The loan is not marked late after 14 days
+        checked_by: build
+  - id: P5
+    action: add
+    title: A renewal moves the due date 7 days later
+    proposition: A member can renew a loan that nobody has reserved, and the due date moves 7 days later.
+    reason: The change adds this behavior.
+    cases:
+      - id: P5.1
+        given: Member Ada has the book Atlas on loan and nobody has reserved it
+        do: Ada renews the loan
+        refuted_when: The due date is not 7 days later
+        checked_by: build

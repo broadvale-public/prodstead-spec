@@ -1,0 +1,6 @@
+kind: features
+order:
+  - file: pantry.yaml
+    id: pantry
+    title: Pantry list
+    items: 3
