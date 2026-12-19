@@ -1,0 +1,20 @@
+kind: milestone
+id: M4
+title: "Start in five minutes"
+render: checklist
+stores_done: false
+delivers:
+  - id: P20
+    part: "The init command."
+  - id: P21
+  - id: P22
+  - id: P23
+  - id: P26
+    part: "The init command."
+epics:
+  - id: M4-E1
+    title: "One command to start"
+    file: epics/E1.yaml
+  - id: M4-E2
+    title: "An existing app"
+    file: epics/E2.yaml

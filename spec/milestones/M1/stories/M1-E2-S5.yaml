@@ -1,0 +1,15 @@
+kind: story
+id: M1-E2-S5
+epic: M1-E2
+milestone: M1
+title: "The same test results give the same verdicts"
+claim: P15
+part: "Build cases only."
+stores_done: false
+build:
+  - "A test that runs verify 20 times on fixed result files and compares the verdict rows."
+how:
+  - "No verdict depends on the time, on the order of files on disk, or on the order of the arguments."
+out_of_scope:
+  - "Verifier cases, M3-E1-S5. Probe cases, M5-E1-S3."
+refuted_if: "Two runs of verify on the same spec and the same result files write a different verdict for a case or a claim."

@@ -1,0 +1,16 @@
+kind: story
+id: M2-E2-S2
+epic: M2-E2
+milestone: M2
+title: "The change apply command"
+claim: P18
+stores_done: false
+build:
+  - "The command change apply with a change id."
+  - "It runs check with the change. When check fails it prints the errors and writes nothing."
+  - "When check passes it writes the claims into the live group files, updates the claim counts in the index, copies the replaced claims to spec/archive/ under the next version, and sets status applied and the archive version in change.yaml."
+how:
+  - "Every write goes to a temp copy first. The live files are replaced only after all writes worked."
+  - "Archive versions are v001, v002 and so on, as today."
+  - "A change that is already applied is refused."
+refuted_if: "After change apply a claim the change did not list has other text, the archive lacks the replaced text, or a failed apply leaves a changed file."

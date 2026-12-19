@@ -1,0 +1,16 @@
+kind: story
+id: M1-E2-S4
+epic: M1-E2
+milestone: M1
+title: "Exit status, strict mode and the accept file"
+claim: P14
+stores_done: false
+build:
+  - "Exit status 1 when a case is refuted."
+  - "The flag in names.strict. With it, a case that is not yet checked gives exit status 1, unless the accept file names it."
+  - "A reader for the accept file. Each row has the case id, the person and the reason. A row with no person or no reason is an error."
+how:
+  - "An accepted case stays not yet checked in the verdict file, with the person and the reason beside it."
+  - "An accept row for a refuted case changes nothing."
+  - "An accept row for a case id that is not in the spec is an error."
+refuted_if: "A run with a refuted case exits 0, a strict run with an unaccepted case that is not yet checked exits 0, or a strict run fails for a case the accept file names."

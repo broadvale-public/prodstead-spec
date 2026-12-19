@@ -1,0 +1,14 @@
+kind: story
+id: M3-E1-S4
+epic: M3-E1
+milestone: M3
+title: "Verify opens no file under app/"
+claim: P11
+stores_done: false
+build:
+  - "A test that runs verify with app/ made unreadable."
+  - "A test that traces the files verify opens and expects none under app/."
+how:
+  - "Verify takes the paths of the test result files as arguments. It does not search the app folder for them."
+  - "A result file inside app/ is refused with a message that says to write results outside app/."
+refuted_if: "Verify opens a file under app/, or fails when app/ cannot be read."

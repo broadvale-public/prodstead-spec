@@ -1,0 +1,16 @@
+kind: story
+id: M1-E1-S2
+epic: M1-E1
+milestone: M1
+title: "Check the core part: research, idea and features"
+claim: P2
+stores_done: false
+build:
+  - "The rules of research.rb, idea.rb and features.rb, written in TypeScript."
+  - "The case rules: a claim with no case, a missing field, a vague word in refuted_when, a threshold with no digit."
+  - "One error line for each problem, in the same words the Ruby checker prints, with the file and the claim or case id."
+how:
+  - "Read the format as it is today, with render, stores_done and show. The new format version is M2."
+  - "Check works on a temp copy of spec/ and never edits the app."
+  - "Run the Ruby checker and the new check on the same broken specs, and compare the error lines, until M2 removes the Ruby files."
+refuted_if: "A features file with a claim that has no cases, a case with no refuted_when, or the word slow in refuted_when passes check."

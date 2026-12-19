@@ -1,0 +1,17 @@
+kind: story
+id: M1-E1-S5
+epic: M1-E1
+milestone: M1
+title: "A test for every rule of check"
+claim: P25
+stores_done: false
+build:
+  - "For each error message check can print, one test with a broken spec that makes check print it."
+  - "A test that lists the error messages in the source and fails when a message appears in no test."
+  - "A test that runs check on the notice-board example and expects no error."
+how:
+  - "Each error message is a named constant, so the list is read from one file."
+  - "Broken specs are made in the test from the example, by changing one thing."
+out_of_scope:
+  - "The worked example of an existing app. It is M4-E2-S2, and that story adds it to the test of case P25.2."
+refuted_if: "An error message of check appears in no passed test, or check fails on the notice-board example."

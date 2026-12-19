@@ -1,0 +1,19 @@
+kind: epic
+id: M3-E1
+milestone: M3
+title: "Scripts for verifier cases"
+goal: "A verifier case gets its verdict from a reviewed script file replayed against a URL, with no model and without reading the code."
+stores_done: false
+stories:
+  - id: M3-E1-S1
+    file: "../stories/M3-E1-S1.yaml"
+  - id: M3-E1-S2
+    file: "../stories/M3-E1-S2.yaml"
+  - id: M3-E1-S3
+    file: "../stories/M3-E1-S3.yaml"
+  - id: M3-E1-S4
+    file: "../stories/M3-E1-S4.yaml"
+  - id: M3-E1-S5
+    file: "../stories/M3-E1-S5.yaml"
+  - id: M3-E1-S6
+    file: "../stories/M3-E1-S6.yaml"

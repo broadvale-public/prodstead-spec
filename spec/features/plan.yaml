@@ -1,4 +1,4 @@
 kind: plan
 render: false
-note: The delivery list is ../milestones/index.yaml. It is not written yet. This spec stops after features for now.
+note: The delivery list is ../milestones/index.yaml. This file is only a pointer.
 see: ../milestones/index.yaml

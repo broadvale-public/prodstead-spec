@@ -1,0 +1,15 @@
+kind: story
+id: M1-E2-S6
+epic: M1-E2
+milestone: M1
+title: "The report command"
+claim: P16
+stores_done: false
+build:
+  - "The report command. It reads the verdict file and prints one line for each claim and case."
+  - "Refuted rows first, then not yet checked, then proven."
+  - "A markdown form with the same rows as a table."
+how:
+  - "Report reads the titles from the verdict file, so it needs no spec and no test results."
+  - "Report writes to standard output only."
+refuted_if: "A case of the verdict file has no line in the report, a refuted case is printed after a proven one, or report changes a file."

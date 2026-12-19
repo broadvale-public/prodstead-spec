@@ -112,4 +112,8 @@ unknowns:
   - id: thresholds
     question: The numbers 5 minutes in the start claim and 1 file in the change claim are defaults nobody gave.
 
+  - id: ruby_removal
+    question: Story M2-E1-S5 removes the Ruby checker only after Prodstead loads this package in place of it. When does Prodstead move?
+
 next: features/index.yaml
+milestones: milestones/index.yaml

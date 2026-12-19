@@ -1,0 +1,17 @@
+kind: story
+id: M4-E1-S3
+epic: M4-E1
+milestone: M4
+title: "The CI step for GitHub Actions"
+claim: P22
+stores_done: false
+build:
+  - "An action in this repo that runs check, then verify in strict mode with the result files it is given, and writes the markdown report to the job summary."
+  - "Inputs: the app folder, the result files, the target URL and the probe URL."
+  - "A test repo layout inside this repo, used by the workflow tests."
+how:
+  - "The step runs after the job's own tests, so the result files exist."
+  - "The step fails the job when verify exits with status 1."
+out_of_scope:
+  - "CI systems other than GitHub Actions. The commands run anywhere, so those need only a few lines."
+refuted_if: "A pull request whose test results refute a case passes the job, or a pull request that adds a case with no test and no accept row passes."

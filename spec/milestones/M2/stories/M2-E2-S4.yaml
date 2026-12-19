@@ -1,0 +1,13 @@
+kind: story
+id: M2-E2-S4
+epic: M2-E2
+milestone: M2
+title: "Change apply runs with no network"
+claim: P26
+part: "The change apply command."
+stores_done: false
+build:
+  - "The tests of M1-E3-S2 with change apply added."
+how:
+  - "Change apply reads and writes files under spec/ only."
+refuted_if: "Change apply fails with the network off, or makes an outbound request."

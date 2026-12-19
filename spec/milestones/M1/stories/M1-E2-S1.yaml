@@ -1,0 +1,16 @@
+kind: story
+id: M1-E2-S1
+epic: M1-E2
+milestone: M1
+title: "Read test results and give build cases a verdict"
+claim: P7
+stores_done: false
+build:
+  - "A reader for JUnit XML and a reader for TAP 13 and 14. Each gives a list of test names with passed, failed or skipped."
+  - "The verify command with one or more result files as arguments."
+  - "The verdict of each build case by the rule in names.checkers."
+how:
+  - "A test names a case when its name holds the case id as a whole token. P1.1 does not match P1.10 or XP1.1."
+  - "A skipped test does not count as passed or failed."
+  - "A case checked by verifier or probe is not yet checked in this milestone."
+refuted_if: "A passed test that names P1.1 does not make P1.1 proven, a failed test that names it does not make it refuted, or a test that names P1.10 changes the verdict of P1.1."

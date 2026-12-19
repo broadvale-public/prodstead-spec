@@ -1,0 +1,28 @@
+kind: milestones
+status: draft
+app_id: prodstead-spec
+upstream_refs:
+  - ../idea.yaml
+  - ../features/index.yaml
+render: checklist
+stores_done: false
+summary: >
+  Each milestone is a folder. An epic groups stories and does not carry the
+  build steps. Each story is a file under stories/. Nothing here stores
+  whether the work is done.
+order:
+  - id: M1
+    title: "Check in TypeScript, and verdicts for build cases"
+    file: M1/milestone.yaml
+  - id: M2
+    title: "Format version 2, and a small file for each change"
+    file: M2/milestone.yaml
+  - id: M3
+    title: "Verifier cases: stored scripts replayed against the running app"
+    file: M3/milestone.yaml
+  - id: M4
+    title: "Start in five minutes"
+    file: M4/milestone.yaml
+  - id: M5
+    title: "Probe cases"
+    file: M5/milestone.yaml

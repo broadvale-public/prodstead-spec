@@ -1,0 +1,16 @@
+kind: story
+id: M2-E2-S1
+epic: M2-E2
+milestone: M2
+title: "A change file that lists only the changed claims"
+claim: P17
+stores_done: false
+build:
+  - "The change folder in names.change.folder, with change.yaml and one claims file."
+  - "Each row of the claims file has a claim id, an action from names.change.actions, the group, and for add and change the whole claim."
+  - "Check with a change lays the rows over the live features in memory and runs every rule."
+how:
+  - "A changed claim is given whole, with all its cases, so a reader sees the claim as it will be."
+  - "A change may also hold files for the idea, the names and the delivery part. Those are whole files, as today."
+  - "Version 1 changes, with full copies of files, are still read."
+refuted_if: "A change that lists one changed claim needs a second file, or a change that gives a claim an empty cases list passes check."

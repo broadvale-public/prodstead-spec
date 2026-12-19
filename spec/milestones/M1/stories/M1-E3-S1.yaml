@@ -1,0 +1,17 @@
+kind: story
+id: M1-E3-S1
+epic: M1-E3
+milestone: M1
+title: "The repo's own tests name its cases, and CI runs check and verify"
+claim: P24
+stores_done: false
+build:
+  - "Each test of this package that proves a case of this spec holds the case id in its name."
+  - "An accept file for the cases of later milestones, each with a person and the reason not built yet."
+  - "A GitHub Actions workflow in this repo that runs the tests, then check, then verify in strict mode, on every push and pull request."
+how:
+  - "A row leaves the accept file in the commit that adds the test for its case."
+  - "The workflow uses the package from the commit under test, not a published one."
+out_of_scope:
+  - "The CI step that other repos use. It is M4-E1-S3."
+refuted_if: "Check or strict verify fails on the top of this repo at the newest commit on main, or no CI job ran them."

@@ -1,0 +1,15 @@
+kind: story
+id: M2-E1-S2
+epic: M2-E1
+milestone: M2
+title: "Version 2 drops the Prodstead-only fields and builds in the house lists"
+claim: P4
+stores_done: false
+build:
+  - "In version 2, check does not ask for the fields in names.format.removed_fields, and ignores them when they are there."
+  - "The lists in names.format.built_in_lists inside the package."
+  - "A spec may add vague words in names.yaml. Check uses the built-in list and the added words together."
+how:
+  - "features/plan.yaml is not asked for in version 2."
+  - "A spec cannot remove a built-in vague word. An entry that tries is an error."
+refuted_if: "A version 2 spec with no render, stores_done, show, names.cases or names.bets fails check, or a case with the word slow passes when names.yaml holds no list."

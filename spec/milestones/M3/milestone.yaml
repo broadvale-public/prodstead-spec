@@ -1,0 +1,15 @@
+kind: milestone
+id: M3
+title: "Verifier cases: stored scripts replayed against the running app"
+render: checklist
+stores_done: false
+delivers:
+  - id: P9
+  - id: P10
+  - id: P11
+  - id: P15
+    part: "Verifier cases. Probe cases are M5."
+epics:
+  - id: M3-E1
+    title: "Scripts for verifier cases"
+    file: epics/E1.yaml

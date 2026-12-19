@@ -1,0 +1,16 @@
+kind: story
+id: M3-E1-S5
+epic: M3-E1
+milestone: M3
+title: "The same answers from the app give the same verdicts"
+claim: P15
+part: "Verifier cases."
+stores_done: false
+build:
+  - "A local test server with fixed answers, and a test that runs verify 20 times against it."
+how:
+  - "A script has no random value and no clock unless the step names a fixed one."
+  - "Cases are replayed one after another, in case id order."
+out_of_scope:
+  - "Probe cases, M5-E1-S3."
+refuted_if: "Two runs of verify against a test server with fixed answers write a different verdict for a verifier case."

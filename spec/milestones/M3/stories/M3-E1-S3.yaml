@@ -1,0 +1,15 @@
+kind: story
+id: M3-E1-S3
+epic: M3-E1
+milestone: M3
+title: "A script is stale when its case text changes"
+claim: P10
+stores_done: false
+build:
+  - "The hash of given, do, refuted_when and checked_by, written into the script."
+  - "Verify compares the hash before it replays. On a mismatch it sends no request, gives not yet checked, and prints the case id and the word stale."
+  - "A command line flag on check that lists stale scripts and scripts for cases that do not exist."
+how:
+  - "The hash is SHA-256 of the four fields joined by newlines, after trimming spaces at the ends."
+  - "A script for a case that is not in the spec is an error in check."
+refuted_if: "A script whose hash is of an earlier case text is replayed, or its case gets proven or refuted."

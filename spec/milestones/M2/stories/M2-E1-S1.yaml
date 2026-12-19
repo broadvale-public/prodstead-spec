@@ -1,0 +1,14 @@
+kind: story
+id: M2-E1-S1
+epic: M2-E1
+milestone: M2
+title: "The format version key and the reading of older specs"
+claim: P5
+stores_done: false
+build:
+  - "The key in names.format.version_key in idea.yaml."
+  - "Check refuses a version it does not know, and names the version."
+  - "A spec with no key is read by the rules of M1, as names.format.before says."
+how:
+  - "The rules of each version are kept apart in the code, so a rule for version 2 never changes how version 1 is read."
+refuted_if: "A spec that states prodstead-spec/99 passes check, or the notice-board example from commit 6587d74 fails."

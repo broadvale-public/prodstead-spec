@@ -1,0 +1,13 @@
+kind: story
+id: M5-E1-S3
+epic: M5-E1
+milestone: M5
+title: "The same stored facts give the same verdicts"
+claim: P15
+part: "Probe cases, and all three checkers in one run."
+stores_done: false
+build:
+  - "A test that runs verify 20 times with build, verifier and probe cases against fixed results and fixed servers."
+how:
+  - "The probe answer is sorted before the assertion reads it, so the order of rows does not change a verdict."
+refuted_if: "Two runs of verify with fixed results, a fixed test server and a fixed probe write a different verdict for a case or a claim."

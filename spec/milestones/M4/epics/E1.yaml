@@ -1,0 +1,15 @@
+kind: epic
+id: M4-E1
+milestone: M4
+title: "One command to start"
+goal: "A builder runs one command in an empty folder and has a spec that passes, the files their coding agent reads, and a CI step."
+stores_done: false
+stories:
+  - id: M4-E1-S1
+    file: "../stories/M4-E1-S1.yaml"
+  - id: M4-E1-S2
+    file: "../stories/M4-E1-S2.yaml"
+  - id: M4-E1-S3
+    file: "../stories/M4-E1-S3.yaml"
+  - id: M4-E1-S4
+    file: "../stories/M4-E1-S4.yaml"

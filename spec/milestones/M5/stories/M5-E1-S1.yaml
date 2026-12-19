@@ -1,0 +1,18 @@
+kind: story
+id: M5-E1-S1
+epic: M5-E1
+milestone: M5
+title: "The probe contract"
+claim: P12
+stores_done: false
+build:
+  - "A document in this repo that states the contract: the GET paths, one for each kind of evidence, the token header, the shape of the answer and the error answers."
+  - "A JSON Schema file for the answer."
+  - "A small probe server for tests, with fixed facts, that records every request."
+how:
+  - "The kinds of evidence are the ids in names.cases.evidence. A probe says which kinds it offers."
+  - "The contract has no path that writes."
+  - "The contract names no Prodstead table. Prodstead serves the contract in its own repo."
+out_of_scope:
+  - "A probe for a real database. An app or a platform writes its own."
+refuted_if: "The contract holds a request with a method other than GET, or names something only Prodstead has."

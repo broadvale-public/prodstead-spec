@@ -1,0 +1,13 @@
+kind: epic
+id: M5-E1
+milestone: M5
+title: "The evidence probe"
+goal: "A probe case gets its verdict from stored facts read through a published, read-only contract that any app or platform can serve."
+stores_done: false
+stories:
+  - id: M5-E1-S1
+    file: "../stories/M5-E1-S1.yaml"
+  - id: M5-E1-S2
+    file: "../stories/M5-E1-S2.yaml"
+  - id: M5-E1-S3
+    file: "../stories/M5-E1-S3.yaml"

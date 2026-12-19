@@ -1,0 +1,13 @@
+kind: story
+id: M4-E1-S4
+epic: M4-E1
+milestone: M4
+title: "Init runs with no network once the package is installed"
+claim: P26
+part: "The init command."
+stores_done: false
+build:
+  - "The tests of M1-E3-S2 with init added."
+how:
+  - "Init writes files from the package. It fetches nothing."
+refuted_if: "Init fails with the network off once the package is installed, or makes an outbound request."

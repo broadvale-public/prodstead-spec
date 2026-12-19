@@ -1,0 +1,16 @@
+kind: story
+id: M5-E1-S2
+epic: M5-E1
+milestone: M5
+title: "Replay probe scripts"
+claim: P12
+stores_done: false
+build:
+  - "The probe kind of script: one read of one kind of evidence, with a filter, and one assertion on the facts."
+  - "The verify command takes the probe URL as an argument and the token from an environment variable."
+  - "With no probe URL, every probe case is not yet checked."
+how:
+  - "Verify sends GET requests only, and only to the probe URL."
+  - "The token is never printed and never written to the verdict file."
+  - "A probe that does not offer the kind of evidence a script reads gives not yet checked, with the reason."
+refuted_if: "A probe script that finds the observation does not give refuted, verify sends a request that is not a GET, or the token appears in the output or the verdict file."

@@ -1,0 +1,20 @@
+kind: story
+id: M3-E1-S1
+epic: M3-E1
+milestone: M3
+title: "The script file and the http kind"
+claim: P9
+stores_done: false
+build:
+  - "The script file format: the case id, the hash of the case, the kind, the steps and one assertion."
+  - "A JSON Schema file for the script."
+  - "A replay engine for the http kind: requests in order, values carried from one response to the next, and one assertion on the last response."
+  - "The verify command takes the target URL as an argument."
+how:
+  - "One file for each case, at spec/verify/<case id>.yaml."
+  - "The assertion says what the response holds when the claim is false. Seen means refuted. Not seen means proven."
+  - "A request that cannot connect, times out, or a step that fails before the assertion gives not yet checked, with the reason in the output."
+  - "A script may only call the target URL. A step with another host is an error when the script is read."
+out_of_scope:
+  - "Secrets a script needs, such as a test user's password. They come from environment variables named in the script, never from the file."
+refuted_if: "A replayed http script that sees the observation does not give refuted, one that does not see it does not give proven, or a case with no script gets a verdict other than not yet checked."

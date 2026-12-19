@@ -1,0 +1,12 @@
+kind: story
+id: M1-E1-S3
+epic: M1-E1
+milestone: M1
+title: "Check the bets"
+claim: P3
+stores_done: false
+build:
+  - "The bet rules of idea.rb in TypeScript: no bet, a missing field, kill_if with no digit, review_by that is not a date, an unknown source, an unknown feature group."
+how:
+  - "Bet ids are B1, B2 and so on with no gap."
+refuted_if: "An idea with no bet, or a bet whose kill_if holds no digit, passes check."

@@ -1,0 +1,11 @@
+kind: epic
+id: M4-E2
+milestone: M4
+title: "An existing app"
+goal: "A builder with code that already runs gets claims for what it does today and a verdict for each."
+stores_done: false
+stories:
+  - id: M4-E2-S1
+    file: "../stories/M4-E2-S1.yaml"
+  - id: M4-E2-S2
+    file: "../stories/M4-E2-S2.yaml"

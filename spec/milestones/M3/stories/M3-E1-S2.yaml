@@ -1,0 +1,14 @@
+kind: story
+id: M3-E1-S2
+epic: M3-E1
+milestone: M3
+title: "The browser kind"
+claim: P9
+stores_done: false
+build:
+  - "A replay engine for the browser kind: open a page, click, type, wait for text, and one assertion on what the page shows."
+  - "An error that names the missing browser package when a spec has a browser script and the package is not installed."
+how:
+  - "The browser engine is playwright-core, as an optional dependency. A spec with no browser script never loads it."
+  - "The browser is headless, with a fixed window size and no stored state between cases."
+refuted_if: "A replayed browser script whose page shows the observation does not give refuted."

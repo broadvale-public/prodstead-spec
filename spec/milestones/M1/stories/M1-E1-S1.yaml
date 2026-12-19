@@ -1,0 +1,19 @@
+kind: story
+id: M1-E1-S1
+epic: M1-E1
+milestone: M1
+title: "The npm package and its command"
+claim: P20
+part: "The package exists and runs with Node and no Ruby. No init command yet."
+stores_done: false
+build:
+  - "app/package.json for one package named prodstead-spec, with one command of the same name."
+  - "app/src/ in TypeScript and app/test/ with tests run by the Node test runner."
+  - "A command line that reads the command name and its arguments, prints usage for an unknown command, and exits with the statuses in names.exit_status."
+how:
+  - "Node 22 is the lowest version. The package has no native dependency."
+  - "The yaml package reads spec files. It is the only runtime dependency in this milestone."
+  - "The tests write JUnit XML with the reporter built into the Node test runner."
+out_of_scope:
+  - "The init command. It is M4-E1-S1."
+refuted_if: "On a machine with Node 22 and no Ruby, the command exits with a status other than 2 for check, verify or report."

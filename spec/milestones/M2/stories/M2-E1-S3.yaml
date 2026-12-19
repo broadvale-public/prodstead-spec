@@ -1,0 +1,14 @@
+kind: story
+id: M2-E1-S3
+epic: M2-E1
+milestone: M2
+title: "JSON Schema files for every kind of spec file"
+claim: P5
+stores_done: false
+build:
+  - "One JSON Schema file for each kind: idea, features index, feature group, names, milestones index, milestone, epic, story, change and the accept file."
+  - "A test that validates the example spec against them."
+how:
+  - "The schema files are in app/schemas/ and are part of the npm package."
+  - "The schema says which fields exist. Rules that span files, such as a claim in no milestone, stay in check."
+refuted_if: "A file of the example spec in version 2 is not valid against the schema file for its kind."

@@ -23,7 +23,9 @@ This repo has its own spec, in its own format, in `spec/`. Start at `spec/idea.y
 - The spec does not say what is built. Today only the skills and the Ruby checker below exist. The commands `init`,
   `verify`, `report` and `change apply` named in the spec are not written yet.
 - A spec has two parts. Part one is research, idea and features. Part two is milestones, epics and stories. A spec may
-  stop after part one, and this repo's own spec does so for now.
+  stop after part one. This repo's own spec has both parts. The delivery order is in `spec/milestones/index.yaml`:
+  M1 is the check in TypeScript and verdicts for build cases, M2 is format version 2 and small change files, M3 is
+  scripts for verifier cases, M4 is the start command, the agent files and the CI step, and M5 is probe cases.
 
 Check this repo's own spec with `ruby skills/write-spec/scripts/check_spec.rb .`. It prints `ok`, with warnings that
 `skills/` is at the top and that `app/` and `runtime.yaml` do not exist yet.

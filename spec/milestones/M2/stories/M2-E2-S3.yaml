@@ -1,0 +1,16 @@
+kind: story
+id: M2-E2-S3
+epic: M2-E2
+milestone: M2
+title: "Removing a claim retires its id"
+claim: P19
+stores_done: false
+build:
+  - "The action remove in a change. Apply takes the claim out of its group file and copies it to the archive."
+  - "A list of retired ids in features/index.yaml, written by apply."
+  - "Check passes with a gap at a retired id, refuses a claim that uses a retired id, and refuses a gap that is not retired."
+  - "Verify treats a test that names a case of a retired claim as a test that names a missing case."
+how:
+  - "New claim ids continue after the highest id ever used, live or retired."
+  - "When a delivery part exists, apply refuses to remove a claim that a milestone still delivers. The change must also change that milestone."
+refuted_if: "Check fails after an applied removal of P3, or a later change that adds a claim with the id P3 passes."

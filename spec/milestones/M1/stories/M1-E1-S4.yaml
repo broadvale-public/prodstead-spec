@@ -1,0 +1,15 @@
+kind: story
+id: M1-E1-S4
+epic: M1-E1
+milestone: M1
+title: "Check the delivery part only when it is written"
+claim: P1
+stores_done: false
+build:
+  - "The rules of milestones.rb, epics.rb and stories.rb in TypeScript."
+  - "Check runs them when spec/milestones/ exists, and prints a note that they were not checked when it does not."
+  - "The design, architecture and ui rules in TypeScript, run when the file for that stage exists."
+how:
+  - "The parts come from names.parts. The core part is always checked."
+  - "A claim in no milestone is an error only when the delivery part is written."
+refuted_if: "A spec with a valid core part and no spec/milestones/ fails check, or a spec whose delivery part leaves a claim in no milestone passes."

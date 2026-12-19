@@ -1,0 +1,15 @@
+kind: epic
+id: M2-E2
+milestone: M2
+title: "Changes"
+goal: "A change is one small file. One command checks it and applies it, or changes nothing. A removed claim keeps its id."
+stores_done: false
+stories:
+  - id: M2-E2-S1
+    file: "../stories/M2-E2-S1.yaml"
+  - id: M2-E2-S2
+    file: "../stories/M2-E2-S2.yaml"
+  - id: M2-E2-S3
+    file: "../stories/M2-E2-S3.yaml"
+  - id: M2-E2-S4
+    file: "../stories/M2-E2-S4.yaml"

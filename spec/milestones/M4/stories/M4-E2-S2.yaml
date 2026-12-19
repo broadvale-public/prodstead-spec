@@ -1,0 +1,15 @@
+kind: story
+id: M4-E2-S2
+epic: M4-E2
+milestone: M4
+title: "A worked example of an existing app"
+claim: P23
+stores_done: false
+build:
+  - "example/existing-app/: a small app with tests that were written before the spec."
+  - "The spec the skill produced for it, the scripts for its verifier cases, and its test results."
+  - "A test that starts the example app, runs check, then verify in strict mode, and expects every case proven."
+how:
+  - "The example app is a Node server with no dependency, so the test needs no install step."
+  - "This story adds the example to the test of case P25.2."
+refuted_if: "Check fails on the example, or strict verify gives a case of the example a verdict other than proven."

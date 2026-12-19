@@ -1,0 +1,17 @@
+kind: epic
+id: M2-E1
+milestone: M2
+title: "Format version 2"
+goal: "A spec states its version, needs no field that only Prodstead uses, and has runtime.yaml only as a Prodstead add-on. The skills and the example are written in the new version."
+stores_done: false
+stories:
+  - id: M2-E1-S1
+    file: "../stories/M2-E1-S1.yaml"
+  - id: M2-E1-S2
+    file: "../stories/M2-E1-S2.yaml"
+  - id: M2-E1-S3
+    file: "../stories/M2-E1-S3.yaml"
+  - id: M2-E1-S4
+    file: "../stories/M2-E1-S4.yaml"
+  - id: M2-E1-S5
+    file: "../stories/M2-E1-S5.yaml"

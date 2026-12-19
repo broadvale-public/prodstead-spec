@@ -1,0 +1,18 @@
+kind: story
+id: M4-E1-S1
+epic: M4-E1
+milestone: M4
+title: "The init command"
+claim: P20
+part: "The init command."
+stores_done: false
+build:
+  - "The init command. It writes a version 2 spec with one idea, one feature group and one claim with one case, each marked as a sample to replace."
+  - "It writes spec/verify/, an empty accept file and a .gitignore line for .prodstead/."
+  - "It refuses a folder that already holds spec/, and changes nothing there."
+  - "The package published to npm, so npx runs it with nothing installed."
+how:
+  - "The sample spec passes check as it is."
+  - "Init asks no question. Names come from the folder name and can be edited after."
+  - "A test measures the time from npx to a passed check on a clean machine in CI."
+refuted_if: "Check fails on the output of init, init changes a folder that already holds spec/, or the time from npx to a passed check is over 5 minutes."

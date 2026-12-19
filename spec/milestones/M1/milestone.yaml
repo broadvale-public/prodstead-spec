@@ -1,0 +1,32 @@
+kind: milestone
+id: M1
+title: "Check in TypeScript, and verdicts for build cases"
+render: checklist
+stores_done: false
+delivers:
+  - id: P1
+  - id: P2
+  - id: P3
+  - id: P7
+  - id: P8
+  - id: P13
+  - id: P14
+  - id: P15
+    part: "Build cases only. Verifier cases are M3 and probe cases are M5."
+  - id: P16
+  - id: P20
+    part: "The check, verify and report commands run with Node and no Ruby. The init command is M4."
+  - id: P24
+  - id: P25
+  - id: P26
+    part: "The check, verify and report commands. The change apply command is M2 and the init command is M4."
+epics:
+  - id: M1-E1
+    title: "The package and the check command"
+    file: epics/E1.yaml
+  - id: M1-E2
+    title: "Verdicts for build cases"
+    file: epics/E2.yaml
+  - id: M1-E3
+    title: "prodstead-spec proves itself"
+    file: epics/E3.yaml

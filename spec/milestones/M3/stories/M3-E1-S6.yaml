@@ -1,0 +1,15 @@
+kind: story
+id: M3-E1-S6
+epic: M3-E1
+milestone: M3
+title: "A skill that tells an agent how to write a script for a case"
+claim: P9
+stores_done: false
+build:
+  - "skills/write-script/SKILL.md: read the case, open the running app, write the script file, replay it, and show the person the file to review."
+  - "A script for each verifier case of the notice-board example, and a small test server that plays the example app."
+how:
+  - "The skill tells the agent to read spec/ and the running app only, and not to open app/."
+  - "The skill says that a person reviews each script before it is committed."
+  - "The agent writes the script. The package never calls a model."
+refuted_if: "A verifier case of the notice-board example has no script, or verify makes a request to a host other than the test server."

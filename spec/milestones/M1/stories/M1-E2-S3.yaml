@@ -1,0 +1,15 @@
+kind: story
+id: M1-E2-S3
+epic: M1-E2
+milestone: M1
+title: "Write the verdict file"
+claim: P13
+stores_done: false
+build:
+  - "The file at the path in names.verdict_file, with the format version, the commit id, the target URL and probe URL that were given, one row for each case and one row for each claim."
+  - "The claim verdict by the rule in names.claim_verdict."
+how:
+  - "The commit id comes from git in the app folder. Outside a git repo the field is empty and the output says so."
+  - "Rows are sorted by claim number and then case number, so two runs write the same file."
+  - "The folder .prodstead/ is in the .gitignore that M4 writes. The file is an output, not part of the spec."
+refuted_if: "The verdict file lacks a row for a case of the spec, lacks the commit id, or shows a claim as proven when one of its cases has no check."
