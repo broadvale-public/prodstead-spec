@@ -13,6 +13,9 @@ export type HttpStep = {
   body?: string;
   timeout_ms?: number;
   save: ScriptSave[];
+  action: string;
+  text: string;
+  into: string;
 };
 
 export type ScriptAssert = {

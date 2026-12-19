@@ -43,16 +43,9 @@ export function loadScript(filePath: string): { script: ScriptFile } | { error: 
 }
 
 function readStep(row: Record<string, unknown>, kind: string): { step: HttpStep } | { error: string } {
+  if (kind === "browser") return readBrowserStep(row);
   if (kind !== "http") {
-    return {
-      step: {
-        method: embed(row.method).trim(),
-        path: embed(row.path).trim(),
-        url: embed(row.url).trim(),
-        headers: {},
-        save: [],
-      },
-    };
+    return { step: emptyStep() };
   }
   const method = embed(row.method).trim();
   const pathValue = embed(row.path).trim();
@@ -78,7 +71,43 @@ function readStep(row: Record<string, unknown>, kind: string): { step: HttpStep 
   }
   const saved = readSaves(row.save);
   if ("error" in saved) return saved;
-  return { step: { method, path: pathValue, url, headers, body, timeout_ms: timeout, save: saved.saves } };
+  return { step: { method, path: pathValue, url, headers, body, timeout_ms: timeout, save: saved.saves, action: "", text: "", into: "" } };
+}
+
+const BROWSER_ACTIONS = new Set(["open", "click", "type", "wait"]);
+
+function readBrowserStep(row: Record<string, unknown>): { step: HttpStep } | { error: string } {
+  const action = embed(row.action).trim();
+  if (!BROWSER_ACTIONS.has(action)) return { error: "a browser step action is not open, click, type or wait" };
+  const pathValue = embed(row.path).trim();
+  const url = embed(row.url).trim();
+  const text = embed(row.text);
+  const into = embed(row.into).trim();
+  if (action === "open" && pathValue === "" && url === "") return { error: "an open step has no path" };
+  if ((action === "click" || action === "wait") && text.trim() === "") return { error: `a ${action} step has no text` };
+  if (action === "type" && (text === "" || into === "")) return { error: "a type step needs into and text" };
+  let timeout: number | undefined;
+  if (hasKey(row, "timeout_ms") && row.timeout_ms !== undefined && row.timeout_ms !== null) {
+    if (typeof row.timeout_ms !== "number" || !Number.isInteger(row.timeout_ms) || row.timeout_ms < 1) {
+      return { error: "timeout_ms is not a positive number" };
+    }
+    timeout = row.timeout_ms;
+  }
+  return {
+    step: {
+      ...emptyStep(),
+      path: pathValue,
+      url,
+      action,
+      text,
+      into,
+      timeout_ms: timeout,
+    },
+  };
+}
+
+function emptyStep(): HttpStep {
+  return { method: "", path: "", url: "", headers: {}, save: [], action: "", text: "", into: "" };
 }
 
 function readSaves(value: unknown): { saves: ScriptSave[] } | { error: string } {
@@ -110,7 +139,7 @@ function readSaves(value: unknown): { saves: ScriptSave[] } | { error: string } 
 
 // A step may name only the target host. Checked before any request is sent.
 export function foreignHost(script: ScriptFile, target: string): string | null {
-  if (script.kind !== "http") return null;
+  if (script.kind !== "http" && script.kind !== "browser") return null;
   let targetUrl: URL;
   try {
     targetUrl = new URL(target);
@@ -118,6 +147,7 @@ export function foreignHost(script: ScriptFile, target: string): string | null {
     return null;
   }
   for (const step of script.steps) {
+    if (script.kind === "browser" && step.action !== "open") continue;
     const raw = step.url !== "" ? step.url : step.path;
     if (raw === "") return "a step has no path";
     let resolved: URL;

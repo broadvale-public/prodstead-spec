@@ -205,6 +205,6 @@ test("the package is named prodstead-spec and yaml is its only runtime dependenc
   assert.equal(pkg.bin["prodstead-spec"], "./dist/src/cli.js");
   assert.equal(pkg.engines.node, ">=22");
   assert.deepEqual(Object.keys(pkg.dependencies), ["yaml"]);
-  assert.equal(pkg.optionalDependencies, undefined);
+  assert.deepEqual(pkg.optionalDependencies, { "playwright-core": "1.66.1" });
 });
 

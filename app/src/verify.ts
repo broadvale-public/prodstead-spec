@@ -5,6 +5,7 @@ import { readYaml } from "./load.js";
 import { verifyMessages } from "./messages.js";
 import { looksLikeJunit, parseJunit } from "./results/junit.js";
 import { looksLikeTap, parseTap } from "./results/tap.js";
+import { replayBrowser } from "./scripts/browser.js";
 import { foreignHost, loadScript } from "./scripts/read.js";
 import { replayHttp } from "./scripts/replay.js";
 import { SpecToolError, VERDICT_FORMAT, type CaseVerdict, type ClaimVerdictRow, type SpecCase, type TestResult, type Verdict, type VerdictFile } from "./types.js";
@@ -146,16 +147,20 @@ function replayVerifier(
     problems.push(fill(verifyMessages.scriptError, { id: item.id, detail: loaded.error }));
     return "not yet checked";
   }
-  if (loaded.script.kind !== "http") return "not yet checked";
+  if (loaded.script.kind !== "http" && loaded.script.kind !== "browser") return "not yet checked";
   if (target === undefined || target === "") return "not yet checked";
   const host = foreignHost(loaded.script, target);
   if (host !== null) {
     problems.push(fill(verifyMessages.scriptError, { id: item.id, detail: host }));
     return "not yet checked";
   }
-  const outcome = replayHttp(loaded.script, target);
+  const outcome = loaded.script.kind === "browser" ? replayBrowser(loaded.script, target) : replayHttp(loaded.script, target);
   if ("error" in outcome) {
-    notes.push(fill(verifyMessages.scriptUnchecked, { id: item.id, reason: outcome.error }));
+    if (outcome.error.includes("playwright-core is not installed")) {
+      problems.push(fill(verifyMessages.scriptError, { id: item.id, detail: outcome.error }));
+    } else {
+      notes.push(fill(verifyMessages.scriptUnchecked, { id: item.id, reason: outcome.error }));
+    }
     return "not yet checked";
   }
   return outcome.seen ? "refuted" : "proven";
