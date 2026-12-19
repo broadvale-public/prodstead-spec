@@ -266,6 +266,34 @@ test("P9.6 verify does not ask the proxy for a host other than the test server",
   }
 });
 
+test("P9.7 verify with --target and no result file runs the script", async () => {
+  const dir = fresh();
+  const server = await serve(dir, { "/board": { body: "kept" } });
+  try {
+    writeBuildSpec(dir, [
+      { id: "P1", title: "Build", cases: [{ id: "P1.1", checker: "build" }] },
+      { id: "P2", title: "Board", cases: [{ id: "P2.1", checker: "verifier" }] },
+    ]);
+    writeScript(dir, "P2.1", "  - method: GET\n    path: /board");
+    const bare = runCli(["verify"], dir);
+    assert.equal(bare.code, 2);
+    assert.match(bare.err, /usage: prodstead-spec verify/);
+    const strict = runCli(["verify", "--strict"], dir);
+    assert.equal(strict.code, 2);
+    const cli = runCli(["verify", "--target", server.url], dir);
+    assert.notEqual(cli.code, 2, cli.err + cli.out);
+    assert.equal(cli.code, 0, cli.err + cli.out);
+    assert.equal(verdict(dir, "P2.1"), "proven");
+    assert.equal(verdict(dir, "P1.1"), "not yet checked");
+    assert.match(readFileSync(server.log, "utf8"), /GET \/board/);
+    const probeOnly = runCli(["verify", "--probe", "http://127.0.0.1:9"], dir);
+    assert.notEqual(probeOnly.code, 2, probeOnly.err + probeOnly.out);
+  } finally {
+    await server.stop();
+    removeCopy(dir);
+  }
+});
+
 test("a script step with another host is an error and sends no request", async () => {
   const dir = fresh();
   const server = await serve(dir, { "/board": { body: "kept" } });

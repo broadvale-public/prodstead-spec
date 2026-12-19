@@ -16,7 +16,7 @@ import { verdictFile, verify } from "./verify.js";
 
 const USAGE = [
   "usage: prodstead-spec check <app folder | spec root> [--change <id>] [--addon prodstead] [--scripts]",
-  "usage: prodstead-spec verify [--strict] [--target <url>] [--probe <url>] <result file>...",
+  "usage: prodstead-spec verify [--strict] [--target <url>] [--probe <url>] [result file...]",
   "usage: prodstead-spec report [--markdown] [verdict file]",
   "usage: prodstead-spec change apply <id> [app folder]",
   "usage: prodstead-spec init [folder] [--agents <id,id|all>] [--editor]",
@@ -242,7 +242,7 @@ function runVerify(args: string[]): void {
     if (arg === undefined || arg.startsWith("--")) failUsage();
     files.push(arg);
   }
-  if (files.length === 0) failUsage();
+  if (files.length === 0 && target === undefined && probe === undefined) failUsage();
   try {
     const dir = path.resolve(process.cwd());
     const result = verify({ dir, results: files, strict, target, probe, commit: gitCommit(dir) });

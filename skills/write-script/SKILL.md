@@ -14,7 +14,7 @@ Read only `spec/` and the running app. Do not open `app/`. The running app is th
 1. Read the case in `spec/features/`. Copy `given`, `do`, `refuted_when` and `checked_by` as they are. Do not change the case to make the script pass. A wrong case is changed with a change file.
 2. Open the running app and do what the case says. Watch the values the app returns.
 3. Write `spec/verify/<case id>.yaml`. The steps make the state in `given` through the app. The assertion names a value the app returns.
-4. Replay it with `prodstead-spec verify --target <url> <result file>`.
+4. Replay it with `prodstead-spec verify --target <url>`. A result file is optional. With no result file, build cases stay not yet checked.
 5. Show the file to a person. Commit it only after they accept it.
 
 If the case cannot be written as one assertion from the list below, write no script. The case stays not yet checked. Say why in the review.
