@@ -1,0 +1,106 @@
+import assert from "node:assert/strict";
+import { rmSync } from "node:fs";
+import test from "node:test";
+import { check } from "../src/check/run.js";
+import { runCli } from "./cli-run.js";
+import { copyExample, edit, removeCopy } from "./mutate.js";
+
+test("P1.1 P1.3 a spec with no milestones passes and says they were not checked", () => {
+  const dir = copyExample();
+  try {
+    rmSync(`${dir}/spec/milestones`, { recursive: true });
+    const result = check(dir);
+    assert.deepEqual(result.errors, []);
+    assert.ok(result.notes.some((line) => line.includes("milestones, epics and stories were not checked")));
+    const cli = runCli(["check", dir], dir);
+    assert.equal(cli.code, 0);
+    assert.match(cli.out, /ok /);
+    assert.match(cli.out, /were not checked/);
+  } finally {
+    removeCopy(dir);
+  }
+});
+
+test("P1.2 a claim in no milestone fails check", () => {
+  const dir = copyExample();
+  try {
+    edit(dir, "spec/milestones/M1/milestone.yaml", "  - id: P1\n", "  - id: P8\n");
+    const cli = runCli(["check", dir], dir);
+    assert.equal(cli.code, 1);
+    assert.match(cli.err, /P1 is in no milestone/);
+  } finally {
+    removeCopy(dir);
+  }
+});
+
+test("P2.1 a claim with no cases fails check", () => {
+  const dir = copyExample();
+  try {
+    edit(dir, "spec/features/notices.yaml", "    cases:\n      - id: P1.1", "    cases: []\n    old:\n      - id: P1.1");
+    const cli = runCli(["check", dir], dir);
+    assert.equal(cli.code, 1);
+    assert.match(cli.err, /P1 has no cases/);
+  } finally {
+    removeCopy(dir);
+  }
+});
+
+test("P2.2 a case with no refuted_when fails check", () => {
+  const dir = copyExample();
+  try {
+    edit(dir, "spec/features/notices.yaml", '        refuted_when: The member\'s board does not show "Office closed Friday"', "        refuted_when:");
+    const cli = runCli(["check", dir], dir);
+    assert.equal(cli.code, 1);
+    assert.match(cli.err, /missing refuted_when/);
+  } finally {
+    removeCopy(dir);
+  }
+});
+
+test("P2.3 the word slow in refuted_when fails and names the case", () => {
+  const dir = copyExample();
+  try {
+    edit(dir, "spec/features/notices.yaml", 'refuted_when: The member\'s board does not show "Office closed Friday"', "refuted_when: The page is slow");
+    const cli = runCli(["check", dir], dir);
+    assert.equal(cli.code, 1);
+    assert.match(cli.err, /P1\.1 refuted_when uses slow/);
+  } finally {
+    removeCopy(dir);
+  }
+});
+
+test("P2.4 a threshold with no digit fails check", () => {
+  const dir = copyExample();
+  try {
+    edit(dir, "spec/features/notices.yaml", "        threshold: p95 at most 500 ms over 300 requests", "        threshold: under the limit");
+    const cli = runCli(["check", dir], dir);
+    assert.equal(cli.code, 1);
+    assert.match(cli.err, /threshold holds no number/);
+  } finally {
+    removeCopy(dir);
+  }
+});
+
+test("P3.1 an idea with no bet fails check", () => {
+  const dir = copyExample();
+  try {
+    edit(dir, "spec/idea.yaml", "bets:\n  - id: B1", "bets: []\nunused:\n  - id: B1");
+    const cli = runCli(["check", dir], dir);
+    assert.equal(cli.code, 1);
+    assert.match(cli.err, /has no bets/);
+  } finally {
+    removeCopy(dir);
+  }
+});
+
+test("P3.2 a bet whose kill_if holds no digit fails check", () => {
+  const dir = copyExample();
+  try {
+    edit(dir, "spec/idea.yaml", "    kill_if: Under 40 percent of members open the board in any 14 days after the first 30 days of use.", "    kill_if: too few people use it");
+    const cli = runCli(["check", dir], dir);
+    assert.equal(cli.code, 1);
+    assert.match(cli.err, /kill_if holds no number/);
+  } finally {
+    removeCopy(dir);
+  }
+});

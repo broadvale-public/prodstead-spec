@@ -1,0 +1,33 @@
+{
+  "name": "prodstead-spec",
+  "version": "0.1.0",
+  "description": "Check a prodstead spec and give each case a verdict.",
+  "type": "module",
+  "license": "MIT",
+  "engines": {
+    "node": ">=22"
+  },
+  "bin": {
+    "prodstead-spec": "./dist/src/cli.js"
+  },
+  "exports": {
+    ".": {
+      "types": "./dist/src/index.d.ts",
+      "import": "./dist/src/index.js"
+    }
+  },
+  "files": [
+    "dist/src"
+  ],
+  "scripts": {
+    "build": "tsc -p tsconfig.json",
+    "test": "mkdir -p test-results && node --test --test-reporter=junit --test-reporter-destination=test-results/junit.xml dist/test/*.test.js"
+  },
+  "dependencies": {
+    "yaml": "^2.9.1"
+  },
+  "devDependencies": {
+    "@types/node": "^26.6.12",
+    "typescript": "^7.1.2"
+  }
+}
