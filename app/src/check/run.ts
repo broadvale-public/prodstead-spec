@@ -2,6 +2,7 @@ import { cpSync, existsSync, mkdirSync, mkdtempSync, readFileSync, readdirSync, 
 import { tmpdir } from "node:os";
 import path from "node:path";
 import { parse } from "yaml";
+import { formatOf } from "../format.js";
 import { checkNotes, checkWarnings, fault } from "../messages.js";
 import { SpecToolError, type SpecError } from "../types.js";
 import { asArray, embed, fill, isMap, normalizeYaml, relocate } from "../util.js";
@@ -54,6 +55,9 @@ export function check(targetInput: string, options?: { change?: string }): Check
         errors.push(fault(changeDir, "missingPath", { path: changeDir }));
       }
     }
+
+    const format = formatOf(peek(path.join(tmp, "idea.yaml")));
+    if ("unknown" in format) errors.push(fault("idea.yaml", "unknownFormat", { format: format.unknown }));
 
     errors.push(...validateResearch(tmp));
     errors.push(...validateIdea(tmp));

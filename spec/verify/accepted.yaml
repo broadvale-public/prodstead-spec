@@ -9,12 +9,6 @@ cases:
   - id: P4.3
     person: grok-build
     reason: Format version 2 is milestone M2. This commit builds M1.
-  - id: P5.1
-    person: grok-build
-    reason: Format version 2 is milestone M2. This commit builds M1.
-  - id: P5.2
-    person: grok-build
-    reason: Format version 2 is milestone M2. This commit builds M1.
   - id: P5.3
     person: grok-build
     reason: Format version 2 is milestone M2. This commit builds M1.
@@ -117,6 +111,12 @@ cases:
   - id: P21.2
     person: grok-build
     reason: Agent command files from init are milestone M4. This commit builds M1.
+  - id: P21.3
+    person: grok-build
+    reason: Agent files for every agent are milestone M4. This commit has not built init yet.
+  - id: P21.4
+    person: grok-build
+    reason: Agent files for a folder that already exists are milestone M4. This commit has not built init yet.
   - id: P22.1
     person: grok-build
     reason: The worked example of an existing app is milestone M4. This commit builds M1.
@@ -132,6 +132,18 @@ cases:
   - id: P23.2
     person: grok-build
     reason: The CI step other repos use is milestone M4. This commit builds M1.
+  - id: P29.1
+    person: grok-build
+    reason: The tests command is milestone M4. This commit has not built it yet.
+  - id: P29.2
+    person: grok-build
+    reason: The tests command is milestone M4. This commit has not built it yet.
+  - id: P29.3
+    person: grok-build
+    reason: The tests command is milestone M4. This commit has not built it yet.
+  - id: P29.4
+    person: grok-build
+    reason: The tests command is milestone M4. This commit has not built it yet.
   - id: P24.3
     person: grok-build
     reason: This session does not push, so the CI job result for this commit is not known yet.
