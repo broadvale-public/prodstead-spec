@@ -19,7 +19,7 @@ const USAGE = [
   "usage: prodstead-spec verify [--strict] [--target <url>] [--probe <url>] <result file>...",
   "usage: prodstead-spec report [--markdown] [verdict file]",
   "usage: prodstead-spec change apply <id> [app folder]",
-  "usage: prodstead-spec init [folder] [--agents <id,id|all>]",
+  "usage: prodstead-spec init [folder] [--agents <id,id|all>] [--editor]",
   "usage: prodstead-spec tests --runner <id> --out <folder> [app folder]",
   "usage: prodstead-spec next [app folder]",
   "usage: prodstead-spec status [app folder]",
@@ -41,8 +41,13 @@ function main(argv: string[]): void {
 function runInit(args: string[]): void {
   const folders: string[] = [];
   let agents: string[] | undefined;
+  let editorOnly = false;
   for (let i = 0; i < args.length; i++) {
     const arg = args[i];
+    if (arg === "--editor") {
+      editorOnly = true;
+      continue;
+    }
     if (arg === "--agents") {
       const value = args[i + 1] ?? "";
       if (value === "" || value.startsWith("--")) failUsage();
@@ -58,7 +63,7 @@ function runInit(args: string[]): void {
   const folder = folders[0] ?? process.cwd();
   const target = path.resolve(folder);
   if (!existsSync(target) || !statSync(target).isDirectory()) failUsage();
-  const plan = planInit(target, { agents });
+  const plan = planInit(target, { agents, editorOnly });
   if (plan.error) {
     console.error(`error: ${plan.error}`);
     process.exit(1);
@@ -68,6 +73,7 @@ function runInit(args: string[]): void {
     mkdirSync(path.dirname(full), { recursive: true });
     writeFileSync(full, file.text);
   }
+  for (const note of plan.notes ?? []) process.stdout.write(note.endsWith("\n") ? note : `${note}\n`);
   console.log(`ok ${target}`);
 }
 
