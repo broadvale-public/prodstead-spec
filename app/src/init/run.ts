@@ -1,7 +1,7 @@
 import { existsSync, readFileSync, statSync } from "node:fs";
 import path from "node:path";
 import { fileURLToPath } from "node:url";
-import { agentFiles } from "./agents.js";
+import { agentFiles, skillFiles } from "./agents.js";
 import { planEditorSettings } from "./editor.js";
 import { sampleFiles } from "./sample.js";
 
@@ -28,17 +28,22 @@ export function planInit(dir: string, options: InitOptions = {}): InitPlan {
       notes: editor.print === undefined ? [] : [editor.print],
     };
   }
-  if (existsSync(path.join(root, "spec"))) {
+  const withSpec = existsSync(path.join(root, "spec"));
+  if (withSpec && options.agents === undefined) {
     return { files: [], error: "spec/ already exists" };
   }
-  const name = path.basename(root);
-  const files = sampleFiles(name);
-  files[".gitignore"] = gitignore(root);
-  if (editor.text !== undefined) files[SETTINGS] = editor.text;
+  const files: Record<string, string> = {};
+  if (!withSpec) {
+    const name = path.basename(root);
+    Object.assign(files, sampleFiles(name));
+    files[".gitignore"] = gitignore(root);
+    if (editor.text !== undefined) files[SETTINGS] = editor.text;
+  }
   for (const file of agentFiles(root, options.agents ?? [])) files[file.path] = file.text;
+  for (const file of skillFiles()) files[file.path] = file.text;
   return {
     files: Object.entries(files).map(([file, text]) => ({ path: file, text })),
-    notes: editor.print === undefined ? [] : [editor.print],
+    notes: !withSpec && editor.print !== undefined ? [editor.print] : [],
   };
 }
 

@@ -1,4 +1,4 @@
-import { existsSync, readFileSync, statSync } from "node:fs";
+import { existsSync, readdirSync, readFileSync, statSync } from "node:fs";
 import path from "node:path";
 import { fileURLToPath } from "node:url";
 import type { InitFile } from "./run.js";
@@ -8,12 +8,14 @@ export const SECTION_END = "<!-- prodstead-spec:end -->";
 
 const WINDSURF_MAX = 12000;
 
-const SKILL_FILES = [
-  "build-story/SKILL.md",
-  "import-spec/SKILL.md",
-  "write-spec/SKILL.md",
-  "write-script/SKILL.md",
-  "write-tests/SKILL.md",
+// names.core_skills. import-app is not here. It is only for the Prodstead layout.
+const CORE_SKILLS = [
+  "write-spec",
+  "build-story",
+  "write-tests",
+  "write-script",
+  "spec-from-app",
+  "import-spec",
 ];
 
 type Kind = "md" | "cursor" | "toml" | "copilot" | "windsurf";
@@ -77,6 +79,29 @@ export function agentFiles(root: string, requested: string[]): InitFile[] {
   return files;
 }
 
+// Skill files belong to the tool. A second run replaces them.
+export function skillFiles(): InitFile[] {
+  const root = skillsRoot();
+  const files: InitFile[] = [];
+  for (const name of CORE_SKILLS) {
+    const dir = path.join(root, name);
+    if (!existsSync(dir) || !statSync(dir).isDirectory()) continue;
+    const walk = (folder: string): void => {
+      for (const entry of readdirSync(folder)) {
+        const full = path.join(folder, entry);
+        if (statSync(full).isDirectory()) {
+          walk(full);
+          continue;
+        }
+        const rel = path.relative(dir, full).split(path.sep).join("/");
+        files.push({ path: `skills/${name}/${rel}`, text: readFileSync(full, "utf8") });
+      }
+    };
+    walk(dir);
+  }
+  return files;
+}
+
 function readIfFile(file: string): string | null {
   if (!existsSync(file) || !statSync(file).isFile()) return null;
   return readFileSync(file, "utf8");
@@ -95,7 +120,8 @@ type SkillText = { path: string; text: string };
 function loadSkills(): SkillText[] {
   const root = skillsRoot();
   const found: SkillText[] = [];
-  for (const rel of SKILL_FILES) {
+  for (const name of CORE_SKILLS) {
+    const rel = `${name}/SKILL.md`;
     const full = path.join(root, rel);
     if (!existsSync(full)) continue;
     found.push({ path: `skills/${rel}`, text: readFileSync(full, "utf8") });
@@ -122,7 +148,8 @@ function windsurfSteps(): string {
     "3. Write a change as spec/changes/<id>/ with change.yaml and claims.yaml. Run prodstead-spec check --change <id>, then prodstead-spec change apply <id>.",
     "4. Write a verifier script with skills/write-script/SKILL.md, then run prodstead-spec verify.",
     "5. Fill a pending test with the command tests. The steps are in skills/write-tests/SKILL.md.",
-    "6. Import an OpenSpec or a Spec Kit spec with skills/import-spec/SKILL.md.",
+    "6. Write a spec from what the running app does with skills/spec-from-app/SKILL.md.",
+    "7. Import an OpenSpec or a Spec Kit spec with skills/import-spec/SKILL.md.",
     "",
   ].join("\n");
 }
@@ -143,6 +170,7 @@ function header(): string[] {
     "Write a spec and a change with skills/write-spec/SKILL.md.",
     "Write a script with skills/write-script/SKILL.md.",
     "Fill a pending test with the command tests. The steps are in skills/write-tests/SKILL.md.",
+    "Write a spec from what the running app does with skills/spec-from-app/SKILL.md.",
     "Import an OpenSpec or a Spec Kit spec with skills/import-spec/SKILL.md.",
   ];
 }
