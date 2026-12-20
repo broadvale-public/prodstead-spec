@@ -1,0 +1,13 @@
+kind: story
+id: M2-E1-S7
+epic: M2-E1
+milestone: M2
+title: "Prodstead architecture keys are an add-on rule"
+claim: P6
+build:
+  - "The rules that architecture.yaml must hold terraform, payment, support and otlp run only with the add-on prodstead."
+  - "The runtime.yaml example in skills/import-app/SKILL.md passes check with the add-on. It uses the kinds and clouds that check accepts."
+  - "skills/write-spec/SKILL.md and skills/import-app/SKILL.md say what the code does with a design/ folder beside spec/: the add-on gives a warning about an extra name at the top. They do not say it is refused."
+how:
+  - "The core check of architecture.yaml keeps only rules that hold for any app, or none if there are none."
+refuted_if: "Check with no add-on refuses an architecture.yaml for missing Prodstead keys, or a skill example fails check with the add-on."

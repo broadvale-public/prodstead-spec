@@ -1,0 +1,12 @@
+kind: story
+id: M6-E2-S3
+epic: M6-E2
+milestone: M6
+title: "Editor checks work after npx"
+claim: P31
+build:
+  - "init and init --editor write local schema paths when node_modules/prodstead-spec/schemas/ exists, and else URLs of the form https://cdn.jsdelivr.net/npm/prodstead-spec@<version>/schemas/<file>."
+how:
+  - "The version comes from the package.json of the running package."
+  - "The test does not fetch the URL. It checks the form and the version."
+refuted_if: "After init with no install, a schema path points at a file that does not exist or at another version."

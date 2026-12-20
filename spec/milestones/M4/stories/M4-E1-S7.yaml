@@ -1,0 +1,11 @@
+kind: story
+id: M4-E1-S7
+epic: M4-E1
+milestone: M4
+title: "A passing check prints one line"
+claim: P34
+build:
+  - "check prints notes only with --verbose. The library check still returns all notes."
+how:
+  - "Warnings, such as stale scripts or the add-on folder rules, are still printed without --verbose."
+refuted_if: "A clean check prints more than one line, or --verbose prints no notes."

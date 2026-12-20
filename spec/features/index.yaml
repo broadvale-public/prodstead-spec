@@ -22,7 +22,7 @@ order:
   - file: start.yaml
     id: start
     title: Starting
-    items: 5
+    items: 6
   - file: work.yaml
     id: work
     title: Working through a spec

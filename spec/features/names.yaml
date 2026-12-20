@@ -154,6 +154,14 @@ names:
       file: .roo/commands/
     - id: opencode
       file: .opencode/command/
+      also_writes: .opencode/commands/, because opencode versions differ in the folder they read
+  core_skills:
+    - write-spec
+    - build-story
+    - write-tests
+    - write-script
+    - spec-from-app
+    - import-spec
   test_runners:
     - id: vitest
       writes: A .test.ts file with it.todo for each case.

@@ -143,6 +143,21 @@ items:
         do: Run check on the repo with the add-on prodstead and read its output
         refuted_when: The output holds no line about the folder tools/ at the top of the repo
         checked_by: build
+      - id: P6.6
+        given: An app folder with a valid spec and a spec/design/architecture.yaml that has none of the keys terraform, payment, support or otlp
+        do: Run check on the app folder with no add-on
+        refuted_when: The exit status is not 0, or the output names terraform, payment, support or otlp
+        checked_by: build
+      - id: P6.7
+        given: The same app folder
+        do: Run check on the app folder with the add-on prodstead
+        refuted_when: The exit status is 0
+        checked_by: build
+      - id: P6.8
+        given: Each runtime.yaml example in the skills under skills/, put in an app folder with a valid spec
+        do: Run check on each app folder with the add-on prodstead
+        refuted_when: The exit status is not 0 for 1 or more examples
+        checked_by: build
   - id: P28
     action: add
     title: One document can be checked alone

@@ -5,7 +5,7 @@ items:
   - id: P7
     action: add
     title: A build case gets its verdict from the test results
-    proposition: For a case checked by build, verify reads the test result files it was given, in a format from names.test_results. The verdict follows names.checkers for build. A test names a case by holding the case id in its name. The language of the tests does not matter.
+    proposition: For a case checked by build, verify reads the test result files it was given, in a format from names.test_results. The verdict follows names.checkers for build. A test names a case by holding the case id in its name. The id may also be written with an underscore in place of the dot, such as P1_1, because a Python or Go function name cannot hold a dot. The language of the tests does not matter.
     reason: A team already has tests. Naming a case in a test is the smallest step that ties the spec to the code.
     cases:
       - id: P7.1
@@ -84,6 +84,11 @@ items:
         given: A spec with the verifier case P2.1 and an http script for it, a local test server, and no test result file
         do: Run verify with --target and the URL of the test server, and no result file
         refuted_when: The exit status is 2, or the verdict of P2.1 is not yet checked
+        checked_by: build
+      - id: P9.8
+        given: A spec with a verifier case that has a script, and a target URL where nothing listens
+        do: Run verify with that target and no --strict flag
+        refuted_when: The exit status is 0, or the output does not name the target URL
         checked_by: build
   - id: P10
     action: add

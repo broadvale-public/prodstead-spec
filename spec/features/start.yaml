@@ -27,7 +27,7 @@ items:
   - id: P21
     action: add
     title: The common coding agents get their commands
-    proposition: The command init writes AGENTS.md, and for each agent the builder picks from names.agents, the file that agent reads, with the steps to write a spec, to write a change, to write a script for a case and to fill a pending test. The steps are the text of the skills in this repo. The rule for which files are written is names.agents_rule.
+    proposition: The command init writes AGENTS.md, and for each agent the builder picks from names.agents, the file that agent reads, with the steps to write a spec, to write a change, to write a script for a case and to fill a pending test. The steps are the text of the skills in this repo. The rule for which files are written is names.agents_rule. The agent files name every skill in names.core_skills. init --agents also works in a folder that already holds a spec. Then it writes only the agent files and changes no file under spec/. Running it again updates the text that init wrote and keeps the text a person added.
     reason: A builder should not paste a skill into each agent by hand, and should not get files for agents they do not use.
     cases:
       - id: P21.1
@@ -49,6 +49,16 @@ items:
         given: A folder with a .cursor/ folder and no spec/ folder
         do: Run init with no --agents flag, then list the files it wrote
         refuted_when: AGENTS.md or the file under .cursor/rules/ is missing, or a file for an agent other than agents-md and cursor exists
+        checked_by: build
+      - id: P21.5
+        given: An empty folder
+        do: Run init with --agents all, then read each agent file it wrote
+        refuted_when: 1 or more agent files do not name each skill in names.core_skills, or the skill file it names is not written
+        checked_by: build
+      - id: P21.6
+        given: A folder with a valid spec and an AGENTS.md that holds a line a person wrote
+        do: Run init with --agents claude-code, then compare every file under spec/ with its copy from before, then read AGENTS.md
+        refuted_when: The exit status is not 0, a file under spec/ changed, the file for claude-code is missing, or AGENTS.md lacks the line the person wrote
         checked_by: build
   - id: P22
     action: add
@@ -122,4 +132,25 @@ items:
         given: The package installed from npm
         do: List the files under skills/write-tests/ in the package, then read the agent files init writes
         refuted_when: SKILL.md is missing, or an agent file does not name the command tests
+        checked_by: build
+      - id: P29.5
+        given: For each runner in names.test_runners, a JUnit XML file with one passed test whose name is the name that tests wrote for P1.1 with that runner
+        do: Run verify with each file, then read the verdict file
+        refuted_when: For 1 or more runners, the verdict of P1.1 is not proven
+        checked_by: build
+  - id: P34
+    action: add
+    title: A passing check prints one line
+    proposition: When check finds no error and no warning, it prints one line that starts with ok. The notes it collects, such as counts and parts it skipped, are printed only with the flag --verbose. Errors and warnings are always printed.
+    reason: A builder who sees six lines on the first run thinks something is wrong, and stops reading the lines that matter.
+    cases:
+      - id: P34.1
+        given: An empty folder
+        do: Run init, then run check on the folder and count the lines it prints
+        refuted_when: The exit status is not 0, or it prints more than 1 line
+        checked_by: build
+      - id: P34.2
+        given: The same folder
+        do: Run check with --verbose
+        refuted_when: The output holds no line that starts with note
         checked_by: build

@@ -1,0 +1,11 @@
+kind: story
+id: M3-E1-S10
+epic: M3-E1
+milestone: M3
+title: "A target that cannot be reached fails the run"
+claim: P9
+build:
+  - "When --target is given and the first request to it gets no answer, verify prints an error that names the URL and exits 1. The cases stay not yet checked in the verdict file."
+how:
+  - "An answer with any HTTP status counts as reached. Only a failed connection or a timeout counts as not reached."
+refuted_if: "Verify with a target where nothing listens exits 0 without --strict."

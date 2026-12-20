@@ -1,0 +1,13 @@
+kind: story
+id: M4-E3-S3
+epic: M4-E3
+milestone: M4
+title: "Tests written for pytest and Go get a verdict"
+claim: P29
+build:
+  - "Verify reads a case id written with an underscore, such as test_P1_1 or TestP1_1, as the same case as P1.1."
+  - "The usage text of tests shows --out as optional, with its default."
+how:
+  - "The underscore form must not be read inside a longer word or number. P1_10 is P1.10, not P1.1."
+  - "The test for P29.5 uses the names that the tests command writes, so it needs no pytest or Go on the machine."
+refuted_if: "A passed test written by tests for pytest or Go leaves its case not yet checked."

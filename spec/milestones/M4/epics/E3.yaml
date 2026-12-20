@@ -8,3 +8,5 @@ stories:
     file: "../stories/M4-E3-S1.yaml"
   - id: M4-E3-S2
     file: "../stories/M4-E3-S2.yaml"
+  - id: M4-E3-S3
+    file: "../stories/M4-E3-S3.yaml"

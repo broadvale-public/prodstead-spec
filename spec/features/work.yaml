@@ -46,7 +46,7 @@ items:
   - id: P31
     action: add
     title: The editor checks spec files while you type
-    proposition: The command init writes the setting in names.editor, so an editor with a YAML language server checks each spec file against its schema while it is typed and offers its field names. init --editor writes only that setting in a folder that already holds a spec.
+    proposition: The command init writes the setting in names.editor, so an editor with a YAML language server checks each spec file against its schema while it is typed and offers its field names. init --editor writes only that setting in a folder that already holds a spec. When the package is not installed in the folder, the setting points at the schema files of the same package version on a public package CDN, so it works after npx with no install.
     reason: A field written wrong is found at once in the editor, not later in a check run.
     cases:
       - id: P31.1
@@ -63,6 +63,11 @@ items:
         given: A folder that holds spec/ and a .vscode/settings.json with other keys
         do: Run init --editor, then compare the other keys and every file under spec/ with their copies from before
         refuted_when: yaml.schemas is missing, a key other than yaml.schemas changed, or a file under spec/ changed
+        checked_by: build
+      - id: P31.4
+        given: An empty folder with no node_modules folder
+        do: Run init, then read each schema path in yaml.schemas in .vscode/settings.json
+        refuted_when: A path is a local path that does not exist, or a URL that does not hold the version of the package that ran init
         checked_by: build
   - id: P32
     action: add

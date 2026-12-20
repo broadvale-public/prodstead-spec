@@ -1,0 +1,14 @@
+kind: story
+id: M4-E1-S6
+epic: M4-E1
+milestone: M4
+title: "Agent files hold every skill, and can be added later"
+claim: P21
+build:
+  - "The agent files name and ship all skills in names.core_skills. import-app stays out, because it is only for the Prodstead layout."
+  - "init --agents works in a folder that already holds spec/. It writes only agent files and skill files, and changes nothing under spec/."
+  - "In AGENTS.md and other shared files, init writes its text between a start marker line and an end marker line. On a second run it replaces only the text between the markers. A file with no markers gets the block added at its end."
+how:
+  - "Skill files that init writes in their own folder are replaced on a second run, because they belong to the tool."
+  - "A plain init in a folder that holds spec/ still refuses, as today. Only the flags --agents, --editor and --ci work there."
+refuted_if: "An agent file lacks spec-from-app, or init --agents in a repo with a spec fails, changes spec/, or removes text a person wrote."
