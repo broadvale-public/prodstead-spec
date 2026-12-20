@@ -21,7 +21,8 @@ const USAGE = [
   "usage: prodstead-spec change apply <id> [app folder]",
   "usage: prodstead-spec init [folder] [--agents <id,id|all>] [--editor]",
   "usage: prodstead-spec init [folder] --ci",
-  "usage: prodstead-spec tests --runner <id> --out <folder> [app folder]",
+  "usage: prodstead-spec tests --runner <id> [--out <folder>] [app folder]",
+  "    --out is optional. It defaults to <app folder>/tests.",
   "usage: prodstead-spec next [app folder]",
   "usage: prodstead-spec status [app folder]",
 ].join("\n");

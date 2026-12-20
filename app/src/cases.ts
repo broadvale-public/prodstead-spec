@@ -54,8 +54,23 @@ export function specDirectory(dir: string): string {
   return dir;
 }
 
+// A dotted id is P1.1. An underscore id is the same case, because a Python or
+// Go function name cannot hold a dot: test_P1_1 and TestP1_1 are P1.1.
+// P1_10 is P1.10. An id inside a longer word, such as fooP1_1 or P1_1extra, is not read.
 export function caseIdsIn(name: string): string[] {
-  return name.match(/(?<![A-Za-z0-9_])P\d+\.\d+(?!\d)/g) ?? [];
+  const found: string[] = [];
+  const seen = new Set<string>();
+  const add = (id: string): void => {
+    if (seen.has(id)) return;
+    seen.add(id);
+    found.push(id);
+  };
+  for (const match of name.matchAll(/(?<![A-Za-z0-9_])P\d+\.\d+(?!\d)/g)) add(match[0]);
+  for (const match of name.matchAll(/(?<![A-Za-z0-9])P\d+_\d+(?![A-Za-z0-9_])|(?<![A-Za-z0-9_])TestP\d+_\d+(?![A-Za-z0-9_])/g)) {
+    const token = match[0].startsWith("TestP") ? match[0].slice(4) : match[0];
+    add(token.replace("_", "."));
+  }
+  return found;
 }
 
 function casesInDocument(doc: Record<string, unknown>): { cases: SpecCase[]; claims: SpecClaim[] } {

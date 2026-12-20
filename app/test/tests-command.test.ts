@@ -1,9 +1,10 @@
 import assert from "node:assert/strict";
 import { execFileSync } from "node:child_process";
-import { existsSync, mkdirSync, mkdtempSync, readFileSync, rmSync, writeFileSync } from "node:fs";
+import { existsSync, mkdirSync, mkdtempSync, readdirSync, readFileSync, rmSync, writeFileSync } from "node:fs";
 import { tmpdir } from "node:os";
 import path from "node:path";
 import test from "node:test";
+import { caseIdsIn } from "../src/cases.js";
 import type { VerdictFile } from "../src/types.js";
 import { writeTests } from "../src/tests/write.js";
 import { runCli } from "./cli-run.js";
@@ -170,6 +171,52 @@ test("P29.4 the package has write-tests and init agent files name tests", () => 
   } finally {
     removeCopy(dir);
   }
+});
+
+function writtenName(runner: string, text: string): string {
+  if (runner === "pytest") return text.match(/^def (test_P\d+_\d+)/m)?.[1] ?? "";
+  if (runner === "go") return text.match(/^func (TestP\d+_\d+)/m)?.[1] ?? "";
+  return text.match(/"(P\d+\.\d+ [^"]*)"/)?.[1] ?? "";
+}
+
+function junitPassed(name: string): string {
+  const safe = name.replace(/&/g, "&amp;").replace(/"/g, "&quot;").replace(/</g, "&lt;");
+  return `<?xml version="1.0"?>\n<testsuite>\n  <testcase name="${safe}"/>\n</testsuite>\n`;
+}
+
+test("P29.5 a passed test in the name that tests writes proves P1.1 for each runner", () => {
+  const usage = runCli(["tests"], repoRoot);
+  assert.equal(usage.code, 2);
+  assert.match(usage.err, /\[--out <folder>\]/);
+  assert.match(usage.err, /--out is optional/);
+  assert.match(usage.err, /defaults to <app folder>\/tests/);
+  for (const runner of ["vitest", "jest", "node", "pytest", "go"]) {
+    const dir = fresh();
+    try {
+      specWithBuildCase(dir);
+      const out = path.join(dir, "out");
+      const cli = runCli(["tests", "--runner", runner, "--out", out, dir], dir);
+      assert.equal(cli.code, 0, cli.err);
+      const names = readdirSync(out);
+      assert.equal(names.length, 1);
+      const name = writtenName(runner, readFileSync(path.join(out, names[0] ?? ""), "utf8"));
+      assert.notEqual(name, "", runner);
+      const results = path.join(dir, "junit.xml");
+      writeFileSync(results, junitPassed(name));
+      const verified = runCli(["verify", results], dir);
+      assert.equal(verified.code, 0, `${runner} ${name}\n${verified.err}\n${verified.out}`);
+      const verdict = JSON.parse(readFileSync(path.join(dir, ".prodstead/verdicts.json"), "utf8")) as VerdictFile;
+      assert.equal(verdict.cases.find((item) => item.id === "P1.1")?.verdict, "proven", `${runner} ${name}`);
+    } finally {
+      removeCopy(dir);
+    }
+  }
+  assert.deepEqual(caseIdsIn("test_P1_1"), ["P1.1"]);
+  assert.deepEqual(caseIdsIn("TestP1_1"), ["P1.1"]);
+  assert.deepEqual(caseIdsIn("test_P1_10"), ["P1.10"]);
+  assert.deepEqual(caseIdsIn("TestP1_10"), ["P1.10"]);
+  assert.deepEqual(caseIdsIn("fooP1_1"), []);
+  assert.deepEqual(caseIdsIn("P1_1extra"), []);
 });
 
 test("tests rejects a runner that is not in names.test_runners", () => {
