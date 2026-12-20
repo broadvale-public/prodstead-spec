@@ -213,6 +213,113 @@ test("P6.5 check with the prodstead add-on warns about the folder tools/ at the 
   }
 });
 
+const CORE_ARCH = `kind: architecture
+stage: software_architecture
+milestone: M1
+covers: [P1]
+components:
+  - id: web
+data:
+  tables:
+    - name: notices
+network: {}
+secrets: {}
+cloud: {}
+ui:
+  components_dir: app/web
+  tokens_file: spec/design/ui.yaml
+  no_javascript: The board is server rendered.
+  packages:
+    - name: hono
+      why: Routes
+  browser_packages: []
+  checks: [contrast]
+environments:
+  uat: {}
+  production: {}
+transactions:
+  - name: post_notice
+out_of_scope: [chat]
+`;
+
+function appWithCoreArch(): string {
+  const dir = tempApp();
+  writeV2App(dir, [{ id: "P1", cases: [{ id: "P1.1", refuted_when: "The page shows the word missing" }] }]);
+  mkdirSync(path.join(dir, "spec", "design"), { recursive: true });
+  writeFileSync(path.join(dir, "spec", "design", "architecture.yaml"), CORE_ARCH);
+  return dir;
+}
+
+test("P6.6 check with no add-on allows architecture.yaml without terraform, payment, support or otlp", () => {
+  const dir = appWithCoreArch();
+  try {
+    const cli = runCli(["check", dir], dir);
+    assert.equal(cli.code, 0, cli.err + cli.out);
+    assert.doesNotMatch(`${cli.out}\n${cli.err}`, /\b(terraform|payment|support|otlp)\b/i);
+  } finally {
+    rmSync(dir, { recursive: true, force: true });
+  }
+});
+
+test("P6.7 the prodstead add-on fails that architecture.yaml", () => {
+  const dir = appWithCoreArch();
+  try {
+    const cli = runCli(["check", dir, "--addon", "prodstead"], dir);
+    assert.notEqual(cli.code, 0);
+    assert.match(cli.err, /terraform/);
+    assert.match(cli.err, /payment/);
+    assert.match(cli.err, /support/);
+    assert.match(cli.err, /otlp/);
+  } finally {
+    rmSync(dir, { recursive: true, force: true });
+  }
+});
+
+function runtimeExamples(): string[] {
+  const found: string[] = [];
+  const walk = (folder: string): void => {
+    for (const name of readdirSync(folder)) {
+      const full = path.join(folder, name);
+      if (statSync(full).isDirectory()) {
+        walk(full);
+        continue;
+      }
+      if (!name.endsWith(".md")) continue;
+      const text = readFileSync(full, "utf8");
+      for (const block of text.matchAll(/```yaml\n([\s\S]*?)```/g)) {
+        if (block[1]?.includes("format: prodstead-app/1")) found.push(block[1]);
+      }
+    }
+  };
+  walk(path.join(repoRoot, "skills"));
+  return found;
+}
+
+test("P6.8 each runtime.yaml example passes check with the prodstead add-on", () => {
+  const examples = runtimeExamples();
+  assert.ok(examples.length >= 2, `found ${examples.length}`);
+  for (const example of examples) {
+    const dir = tempApp();
+    try {
+      writeV2App(dir, [{ id: "P1", cases: [{ id: "P1.1", refuted_when: "The page shows the word missing" }] }]);
+      writeFileSync(path.join(dir, "runtime.yaml"), example);
+      const cli = runCli(["check", dir, "--addon", "prodstead"], dir);
+      assert.equal(cli.code, 0, `${cli.err}\n${example}`);
+    } finally {
+      rmSync(dir, { recursive: true, force: true });
+    }
+  }
+  for (const rel of ["skills/write-spec/SKILL.md", "skills/import-app/SKILL.md"]) {
+    const text = readFileSync(path.join(repoRoot, rel), "utf8");
+    const start = text.indexOf("A `design/` folder beside `spec/`");
+    assert.notEqual(start, -1, rel);
+    const sentence = text.slice(start, text.indexOf("\n\n", start));
+    assert.match(sentence, /extra name at the top/);
+    assert.match(sentence, /warning/);
+    assert.doesNotMatch(sentence, /refused/);
+  }
+});
+
 test("format prodstead-spec/2 is a known version", () => {
   const dir = copyExample();
   try {

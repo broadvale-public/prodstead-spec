@@ -60,7 +60,7 @@ When you finish, the app folder's top holds only these:
   listed in `.gitignore`).
 - At the repo's top only: the repo's own files, which are `.github/`, `.gitattributes` and `LICENSE`.
 
-A `design/` folder beside `spec/` is refused. Design goes in `spec/design/`.
+A `design/` folder beside `spec/` is an extra name at the top. With the add-on prodstead, check prints a warning about that name. Design goes in `spec/design/`.
 
 Move every other file and folder at the app folder's top into `app/` with `git mv`:
 
@@ -83,13 +83,13 @@ app:
   repo: https://github.com/owner/repo.git
   owner: Name of the person who answers questions
 cloud:
-  provider: cloudflare          # one of: aws, gcp, azure, cloudflare, digitalocean, oci
+  provider: cloudflare          # cloudflare or aws
   account: the account id       # an id, not a secret
   region: auto                  # or a region name
   dns: cloudflare               # who runs DNS for the domains
 units:
   - id: api
-    kind: worker                # one of: worker, static, container, job
+    kind: worker                # one of: service, worker, static, job
     path: app/server
     wrangler: app/server/wrangler.jsonc     # a worker, static, or job unit
     domains: [api.example.com]

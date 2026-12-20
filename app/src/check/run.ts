@@ -94,9 +94,10 @@ export function check(targetInput: string, options?: { change?: string; addon?: 
       epics,
       stories,
     }));
+    const prodstead = options?.addon === "prodstead";
     const stages: Array<[string, string, (root: string, version: SpecVersion) => SpecError[]]> = [
       ["design", "design.yaml", validateDesign],
-      ["architecture", "architecture.yaml", validateArchitecture],
+      ["architecture", "architecture.yaml", (root, specVersion) => validateArchitecture(root, specVersion, prodstead)],
       ["ui", "ui.yaml", validateUi],
     ];
     for (const [stage, file, fn] of stages) {

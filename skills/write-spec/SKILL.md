@@ -69,7 +69,7 @@ vertical folder or a product folder, is a plain folder or the top of a monorepo.
     archive/             earlier versions of files a change replaced
 ```
 
-A `design/` folder beside `spec/` is refused. An app's design is in `spec/design/`. Pricing, pitch and sales go in
+A `design/` folder beside `spec/` is an extra name at the top. With the add-on prodstead, check prints a warning about that name. An app's design is in `spec/design/`. Pricing, pitch and sales go in
 `business/`, and scratch files go in `.work/`. Those names are not required.
 
 ## Scratch files

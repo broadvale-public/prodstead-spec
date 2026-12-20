@@ -5,7 +5,7 @@ import { fault } from "../messages.js";
 import { asArray, embed, hasKey, isMap, rubyInspect } from "../util.js";
 import type { SpecError } from "../types.js";
 
-export function validateArchitecture(root: string, version: SpecVersion = 1): SpecError[] {
+export function validateArchitecture(root: string, version: SpecVersion = 1, prodstead = false): SpecError[] {
   const errors: SpecError[] = [];
   const doc = loadYaml(path.join(root, "design", "architecture.yaml"), errors);
   if (!isMap(doc)) return errors;
@@ -37,16 +37,17 @@ export function validateArchitecture(root: string, version: SpecVersion = 1): Sp
   if (!isMap(doc.network)) errors.push(fault("design/architecture.yaml", "archNetwork"));
   if (!isMap(doc.secrets)) errors.push(fault("design/architecture.yaml", "archSecrets"));
   if (!isMap(doc.cloud)) errors.push(fault("design/architecture.yaml", "archCloud"));
-  const terraform = isMap(doc.terraform) ? doc.terraform : undefined;
-  if (!terraform || !Array.isArray(terraform.modules)) errors.push(fault("design/architecture.yaml", "archTerraform"));
-  const payment = isMap(doc.payment) ? doc.payment : undefined;
-  if (!payment || embed(payment.binding).trim() === "") errors.push(fault("design/architecture.yaml", "archPayment"));
-
-  const support = isMap(doc.support) ? doc.support : undefined;
-  const widget = support ? embed(support.widget).trim() : "";
-  if (widget !== "on" && widget !== "off") errors.push(fault("design/architecture.yaml", "archWidget"));
-  const otlp = isMap(doc.otlp) ? doc.otlp : undefined;
-  if (!otlp || embed(otlp.exporter).trim() === "") errors.push(fault("design/architecture.yaml", "archOtlp"));
+  if (prodstead) {
+    const terraform = isMap(doc.terraform) ? doc.terraform : undefined;
+    if (!terraform || !Array.isArray(terraform.modules)) errors.push(fault("design/architecture.yaml", "archTerraform"));
+    const payment = isMap(doc.payment) ? doc.payment : undefined;
+    if (!payment || embed(payment.binding).trim() === "") errors.push(fault("design/architecture.yaml", "archPayment"));
+    const support = isMap(doc.support) ? doc.support : undefined;
+    const widget = support ? embed(support.widget).trim() : "";
+    if (widget !== "on" && widget !== "off") errors.push(fault("design/architecture.yaml", "archWidget"));
+    const otlp = isMap(doc.otlp) ? doc.otlp : undefined;
+    if (!otlp || embed(otlp.exporter).trim() === "") errors.push(fault("design/architecture.yaml", "archOtlp"));
+  }
 
   const ui = doc.ui;
   if (isMap(ui)) {

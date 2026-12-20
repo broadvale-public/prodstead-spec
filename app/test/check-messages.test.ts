@@ -18,13 +18,18 @@ function pattern(template: string): RegExp {
   return new RegExp(`^${body}$`);
 }
 
+const ADDON_KEYS = new Set<CheckMessageId>(["archTerraform", "archPayment", "archWidget", "archOtlp"]);
+
 for (const item of mutations) {
   const template = checkMessages[item.key];
   test(`check reports ${template}`, () => {
     const dir = copyExample();
     try {
       item.apply(dir);
-      const result = check(dir, { change: changeId(dir) });
+      const result = check(dir, {
+        change: changeId(dir),
+        addon: ADDON_KEYS.has(item.key) ? "prodstead" : undefined,
+      });
       const matched = result.errors.some((error) => pattern(template).test(error.message));
       assert.equal(matched, true, result.errors.map((error) => error.message).join("\n") || "(no errors)");
     } finally {
