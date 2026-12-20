@@ -7,6 +7,7 @@ on:
 jobs:
   check:
     runs-on: ubuntu-latest
+    timeout-minutes: 15
     steps:
       - uses: actions/checkout@v4
       - uses: actions/setup-node@v4
@@ -14,7 +15,11 @@ jobs:
           node-version: 22
       - name: Install, build and test
         working-directory: app
-        run: npm ci && npm run build && npm test
+        run: |
+          npm ci
+          npx playwright-core install --with-deps chromium-headless-shell
+          npm run build
+          npm test
       - name: Check this repo
         run: node app/dist/src/cli.js check .
       - name: Verify this repo
