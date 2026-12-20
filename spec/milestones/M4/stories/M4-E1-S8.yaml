@@ -1,0 +1,15 @@
+kind: story
+id: M4-E1-S8
+epic: M4-E1
+milestone: M4
+title: "init writes six skill files in a hidden folder"
+claim: P21
+build:
+  - "init writes only the SKILL.md of each skill in names.core_skills, at .prodstead-spec/skills/<skill>/SKILL.md. It writes no example files and no skills/ folder at the top."
+  - "AGENTS.md and the other agent files name the skills at that path."
+  - "In skills/write-spec/SKILL.md, skills/import-spec/SKILL.md, skills/spec-from-app/SKILL.md and skills/write-script/SKILL.md, each worked example is named by its https URL on the main branch of github.com/broadvale-public/prodstead-spec. The files stay in the package and the repo as they are."
+how:
+  - "A second run of init --agents replaces the files under .prodstead-spec/skills/, as before."
+  - "init does not delete a skills/ folder at the top that an older version wrote. It prints one note that the folder can be removed."
+  - "The add-on prodstead does not warn about .prodstead-spec/ at the top."
+refuted_if: "init writes a skills/ folder at the top, writes an example file, or a skill or agent file names a local file that is not written."

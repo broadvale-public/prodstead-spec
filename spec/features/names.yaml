@@ -155,6 +155,7 @@ names:
     - id: opencode
       file: .opencode/command/
       also_writes: .opencode/commands/, because opencode versions differ in the folder they read
+  skill_folder: .prodstead-spec/skills/<skill>/SKILL.md, in the folder where init runs
   core_skills:
     - write-spec
     - build-story

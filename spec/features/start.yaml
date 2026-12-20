@@ -27,7 +27,7 @@ items:
   - id: P21
     action: add
     title: The common coding agents get their commands
-    proposition: The command init writes AGENTS.md, and for each agent the builder picks from names.agents, the file that agent reads, with the steps to write a spec, to write a change, to write a script for a case and to fill a pending test. The steps are the text of the skills in this repo. The rule for which files are written is names.agents_rule. The agent files name every skill in names.core_skills. init --agents also works in a folder that already holds a spec. Then it writes only the agent files and changes no file under spec/. Running it again updates the text that init wrote and keeps the text a person added.
+    proposition: The command init writes AGENTS.md, and for each agent the builder picks from names.agents, the file that agent reads, with the steps to write a spec, to write a change, to write a script for a case and to fill a pending test. The steps are the text of the skills in this repo. The rule for which files are written is names.agents_rule. The agent files name every skill in names.core_skills. init writes each of those skills as one file at the path in names.skill_folder, and no other skill file. A skill names its worked examples by their URL in this repo, so the examples are not copied into the builder's repo. init --agents also works in a folder that already holds a spec. Then it writes only the agent files and changes no file under spec/. Running it again updates the text that init wrote and keeps the text a person added.
     reason: A builder should not paste a skill into each agent by hand, and should not get files for agents they do not use.
     cases:
       - id: P21.1
@@ -59,6 +59,16 @@ items:
         given: A folder with a valid spec and an AGENTS.md that holds a line a person wrote
         do: Run init with --agents claude-code, then compare every file under spec/ with its copy from before, then read AGENTS.md
         refuted_when: The exit status is not 0, a file under spec/ changed, the file for claude-code is missing, or AGENTS.md lacks the line the person wrote
+        checked_by: build
+      - id: P21.7
+        given: An empty folder
+        do: Run init with --agents all, then list every file it wrote
+        refuted_when: A folder named skills exists at the top, or a file under .prodstead-spec/ is not the SKILL.md of a skill in names.core_skills, or 1 or more of those 6 files is missing
+        checked_by: build
+      - id: P21.8
+        given: The files that init wrote
+        do: Read each SKILL.md under .prodstead-spec/skills/ and each agent file, and follow each path or link to a file they name
+        refuted_when: A named file does not exist in the folder and the name is not an https URL
         checked_by: build
   - id: P22
     action: add
