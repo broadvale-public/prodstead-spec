@@ -112,10 +112,23 @@ function spoil(doc: Record<string, unknown>, schema: { properties?: Record<strin
   throw new Error("no field to change");
 }
 
+function installPacked(dir: string, work: string): void {
+  const packedName = execFileSync("npm", ["pack", "--silent", "--ignore-scripts", "--pack-destination", work], {
+    cwd: path.join(repoRoot, "app"),
+    encoding: "utf8",
+  }).trim().split("\n").pop();
+  const install = path.join(dir, "node_modules", "prodstead-spec");
+  mkdirSync(path.dirname(install), { recursive: true });
+  execFileSync("tar", ["-xzf", path.join(work, packedName ?? ""), "-C", path.dirname(install)]);
+  rmSync(install, { recursive: true, force: true });
+  execFileSync("mv", [path.join(path.dirname(install), "package"), install]);
+}
+
 test("P31.1 init writes yaml.schemas and each schema path exists in the package", () => {
   const dir = fresh();
   const work = mkdtempSync(path.join(tmpdir(), "prodstead-spec-pack-"));
   try {
+    installPacked(dir, work);
     const made = runCli(["init", dir], dir);
     assert.equal(made.code, 0, made.err);
     const settings = JSON.parse(readFileSync(path.join(dir, ".vscode/settings.json"), "utf8")) as {
@@ -125,17 +138,9 @@ test("P31.1 init writes yaml.schemas and each schema path exists in the package"
     for (const kind of KINDS) {
       const key = Object.keys(schemas).find((item) => item.endsWith(`/${kind}`));
       assert.ok(key, kind);
+      assert.ok(key?.startsWith("node_modules/prodstead-spec/schemas/"), key);
       assert.match(schemas[key ?? ""] ?? "", /^spec\//);
     }
-    const packedName = execFileSync("npm", ["pack", "--silent", "--ignore-scripts", "--pack-destination", work], {
-      cwd: path.join(repoRoot, "app"),
-      encoding: "utf8",
-    }).trim().split("\n").pop();
-    const install = path.join(dir, "node_modules", "prodstead-spec");
-    mkdirSync(path.dirname(install), { recursive: true });
-    execFileSync("tar", ["-xzf", path.join(work, packedName ?? ""), "-C", path.dirname(install)]);
-    rmSync(install, { recursive: true, force: true });
-    execFileSync("mv", [path.join(path.dirname(install), "package"), install]);
     for (const schemaPath of Object.keys(schemas)) {
       assert.equal(existsSync(path.join(dir, schemaPath)), true, schemaPath);
     }
@@ -209,6 +214,39 @@ test("P31.3 init --editor keeps other settings keys and does not change spec/", 
     rmSync(dir, { recursive: true, force: true });
   }
 });
+
+test("P31.4 init with no node_modules writes schema URLs of the running version", () => {
+  const pkg = JSON.parse(readFileSync(path.join(repoRoot, "app/package.json"), "utf8")) as { version: string };
+  const version = pkg.version.replaceAll(".", "\\.");
+  const url = new RegExp(`^https://cdn\\.jsdelivr\\.net/npm/prodstead-spec@${version}/schemas/[^/]+$`);
+  const dir = fresh();
+  const editorDir = fresh();
+  try {
+    assert.equal(existsSync(path.join(dir, "node_modules")), false);
+    const made = runCli(["init", dir], dir);
+    assert.equal(made.code, 0, made.err);
+    assertSchemaUrls(path.join(dir, ".vscode/settings.json"), url);
+    mkdirSync(path.join(editorDir, "spec"), { recursive: true });
+    writeFileSync(path.join(editorDir, "spec/keep.txt"), "keep\n");
+    const edited = runCli(["init", "--editor", editorDir], editorDir);
+    assert.equal(edited.code, 0, edited.err);
+    assertSchemaUrls(path.join(editorDir, ".vscode/settings.json"), url);
+    assert.equal(readFileSync(path.join(editorDir, "spec/keep.txt"), "utf8"), "keep\n");
+  } finally {
+    rmSync(dir, { recursive: true, force: true });
+    rmSync(editorDir, { recursive: true, force: true });
+  }
+});
+
+function assertSchemaUrls(file: string, url: RegExp): void {
+  const settings = JSON.parse(readFileSync(file, "utf8")) as { "yaml.schemas": Record<string, string> };
+  const keys = Object.keys(settings["yaml.schemas"]);
+  assert.ok(keys.length > 5);
+  for (const key of keys) {
+    assert.match(key, url, key);
+    assert.equal(key.startsWith("node_modules/"), false, key);
+  }
+}
 
 test("init --editor prints the lines and leaves a settings file that holds comments", () => {
   const dir = fresh();

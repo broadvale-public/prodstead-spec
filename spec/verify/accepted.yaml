@@ -30,9 +30,6 @@ cases:
   - id: P6.8
     person: claude
     reason: Not built yet.
-  - id: P31.4
-    person: claude
-    reason: Not built yet.
   - id: P34.1
     person: claude
     reason: Not built yet.

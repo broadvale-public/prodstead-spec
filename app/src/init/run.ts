@@ -21,7 +21,7 @@ const CI_NOTE = "Edit the test command and the result file path in .github/workf
 export function planInit(dir: string, options: InitOptions = {}): InitPlan {
   const root = path.resolve(dir);
   if (options.ci) return planCi(root);
-  const editor = planEditorSettings(readSettings(root));
+  const editor = planEditorSettings(readSettings(root), root);
   if (options.editorOnly) {
     return {
       files: editor.text === undefined ? [] : [{ path: SETTINGS, text: editor.text }],
