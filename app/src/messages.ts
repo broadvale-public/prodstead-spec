@@ -208,6 +208,7 @@ export const verifyMessages = {
   noFeatures: "missing {path}",
   scriptError: "{id} script: {detail}",
   scriptUnchecked: "{id} is not yet checked: {reason}",
+  targetDown: "no answer from {url}",
   scriptStale: "{id} script is stale",
 } as const;
 

@@ -130,6 +130,8 @@ function runDate(value: string | undefined): string {
   return parsed;
 }
 
+type Reach = { down: boolean; reached: boolean };
+
 function replayVerifiers(
   specCases: SpecCase[],
   specDir: string,
@@ -140,10 +142,11 @@ function replayVerifiers(
   today: string,
 ): Map<string, Verdict> {
   const found = new Map<string, Verdict>();
+  const reach: Reach = { down: false, reached: false };
   const ordered = specCases
     .filter((item) => item.checked_by === "verifier")
     .sort((a, b) => claimNumber(a.claim) - claimNumber(b.claim) || caseNumber(a.id) - caseNumber(b.id) || a.id.localeCompare(b.id));
-  for (const item of ordered) found.set(item.id, replayVerifier(item, specDir, target, notes, problems, runId, today));
+  for (const item of ordered) found.set(item.id, replayVerifier(item, specDir, target, notes, problems, runId, today, reach));
   return found;
 }
 
@@ -155,8 +158,10 @@ function replayVerifier(
   problems: string[],
   runId: string,
   today: string,
+  reach: Reach,
 ): Verdict {
   if (!/^P\d+\.\d+$/.test(item.id)) return "not yet checked";
+  if (reach.down) return "not yet checked";
   const filePath = path.join(specDir, "verify", `${item.id}.yaml`);
   if (!existsSync(filePath)) return "not yet checked";
   const loaded = loadScript(filePath);
@@ -177,14 +182,25 @@ function replayVerifier(
   }
   const outcome = loaded.script.kind === "browser" ? replayBrowser(loaded.script, target, runId, today) : replayHttp(loaded.script, target, runId, today);
   if ("error" in outcome) {
+    const answered = "answered" in outcome && outcome.answered === true;
+    if (answered) reach.reached = true;
     if (outcome.error.includes("playwright-core is not installed")) {
       problems.push(fill(verifyMessages.scriptError, { id: item.id, detail: outcome.error }));
+    } else if (!reach.reached && noAnswer(outcome.error)) {
+      problems.push(fill(verifyMessages.targetDown, { url: target }));
+      reach.down = true;
     } else {
       notes.push(fill(verifyMessages.scriptUnchecked, { id: item.id, reason: outcome.error }));
     }
     return "not yet checked";
   }
+  reach.reached = true;
   return outcome.seen ? "refuted" : "proven";
+}
+
+// A response of any status counts as reached. A failed connection or a timeout does not.
+function noAnswer(error: string): boolean {
+  return /timed out|ETIMEDOUT|ECONNREFUSED|ECONNRESET|ENOTFOUND|EHOSTUNREACH|ENETUNREACH|EAI_AGAIN|ECONNABORTED|ERR_CONNECTION_REFUSED|ERR_CONNECTION_TIMED_OUT|ERR_NAME_NOT_RESOLVED/i.test(error);
 }
 
 function buildVerdict(id: string, tests: TestResult[]): CaseVerdict["verdict"] {

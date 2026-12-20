@@ -219,10 +219,11 @@ test("P9.5 a target that refuses the connection does not prove or refute P2.1", 
   try {
     writeCases(dir, ["P2.1"]);
     writeScript(dir, "P2.1", "  - method: GET\n    path: /board");
-    const cli = runCli(["verify", "--target", `http://127.0.0.1:${port}`, resultsFile(dir)], dir);
-    assert.equal(cli.code, 0, cli.err);
+    const url = `http://127.0.0.1:${port}`;
+    const cli = runCli(["verify", "--target", url, resultsFile(dir)], dir);
+    assert.equal(cli.code, 1, cli.out);
     assert.equal(verdict(dir, "P2.1"), "not yet checked");
-    assert.match(cli.out, /P2\.1 is not yet checked:/);
+    assert.match(cli.err, new RegExp(url.replace(/[.*+?^${}()|[\]\\]/g, "\\$&")));
   } finally {
     removeCopy(dir);
   }
@@ -451,9 +452,44 @@ test("a step that times out leaves the case not yet checked", async () => {
     writeCases(dir, ["P2.1"]);
     writeScript(dir, "P2.1", "  - method: GET\n    path: /board\n    timeout_ms: 200");
     const cli = runCli(["verify", "--target", server.url, resultsFile(dir)], dir);
-    assert.equal(cli.code, 0, cli.err);
+    assert.equal(cli.code, 1, cli.out);
     assert.equal(verdict(dir, "P2.1"), "not yet checked");
-    assert.match(cli.out, /timed out/);
+    assert.match(cli.err, new RegExp(server.url.replace(/[.*+?^${}()|[\]\\]/g, "\\$&")));
+  } finally {
+    await server.stop();
+    removeCopy(dir);
+  }
+});
+
+test("P9.8 a target where nothing listens fails verify and names the URL", async () => {
+  const dir = fresh();
+  const port = await closedPort();
+  const url = `http://127.0.0.1:${port}`;
+  try {
+    writeCases(dir, ["P2.1", "P2.2"]);
+    writeScript(dir, "P2.1", "  - method: GET\n    path: /board");
+    writeScript(dir, "P2.2", "  - method: GET\n    path: /other");
+    const cli = runCli(["verify", "--target", url, resultsFile(dir)], dir);
+    assert.equal(cli.code, 1, cli.out);
+    assert.match(cli.err, new RegExp(url.replace(/[.*+?^${}()|[\]\\]/g, "\\$&")));
+    assert.match(cli.err, /1 errors/);
+    assert.equal(verdict(dir, "P2.1"), "not yet checked");
+    assert.equal(verdict(dir, "P2.2"), "not yet checked");
+  } finally {
+    removeCopy(dir);
+  }
+});
+
+test("an HTTP error status counts as reached", async () => {
+  const dir = fresh();
+  const server = await serve(dir, { "/board": { status: 500, body: "down" } });
+  try {
+    writeCases(dir, ["P2.1"]);
+    writeScript(dir, "P2.1", "  - method: GET\n    path: /board");
+    const cli = runCli(["verify", "--target", server.url, resultsFile(dir)], dir);
+    assert.equal(cli.code, 0, cli.err + cli.out);
+    assert.equal(verdict(dir, "P2.1"), "proven");
+    assert.doesNotMatch(cli.err, /no answer/);
   } finally {
     await server.stop();
     removeCopy(dir);

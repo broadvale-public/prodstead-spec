@@ -51,4 +51,5 @@ export type HttpResult = {
   headers: Record<string, string>;
   body: string;
   error?: string;
+  answered?: boolean;
 };

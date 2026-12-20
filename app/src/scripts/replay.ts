@@ -7,7 +7,7 @@ import type { ScriptFile } from "./types.js";
 const SAB_BYTES = 1024 * 1024;
 const DEFAULT_TIMEOUT_MS = 5000;
 
-export function replayHttp(script: ScriptFile, target: string, runId: string, today: string): { seen: boolean } | { error: string } {
+export function replayHttp(script: ScriptFile, target: string, runId: string, today: string): { seen: boolean; answered?: boolean } | { error: string; answered?: boolean } {
   let targetUrl: URL;
   try {
     targetUrl = new URL(target);
@@ -29,10 +29,11 @@ export function replayHttp(script: ScriptFile, target: string, runId: string, to
     const parsed: unknown = JSON.parse(new TextDecoder().decode(new Uint8Array(sab).subarray(8, 8 + length)));
     if (!isMap(parsed)) return { error: "response is not a map" };
     const result = readOutput(parsed);
-    if (result.error) return { error: result.error };
+    if (result.error) return { error: result.error, answered: result.answered === true };
     const vars = new Map<string, string>();
     for (const [key, value] of Object.entries(result.vars)) vars.set(key, value);
-    return observationSeen(result, result.times, script.assert, vars, runId, today);
+    const judged = observationSeen(result, result.times, script.assert, vars, runId, today);
+    return { ...judged, answered: result.answered === true };
   } catch (error) {
     return { error: error instanceof Error ? error.message : String(error) };
   } finally {
@@ -64,5 +65,6 @@ function readOutput(parsed: Record<string, unknown>): HttpScriptOutput {
     times,
     vars,
     error: typeof parsed.error === "string" && parsed.error !== "" ? parsed.error : undefined,
+    answered: parsed.answered === true,
   };
 }

@@ -22,6 +22,7 @@ export type HttpScriptOutput = {
   times: number[];
   vars: Record<string, string>;
   error?: string;
+  answered?: boolean;
 };
 
 export async function runHttpScript(input: HttpScriptInput): Promise<HttpScriptOutput> {
@@ -46,14 +47,26 @@ export async function runHttpScript(input: HttpScriptInput): Promise<HttpScriptO
         const started = performance.now();
         const result = await sendStep(step, target, vars, input.runId, input.today, agents);
         if (index === steps.length - 1) times.push(performance.now() - started);
-        if (result.error) return { status: 0, headers: {}, body: "", times, vars: saved(vars), error: result.error };
+        if (result.error) {
+          return {
+            status: 0,
+            headers: {},
+            body: "",
+            times,
+            vars: saved(vars),
+            error: result.error,
+            answered: result.answered === true,
+          };
+        }
         last = result;
         const captured = capture(step.save, result, vars);
-        if (captured !== null) return { status: 0, headers: {}, body: "", times, vars: saved(vars), error: captured };
+        if (captured !== null) {
+          return { status: 0, headers: {}, body: "", times, vars: saved(vars), error: captured, answered: true };
+        }
       }
     }
     if (last === null) return fail("script has no step");
-    return { status: last.status, headers: last.headers, body: last.body, times, vars: saved(vars) };
+    return { status: last.status, headers: last.headers, body: last.body, times, vars: saved(vars), answered: true };
   } finally {
     agents.http.destroy();
     agents.https.destroy();
@@ -197,10 +210,12 @@ function once(
             return;
           }
           const nextMethod = status === 307 || status === 308 ? method : "GET";
-          once(next.href, nextMethod, headers, nextMethod === method ? body : undefined, timeoutMs, redirectsLeft - 1, agents).then(done);
+          once(next.href, nextMethod, headers, nextMethod === method ? body : undefined, timeoutMs, redirectsLeft - 1, agents).then((next) => {
+            done({ ...next, answered: true });
+          });
           return;
         }
-        done({ status, headers: flatten(res.headers), body: Buffer.concat(chunks).toString("utf8") });
+        done({ status, headers: flatten(res.headers), body: Buffer.concat(chunks).toString("utf8"), answered: true });
       });
     });
     req.setTimeout(timeoutMs, () => {

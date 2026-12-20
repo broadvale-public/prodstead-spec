@@ -21,6 +21,7 @@ function finish(payload: HttpScriptOutput): void {
       times: [],
       vars: {},
       error: "response is too large",
+      answered: true,
     } satisfies HttpScriptOutput));
   }
   bytes.set(encoded, 8);
