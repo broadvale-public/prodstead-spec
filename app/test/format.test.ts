@@ -14,9 +14,10 @@ test("P1.1 P1.3 a spec with no milestones passes and says they were not checked"
     const result = check(dir);
     assert.deepEqual(result.errors, []);
     assert.ok(result.notes.some((line) => line.includes("milestones, epics and stories were not checked")));
-    const cli = runCli(["check", dir], dir);
+    const cli = runCli(["check", "--verbose", dir], dir);
     assert.equal(cli.code, 0);
     assert.match(cli.out, /ok /);
+    assert.match(cli.out, /^note/m);
     assert.match(cli.out, /were not checked/);
   } finally {
     removeCopy(dir);
@@ -27,12 +28,12 @@ test("P1.4 check passes with no research folder and says research was not checke
   const dir = copyExample();
   try {
     rmSync(`${dir}/spec/research`, { recursive: true });
-    const cli = runCli(["check", dir], dir);
+    const cli = runCli(["check", "--verbose", dir], dir);
     assert.equal(cli.code, 0, cli.err + cli.out);
     assert.match(cli.out, /research was not checked/);
     const kept = copyExample();
     try {
-      const present = runCli(["check", kept], kept);
+      const present = runCli(["check", "--verbose", kept], kept);
       assert.equal(present.code, 0, present.err);
       assert.doesNotMatch(present.out, /research was not checked/);
     } finally {
@@ -43,14 +44,46 @@ test("P1.4 check passes with no research folder and says research was not checke
       const made = runCli(["init", empty], empty);
       assert.equal(made.code, 0, made.err);
       assert.equal(existsSync(path.join(empty, "spec", "research", "note.md")), false);
-      const checked = runCli(["check", empty], empty);
+      const checked = runCli(["check", "--verbose", empty], empty);
       assert.equal(checked.code, 0, checked.err + checked.out);
+      assert.match(checked.out, /^note/m);
       assert.match(checked.out, /research was not checked/);
     } finally {
       rmSync(empty, { recursive: true, force: true });
     }
   } finally {
     removeCopy(dir);
+  }
+});
+
+test("P34.1 a clean check prints one line that starts with ok", () => {
+  const dir = mkdtempSync(path.join(tmpdir(), "prodstead-spec-quiet-"));
+  try {
+    const made = runCli(["init", dir], dir);
+    assert.equal(made.code, 0, made.err);
+    const cli = runCli(["check", dir], dir);
+    assert.equal(cli.code, 0, cli.err + cli.out);
+    const lines = cli.out.split("\n").filter((line) => line !== "");
+    assert.deepEqual(lines, [`ok ${dir}`]);
+    assert.equal(cli.err, "");
+    const result = check(dir);
+    assert.equal(result.errors.length, 0);
+    assert.ok(result.notes.length > 0);
+  } finally {
+    rmSync(dir, { recursive: true, force: true });
+  }
+});
+
+test("P34.2 check --verbose prints lines that start with note", () => {
+  const dir = mkdtempSync(path.join(tmpdir(), "prodstead-spec-verbose-"));
+  try {
+    const made = runCli(["init", dir], dir);
+    assert.equal(made.code, 0, made.err);
+    const cli = runCli(["check", "--verbose", dir], dir);
+    assert.equal(cli.code, 0, cli.err + cli.out);
+    assert.match(cli.out, /^note/m);
+  } finally {
+    rmSync(dir, { recursive: true, force: true });
   }
 });
 

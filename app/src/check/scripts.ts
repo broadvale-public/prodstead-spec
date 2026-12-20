@@ -1,7 +1,7 @@
 import { existsSync, readdirSync, statSync } from "node:fs";
 import path from "node:path";
 import { readSpec } from "../cases.js";
-import { checkNotes, fault } from "../messages.js";
+import { checkWarnings, fault } from "../messages.js";
 import { assertionTexts, textHoldsSentence } from "../scripts/assert.js";
 import { scriptHash } from "../scripts/hash.js";
 import { loadScript } from "../scripts/read.js";
@@ -10,11 +10,11 @@ import { fill } from "../util.js";
 
 const SCRIPT_FILE = /^P\d+\.\d+\.yaml$/;
 
-export function checkScripts(root: string, list: boolean): { errors: SpecError[]; notes: string[] } {
+export function checkScripts(root: string, list: boolean): { errors: SpecError[]; warnings: string[] } {
   const dir = path.join(root, "verify");
   const errors: SpecError[] = [];
-  const notes: string[] = [];
-  if (!existsSync(dir) || !statSync(dir).isDirectory()) return { errors, notes };
+  const warnings: string[] = [];
+  if (!existsSync(dir) || !statSync(dir).isDirectory()) return { errors, warnings };
   let byId = new Map<string, { given: string; do: string; refuted_when: string; checked_by: string }>();
   try {
     byId = new Map(readSpec(root).cases.map((item) => [item.id, item]));
@@ -32,13 +32,13 @@ export function checkScripts(root: string, list: boolean): { errors: SpecError[]
     }
     const loaded = loadScript(path.join(dir, name));
     if ("error" in loaded) {
-      if (list) notes.push(fill(checkNotes.scriptUnreadable, { id, detail: loaded.error }));
+      if (list) warnings.push(fill(checkWarnings.scriptUnreadable, { id, detail: loaded.error }));
       continue;
     }
     if (assertionTexts(loaded.script.assert).some((text) => textHoldsSentence(text, specCase.refuted_when))) {
       errors.push(fault(rel, "scriptCaseSentence", { id }));
     }
-    if (list && loaded.script.hash !== scriptHash(specCase)) notes.push(fill(checkNotes.scriptStale, { id }));
+    if (list && loaded.script.hash !== scriptHash(specCase)) warnings.push(fill(checkWarnings.scriptStale, { id }));
   }
-  return { errors, notes };
+  return { errors, warnings };
 }

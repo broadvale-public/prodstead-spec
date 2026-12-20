@@ -183,14 +183,14 @@ export const checkNotes = {
   counts: "{claims} claims, {cases} cases, {milestones} milestones, {epics} epics, {stories} stories",
   skipped: "skipped {stage}: spec/design/{file} is not written yet",
   overlaid: "checked the live spec with changes/{id}/ laid over it",
-  scriptStale: "{id} script is stale",
-  scriptUnreadable: "{id} script cannot be read: {detail}",
 } as const;
 
 export const checkWarnings = {
   layout: "{dir} has {names} at its top. The layout allows only spec/, app/, runtime.yaml, business/, .work/, README.md, CLAUDE.md, AGENTS.md, .gitignore, and LICENSE at the top of a repo.",
   noApp: "no app/ yet. Code goes in app/ when development starts.",
   noRuntime: "no runtime.yaml yet. Write it before the first build.",
+  scriptStale: "{id} script is stale",
+  scriptUnreadable: "{id} script cannot be read: {detail}",
 } as const;
 
 export const verifyMessages = {

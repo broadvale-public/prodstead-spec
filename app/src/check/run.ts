@@ -109,7 +109,7 @@ export function check(targetInput: string, options?: { change?: string; addon?: 
     }
     const scripts = checkScripts(tmp, options?.scripts === true);
     errors.push(...scripts.errors);
-    notes.push(...scripts.notes);
+    warnings.push(...scripts.warnings);
     return {
       errors: relocate(errors, tmp),
       warnings,
