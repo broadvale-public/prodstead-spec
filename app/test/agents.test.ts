@@ -57,16 +57,15 @@ test("P21.2 each agent file names check and verify", () => {
   try {
     const made = runCli(["init", dir, "--agents", "all"], dir);
     assert.equal(made.code, 0, made.err);
-    const written = listFiles(dir).filter((file) => file === "AGENTS.md" || file.split("/").length > 1 && !file.startsWith("spec/") && !file.startsWith(".vscode/") && !file.startsWith("skills/"));
+    const written = agentOutputs(dir);
     assert.ok(written.length > 1);
     for (const file of written) {
-      if (file === ".gitignore") continue;
       const text = readFileSync(path.join(dir, file), "utf8");
       assert.match(text, /check/, file);
       assert.match(text, /verify/, file);
       if (file.startsWith(".windsurf/")) {
         assert.ok(text.length <= 12000, file);
-        assert.match(text, /skills\/write-spec\/SKILL.md/);
+        assert.match(text, /\.prodstead-spec\/skills\/write-spec\/SKILL\.md/);
       } else {
         assert.match(text, /Every claim is falsifiable/, file);
       }
@@ -129,6 +128,17 @@ function coreSkills(): string[] {
   return doc.names.core_skills;
 }
 
+function agentOutputs(dir: string): string[] {
+  return listFiles(dir).filter((file) => file === "AGENTS.md" || (
+    file.split("/").length > 1 &&
+    !file.startsWith("spec/") &&
+    !file.startsWith(".vscode/") &&
+    !file.startsWith("skills/") &&
+    !file.startsWith(".prodstead-spec/") &&
+    file !== ".gitignore"
+  ));
+}
+
 test("P21.5 init --agents all names every core skill and writes its skill file", () => {
   const dir = fresh();
   try {
@@ -137,18 +147,19 @@ test("P21.5 init --agents all names every core skill and writes its skill file",
     const skills = coreSkills();
     assert.ok(skills.includes("spec-from-app"));
     assert.equal(skills.includes("import-app"), false);
-    const agents = listFiles(dir).filter((file) => file === "AGENTS.md" || (file.split("/").length > 1 && !file.startsWith("spec/") && !file.startsWith(".vscode/") && !file.startsWith("skills/") && file !== ".gitignore"));
+    const agents = agentOutputs(dir);
     assert.ok(agents.length > 1);
     for (const file of agents) {
       const text = readFileSync(path.join(dir, file), "utf8");
       for (const skill of skills) {
-        const named = `skills/${skill}/SKILL.md`;
+        const named = `.prodstead-spec/skills/${skill}/SKILL.md`;
         assert.ok(text.includes(named), `${file} ${named}`);
         assert.equal(existsSync(path.join(dir, named)), true, named);
       }
     }
     assert.equal(existsSync(path.join(dir, "skills/import-app/SKILL.md")), false);
-    const skillFile = path.join(dir, "skills/write-spec/SKILL.md");
+    assert.equal(existsSync(path.join(dir, ".prodstead-spec/skills/import-app/SKILL.md")), false);
+    const skillFile = path.join(dir, ".prodstead-spec/skills/write-spec/SKILL.md");
     const shipped = readFileSync(skillFile, "utf8");
     writeFileSync(skillFile, `${shipped}\nperson edited the skill\n`);
     const specBefore = walkBytes(path.join(dir, "spec"));
@@ -219,6 +230,139 @@ test("init keeps the rest of an agent file that already exists", () => {
     assert.match(text, /check/);
     const written = listFiles(dir);
     assert.equal(written.some((file) => file.startsWith(".claude/")), false);
+  } finally {
+    removeCopy(dir);
+  }
+});
+
+test("P21.7 init --agents all writes only the six core SKILL.md files under .prodstead-spec", () => {
+  const dir = fresh();
+  try {
+    const made = runCli(["init", "--agents", "all", dir], dir);
+    assert.equal(made.code, 0, made.err);
+    const written = listFiles(dir);
+    assert.equal(existsSync(path.join(dir, "skills")), false);
+    assert.equal(written.some((file) => file === "skills" || file.startsWith("skills/")), false);
+    assert.equal(written.some((file) => file.includes("/example/")), false);
+    const skills = coreSkills();
+    assert.equal(skills.length, 6);
+    const under = written.filter((file) => file.startsWith(".prodstead-spec/")).sort();
+    const expected = skills.map((skill) => `.prodstead-spec/skills/${skill}/SKILL.md`).sort();
+    assert.deepEqual(under, expected);
+    for (const file of expected) assert.ok(readFileSync(path.join(dir, file), "utf8").length > 0, file);
+  } finally {
+    removeCopy(dir);
+  }
+});
+
+test("P21.8 a file named by a skill or an agent file exists or is an https URL", () => {
+  const dir = fresh();
+  try {
+    const made = runCli(["init", "--agents", "all", dir], dir);
+    assert.equal(made.code, 0, made.err);
+    const written = listFiles(dir);
+    const skillFiles = written.filter((file) => /^\.prodstead-spec\/skills\/[^/]+\/SKILL\.md$/.test(file));
+    assert.equal(skillFiles.length, 6);
+    const named = [...skillFiles, ...agentOutputs(dir)];
+    const segment = "[A-Za-z0-9_-]+(?:\\.[A-Za-z0-9_-]+)*";
+    const pathRe = new RegExp(`(?<![A-Za-z0-9_./-])((?:example|reference|skills|\\.prodstead-spec)\\/${segment}(?:\\/${segment})*)`, "g");
+    for (const file of named) {
+      const text = readFileSync(path.join(dir, file), "utf8");
+      assert.equal(text.includes(".prodstead-spec/.prodstead-spec/"), false, file);
+      for (const match of text.matchAll(pathRe)) {
+        const rel = match[1] ?? "";
+        assert.equal(rel.startsWith("https://"), false, rel);
+        assert.equal(existsSync(path.join(dir, rel)), true, `${file} names ${rel}`);
+      }
+      for (const match of text.matchAll(/\[[^\]]*\]\(([^)]+)\)/g)) {
+        const target = match[1] ?? "";
+        if (target.startsWith("https://")) continue;
+        assert.equal(existsSync(path.join(dir, target)), true, `${file} links ${target}`);
+      }
+    }
+    const want: Record<string, RegExp[]> = {
+      ".prodstead-spec/skills/write-spec/SKILL.md": [
+        /https:\/\/github\.com\/broadvale-public\/prodstead-spec\/tree\/main\/skills\/write-spec\/example\/notice-board/,
+        /https:\/\/github\.com\/broadvale-public\/prodstead-spec\/blob\/main\/skills\/write-spec\/reference\/schemas\.md/,
+      ],
+      ".prodstead-spec/skills/import-spec/SKILL.md": [
+        /https:\/\/github\.com\/broadvale-public\/prodstead-spec\/tree\/main\/skills\/import-spec\/example\/openspec/,
+        /https:\/\/github\.com\/broadvale-public\/prodstead-spec\/tree\/main\/skills\/import-spec\/example\/spec-kit/,
+      ],
+      ".prodstead-spec/skills/spec-from-app/SKILL.md": [
+        /https:\/\/github\.com\/broadvale-public\/prodstead-spec\/tree\/main\/skills\/spec-from-app\/example\/existing-app/,
+      ],
+      ".prodstead-spec/skills/write-script/SKILL.md": [
+        /https:\/\/github\.com\/broadvale-public\/prodstead-spec\/tree\/main\/skills\/write-spec\/example\/notice-board/,
+      ],
+    };
+    for (const [file, patterns] of Object.entries(want)) {
+      const text = readFileSync(path.join(dir, file), "utf8");
+      for (const pattern of patterns) assert.match(text, pattern, file);
+      assert.equal(text.includes("`example/"), false, file);
+      assert.equal(text.includes("`reference/"), false, file);
+    }
+    const sourceSpec = readFileSync(path.join(repoRoot, "skills/write-spec/SKILL.md"), "utf8");
+    assert.match(sourceSpec, /`reference\/schemas\.md`/);
+    const sourceFrom = readFileSync(path.join(repoRoot, "skills/spec-from-app/SKILL.md"), "utf8");
+    assert.match(sourceFrom, /(?<!\.prodstead-spec\/)skills\/write-spec\/SKILL\.md/);
+    assert.match(sourceFrom, /(?<!\.prodstead-spec\/)skills\/write-script\/SKILL\.md/);
+    for (const rel of [
+      "skills/write-spec/example/notice-board/spec/idea.yaml",
+      "skills/write-spec/reference/schemas.md",
+      "skills/import-spec/example/openspec/import-map.yaml",
+      "skills/import-spec/example/spec-kit/import-map.yaml",
+      "skills/spec-from-app/example/existing-app/spec/idea.yaml",
+    ]) {
+      assert.equal(existsSync(path.join(repoRoot, rel)), true, rel);
+    }
+  } finally {
+    removeCopy(dir);
+  }
+});
+
+test("init leaves an old skills folder and prints one note that it can be removed", () => {
+  const dir = fresh();
+  try {
+    mkdirSync(path.join(dir, "skills", "write-spec", "example"), { recursive: true });
+    writeFileSync(path.join(dir, "skills", "write-spec", "SKILL.md"), "old skill\n");
+    writeFileSync(path.join(dir, "skills", "write-spec", "example", "demo.md"), "old example\n");
+    const made = runCli(["init", "--agents", "all", dir], dir);
+    assert.equal(made.code, 0, made.err);
+    assert.equal(readFileSync(path.join(dir, "skills", "write-spec", "SKILL.md"), "utf8"), "old skill\n");
+    assert.equal(readFileSync(path.join(dir, "skills", "write-spec", "example", "demo.md"), "utf8"), "old example\n");
+    const notes = made.out.split("\n").filter((line) => line.includes("can be removed"));
+    assert.deepEqual(notes, ["skills/ at the top can be removed."]);
+    const skillFile = path.join(dir, ".prodstead-spec/skills/write-spec/SKILL.md");
+    const shipped = readFileSync(skillFile, "utf8");
+    writeFileSync(skillFile, `${shipped}\nperson edited the skill\n`);
+    const again = runCli(["init", "--agents", "all", dir], dir);
+    assert.equal(again.code, 0, again.err);
+    assert.equal(readFileSync(skillFile, "utf8"), shipped);
+    assert.equal(readFileSync(path.join(dir, "skills", "write-spec", "example", "demo.md"), "utf8"), "old example\n");
+    assert.deepEqual(again.out.split("\n").filter((line) => line.includes("can be removed")), ["skills/ at the top can be removed."]);
+  } finally {
+    removeCopy(dir);
+  }
+});
+
+test("check --addon prodstead does not warn about .prodstead-spec at the top", () => {
+  const dir = fresh();
+  try {
+    writeV2App(dir, [{
+      id: "P1",
+      cases: [{ id: "P1.1", refuted_when: "The page shows the word missing", checked_by: "build" }],
+    }]);
+    mkdirSync(path.join(dir, ".git"));
+    mkdirSync(path.join(dir, ".prodstead-spec", "skills", "write-spec"), { recursive: true });
+    writeFileSync(path.join(dir, ".prodstead-spec", "skills", "write-spec", "SKILL.md"), "skill\n");
+    mkdirSync(path.join(dir, "tools"));
+    const cli = runCli(["check", dir, "--addon", "prodstead"], dir);
+    const text = `${cli.out}\n${cli.err}`;
+    assert.equal(cli.code, 0, text);
+    assert.match(text, /tools/);
+    assert.match(text, /at its top/);
+    assert.doesNotMatch(text, /\.prodstead-spec/);
   } finally {
     removeCopy(dir);
   }

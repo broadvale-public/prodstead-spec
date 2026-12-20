@@ -166,7 +166,7 @@ test("P29.4 the package has write-tests and init agent files name tests", () => 
     for (const file of agents) {
       const text = readFileSync(path.join(dir, file), "utf8");
       assert.match(text, /tests/, file);
-      assert.match(text, /skills\/write-tests\/SKILL.md/, file);
+      assert.match(text, /\.prodstead-spec\/skills\/write-tests\/SKILL\.md/, file);
     }
   } finally {
     removeCopy(dir);

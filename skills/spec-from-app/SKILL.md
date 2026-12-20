@@ -30,3 +30,7 @@ Use this when the app already runs and you need claims for what it does today. T
 - Do not write a claim for behaviour you did not see.
 - Do not write milestones, epics or stories unless the owner asks.
 - Do not move files into `app/`. That is the `import-app` skill.
+
+## Worked example
+
+https://github.com/broadvale-public/prodstead-spec/tree/main/skills/spec-from-app/example/existing-app

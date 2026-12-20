@@ -46,5 +46,5 @@ Run `prodstead-spec check` on the folder that holds the produced spec. Fix every
 
 ## Worked examples
 
-- `example/openspec/` holds a small OpenSpec spec, the spec this skill produced, and `import-map.yaml`.
-- `example/spec-kit/` holds the same for a small Spec Kit spec.
+- https://github.com/broadvale-public/prodstead-spec/tree/main/skills/import-spec/example/openspec holds a small OpenSpec spec, the spec this skill produced, and `import-map.yaml`.
+- https://github.com/broadvale-public/prodstead-spec/tree/main/skills/import-spec/example/spec-kit holds the same for a small Spec Kit spec.

@@ -1,4 +1,4 @@
-import { existsSync, readdirSync, readFileSync, statSync } from "node:fs";
+import { existsSync, readFileSync, statSync } from "node:fs";
 import path from "node:path";
 import { fileURLToPath } from "node:url";
 import type { InitFile } from "./run.js";
@@ -17,6 +17,15 @@ const CORE_SKILLS = [
   "spec-from-app",
   "import-spec",
 ];
+
+// names.skill_folder. Only SKILL.md is written.
+const SKILL_DIR = ".prodstead-spec/skills";
+const EXAMPLE_URL = "https://github.com/broadvale-public/prodstead-spec/tree/main/skills";
+const REFERENCE_URL = "https://github.com/broadvale-public/prodstead-spec/blob/main/skills";
+
+function skillFile(name: string): string {
+  return `${SKILL_DIR}/${name}/SKILL.md`;
+}
 
 type Kind = "md" | "cursor" | "toml" | "copilot" | "windsurf";
 
@@ -80,24 +89,13 @@ export function agentFiles(root: string, requested: string[]): InitFile[] {
 }
 
 // Skill files belong to the tool. A second run replaces them.
+// Examples and reference files stay in this repo. The written text names them by https URL.
 export function skillFiles(): InitFile[] {
-  const root = skillsRoot();
   const files: InitFile[] = [];
   for (const name of CORE_SKILLS) {
-    const dir = path.join(root, name);
-    if (!existsSync(dir) || !statSync(dir).isDirectory()) continue;
-    const walk = (folder: string): void => {
-      for (const entry of readdirSync(folder)) {
-        const full = path.join(folder, entry);
-        if (statSync(full).isDirectory()) {
-          walk(full);
-          continue;
-        }
-        const rel = path.relative(dir, full).split(path.sep).join("/");
-        files.push({ path: `skills/${name}/${rel}`, text: readFileSync(full, "utf8") });
-      }
-    };
-    walk(dir);
+    const text = readSkill(name);
+    if (text === null) continue;
+    files.push({ path: skillFile(name), text });
   }
   return files;
 }
@@ -118,15 +116,41 @@ function skillsRoot(): string {
 type SkillText = { path: string; text: string };
 
 function loadSkills(): SkillText[] {
-  const root = skillsRoot();
   const found: SkillText[] = [];
   for (const name of CORE_SKILLS) {
-    const rel = `${name}/SKILL.md`;
-    const full = path.join(root, rel);
-    if (!existsSync(full)) continue;
-    found.push({ path: `skills/${rel}`, text: readFileSync(full, "utf8") });
+    const text = readSkill(name);
+    if (text === null) continue;
+    found.push({ path: skillFile(name), text });
   }
   return found;
+}
+
+function readSkill(name: string): string | null {
+  const full = path.join(skillsRoot(), name, "SKILL.md");
+  if (!existsSync(full) || !statSync(full).isFile()) return null;
+  return publishSkill(name, readFileSync(full, "utf8"));
+}
+
+// The source names example/ and reference/ beside the skill, and skills/<name>/SKILL.md.
+// Those paths exist in this repo. They are not copied into the builder's folder.
+function publishSkill(name: string, text: string): string {
+  let out = text;
+  for (const skill of CORE_SKILLS) {
+    const local = `skills/${skill}/SKILL.md`;
+    const published = skillFile(skill);
+    out = out.replaceAll(published, local);
+    out = out.replaceAll(local, published);
+  }
+  const segment = "[A-Za-z0-9_-]+(?:\\.[A-Za-z0-9_-]+)*";
+  out = out.replaceAll(
+    new RegExp(`(?<![A-Za-z0-9_./-])reference\\/(${segment}(?:\\/${segment})*)`, "g"),
+    `${REFERENCE_URL}/${name}/reference/$1`,
+  );
+  out = out.replaceAll(
+    new RegExp(`(?<![A-Za-z0-9_./-])example\\/(${segment}(?:\\/${segment})*)`, "g"),
+    `${EXAMPLE_URL}/${name}/example/$1`,
+  );
+  return out;
 }
 
 function steps(skills: SkillText[]): string {
@@ -143,13 +167,13 @@ function windsurfSteps(): string {
     "",
     "This file stays under 12000 characters. The steps are in the skill files.",
     "",
-    "1. Run prodstead-spec next, then build that story. The steps are in skills/build-story/SKILL.md. Run prodstead-spec status to see the counts.",
-    "2. Write the spec with skills/write-spec/SKILL.md, then run prodstead-spec check.",
+    `1. Run prodstead-spec next, then build that story. The steps are in ${skillFile("build-story")}. Run prodstead-spec status to see the counts.`,
+    `2. Write the spec with ${skillFile("write-spec")}, then run prodstead-spec check.`,
     "3. Write a change as spec/changes/<id>/ with change.yaml and claims.yaml. Run prodstead-spec check --change <id>, then prodstead-spec change apply <id>.",
-    "4. Write a verifier script with skills/write-script/SKILL.md, then run prodstead-spec verify.",
-    "5. Fill a pending test with the command tests. The steps are in skills/write-tests/SKILL.md.",
-    "6. Write a spec from what the running app does with skills/spec-from-app/SKILL.md.",
-    "7. Import an OpenSpec or a Spec Kit spec with skills/import-spec/SKILL.md.",
+    `4. Write a verifier script with ${skillFile("write-script")}, then run prodstead-spec verify.`,
+    `5. Fill a pending test with the command tests. The steps are in ${skillFile("write-tests")}.`,
+    `6. Write a spec from what the running app does with ${skillFile("spec-from-app")}.`,
+    `7. Import an OpenSpec or a Spec Kit spec with ${skillFile("import-spec")}.`,
     "",
   ].join("\n");
 }
@@ -166,12 +190,12 @@ function header(): string[] {
     "- prodstead-spec status",
     "- prodstead-spec change apply",
     "",
-    "Work through the stories with skills/build-story/SKILL.md.",
-    "Write a spec and a change with skills/write-spec/SKILL.md.",
-    "Write a script with skills/write-script/SKILL.md.",
-    "Fill a pending test with the command tests. The steps are in skills/write-tests/SKILL.md.",
-    "Write a spec from what the running app does with skills/spec-from-app/SKILL.md.",
-    "Import an OpenSpec or a Spec Kit spec with skills/import-spec/SKILL.md.",
+    `Work through the stories with ${skillFile("build-story")}.`,
+    `Write a spec and a change with ${skillFile("write-spec")}.`,
+    `Write a script with ${skillFile("write-script")}.`,
+    `Fill a pending test with the command tests. The steps are in ${skillFile("write-tests")}.`,
+    `Write a spec from what the running app does with ${skillFile("spec-from-app")}.`,
+    `Import an OpenSpec or a Spec Kit spec with ${skillFile("import-spec")}.`,
   ];
 }
 

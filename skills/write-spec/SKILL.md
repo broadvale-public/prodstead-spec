@@ -8,7 +8,7 @@ description: Write or change a spec in format prodstead-spec/2 (idea with bets, 
 An app that Prodstead builds and runs starts from a spec in Prodstead's format. The spec says what the app must
 make true and how each statement could be proven false, so tests are built from it and the Verifier can check the running
 app without reading the code. This file is plain markdown so any coding agent (Claude, Grok Build, Codex, Cursor) can follow
-it. If you were pointed here, read this file, then the worked example in `example/notice-board/`.
+it. If you were pointed here, read this file, then the worked example at https://github.com/broadvale-public/prodstead-spec/tree/main/skills/write-spec/example/notice-board.
 
 ## When to use it
 
@@ -274,6 +274,6 @@ It prints `ok` and exits 0, or prints one `error:` line per problem and exits 1.
 ## Files here
 
 - `SKILL.md`: this file.
-- `example/notice-board/`: a small made-up app with a complete spec up to stories, and its runtime.yaml. It passes the check.
+- The worked example: https://github.com/broadvale-public/prodstead-spec/tree/main/skills/write-spec/example/notice-board. A small made-up app with a complete spec up to stories, and its runtime.yaml. It passes the check.
 - `reference/schemas.md`: every file's fields in one place, including design, architecture and ui.
 - The check command is the `prodstead-spec` package in this repo's `app/` folder.

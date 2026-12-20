@@ -144,7 +144,7 @@ test("P32.3 the package has import-spec and an init agent file names it", () => 
     assert.equal(made.code, 0, made.err);
     for (const file of AGENT_FILES) {
       const body = readFileSync(path.join(dir, file), "utf8");
-      assert.match(body, /skills\/import-spec\/SKILL.md/, file);
+      assert.match(body, /\.prodstead-spec\/skills\/import-spec\/SKILL\.md/, file);
     }
   } finally {
     rmSync(dir, { recursive: true, force: true });

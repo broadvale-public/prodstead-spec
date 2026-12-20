@@ -335,7 +335,7 @@ test("P30.7 the package has build-story and init agent files name next and statu
       const body = readFileSync(path.join(dir, file), "utf8");
       assert.match(body, /prodstead-spec next/, file);
       assert.match(body, /prodstead-spec status/, file);
-      assert.match(body, /skills\/build-story\/SKILL.md/, file);
+      assert.match(body, /\.prodstead-spec\/skills\/build-story\/SKILL\.md/, file);
     }
   } finally {
     rmSync(dir, { recursive: true, force: true });

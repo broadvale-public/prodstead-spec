@@ -20,13 +20,13 @@ const CI_NOTE = "Edit the test command and the result file path in .github/workf
 // Returns the files to write. It writes nothing.
 export function planInit(dir: string, options: InitOptions = {}): InitPlan {
   const root = path.resolve(dir);
-  if (options.ci) return planCi(root);
+  if (options.ci) return finish(root, planCi(root));
   const editor = planEditorSettings(readSettings(root), root);
   if (options.editorOnly) {
-    return {
+    return finish(root, {
       files: editor.text === undefined ? [] : [{ path: SETTINGS, text: editor.text }],
       notes: editor.print === undefined ? [] : [editor.print],
-    };
+    });
   }
   const withSpec = existsSync(path.join(root, "spec"));
   if (withSpec && options.agents === undefined) {
@@ -41,10 +41,18 @@ export function planInit(dir: string, options: InitOptions = {}): InitPlan {
   }
   for (const file of agentFiles(root, options.agents ?? [])) files[file.path] = file.text;
   for (const file of skillFiles()) files[file.path] = file.text;
-  return {
+  return finish(root, {
     files: Object.entries(files).map(([file, text]) => ({ path: file, text })),
     notes: !withSpec && editor.print !== undefined ? [editor.print] : [],
-  };
+  });
+}
+
+// An older init wrote skills/ at the top. Leave it. Say once that it can be removed.
+function finish(root: string, plan: InitPlan): InitPlan {
+  if (plan.error) return plan;
+  const folder = path.join(root, "skills");
+  if (!existsSync(folder) || !statSync(folder).isDirectory()) return plan;
+  return { ...plan, notes: [...(plan.notes ?? []), "skills/ at the top can be removed."] };
 }
 
 function planCi(root: string): InitPlan {

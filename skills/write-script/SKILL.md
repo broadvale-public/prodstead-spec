@@ -56,4 +56,4 @@ This is P2.1 of the notice-board example. The steps create a notice titled `ende
 - An http step may set `headers`, `body` and `timeout_ms`. The default timeout is 5000 ms. `save` keeps a value for a later step: `json` (a dot path), `header`, or `match` (one capture group).
 - A browser step has `action`: `open`, `click`, `type` or `wait`. `click` and `wait` use `text`. `type` uses `into` (the label) and `text`.
 
-The notice-board example has one script per verifier case that these assertions can express. `app/server.mjs` plays the app with no dependency. Probe cases and build cases have no script.
+The worked example is https://github.com/broadvale-public/prodstead-spec/tree/main/skills/write-spec/example/notice-board. It has one script per verifier case that these assertions can express. The file app/server.mjs in that example plays the app with no dependency. Probe cases and build cases have no script.
