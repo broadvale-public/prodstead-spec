@@ -1,32 +1,84 @@
 # prodstead-spec
 
-A spec format for software built with coding agents, and one tool that tells you, for every statement in the spec,
-whether this commit proves it, refutes it, or has not checked it.
+[![npm](https://img.shields.io/npm/v/prodstead-spec)](https://www.npmjs.com/package/prodstead-spec)
+[![check](https://github.com/broadvale-public/prodstead-spec/actions/workflows/check.yml/badge.svg)](https://github.com/broadvale-public/prodstead-spec/actions/workflows/check.yml)
+[![licence](https://img.shields.io/badge/licence-MIT-blue)](https://github.com/broadvale-public/prodstead-spec/blob/main/LICENSE)
+
+**Your spec, proven on every commit.**
+
+Other spec tools help a coding agent start. prodstead-spec tells you, on every commit after that, whether the code
+still does what the spec says. Each requirement gets a verdict: **proven**, **refuted** or **not yet checked**. A
+refuted requirement fails the build. No AI model gives a verdict. Your test results and replayed scripts do.
 
 ```
-$ npx prodstead-spec verify --strict test-results/junit.xml
-error: P4.1 is refuted
-error: P2.3 is not yet checked
+$ npx prodstead-spec verify --strict --target http://localhost:3000 test-results/junit.xml
+error: P2.1 is refuted
+error: P4.3 is not yet checked
 2 errors
 ```
 
-Most spec formats are documents an agent reads before it writes code. prodstead-spec is that too. The difference is
-that every statement is written so it can be proven false, and the tool keeps checking it after the code is written.
-When the code changes and the spec does not, the build fails.
+## Prodstead and prodstead-spec
 
-> Status: early. The format and the `check`, `verify` and `report` commands are released (`0.1.0`). Changes as small
-> files, `init`, scripts for checking a running app, and probe checks are planned. See [Status](#status).
+- **[Prodstead](https://prodstead.broadvaleai.com)** is a platform by Broadvale AI. It takes an AI-built app from
+  pilot to production. It releases the app to your own cloud and checks every version. It adds sign-in, access rules,
+  observability, an LLM gateway and security scanning. Nothing goes live until a named person approves. Prodstead is
+  in development.
+- **prodstead-spec** is the spec format and checker inside Prodstead. Prodstead uses it to decide whether a version
+  does what its spec says. We made it a separate, free, MIT-licensed tool, because every team that builds with
+  coding agents has the same problem.
 
-## The idea in one example
+You do not need Prodstead to use prodstead-spec. It runs on your laptop and in any CI. No command contacts Prodstead
+or sends usage data. Prodstead's own rules are an add-on, and you only see them if you turn it on.
 
-A claim is one statement about the app. It has one or more cases. A case is one test, written so a person or an agent
-can build it with nothing else to read.
+## Why it is different
+
+Spec-driven development has one weak point. The spec is right on day one and wrong three weeks later. Nobody
+notices, because nothing checks it. prodstead-spec is built to remove that weak point.
+
+- **Every requirement can be proven false.** Each case says what you would see if the requirement were broken.
+  `check` refuses words that nothing can test, such as *fast*, *easy* or *robust*.
+- **Every requirement gets a verdict on every commit.** Verdicts come from your normal test run and from scripts
+  replayed against your running app. They do not come from a model reading your code.
+- **Drift is a red build.** A refuted case fails CI. So does a test that names a case that no longer exists. With
+  `--strict`, so does a case that nothing checks, unless a named person accepted it with a reason.
+- **The task list cannot lie.** `next` gives the first story whose cases are not yet proven. Nobody ticks a box by
+  hand.
+- **Works with the agent you already use.** `init` writes `AGENTS.md` and files for Claude Code, Cursor, Gemini CLI,
+  GitHub Copilot, Windsurf, Cline, Kiro, Roo Code and opencode.
+- **Plain files, one small tool.** YAML in a `spec/` folder next to your code. One npm package with one required dependency.
+  No IDE, no account, no server.
+- **It checks itself.** This repo is specified in its own format. Its CI runs `check` and `verify --strict` on its own
+  spec on every push.
+
+## Start in two minutes
+
+You need Node 22 or later.
+
+```sh
+mkdir my-app && cd my-app && git init
+npx prodstead-spec init          # a sample spec, AGENTS.md, editor settings
+npx prodstead-spec check .       # prints ok
+npx prodstead-spec tests --runner vitest --out test   # a pending test for each build case
+npx prodstead-spec next .        # what to build next, with each case and its verdict
+```
+
+Then repeat:
+
+1. Write or change a claim in `spec/features/`.
+2. Run `tests` to get a pending test for each new `build` case. Fill it in, or ask your agent to.
+3. Run your tests with JUnit XML or TAP output.
+4. Run `verify` with the result file. It fails on a refuted case.
+5. Run `next` to see what to build next.
+
+The [getting started guide](https://github.com/broadvale-public/prodstead-spec/blob/main/docs/getting-started.md)
+walks through this with real output.
+
+## A claim
 
 ```yaml
 - id: P2
-  action: add
   title: An ended notice leaves the board
-  proposition: A notice whose end date has passed is not shown on the board to anyone, and stays in the app's data for the audit.
+  proposition: A notice whose end date has passed is not shown on the board to anyone.
   reason: The board must only show what is still true.
   cases:
     - id: P2.1
@@ -34,150 +86,87 @@ can build it with nothing else to read.
       do: A member opens /
       refuted_when: The board shows the notice
       checked_by: verifier
-    - id: P2.2
-      given: A notice whose end date was yesterday
-      do: Read the notices table through the evidence probe
-      refuted_when: The row for that notice is missing
-      checked_by: probe
 ```
 
-- `refuted_when` is the one thing you would see if the claim were false. Words that nothing can refute, such as
-  *fast*, *easy* or *robust*, are refused by the check. Give a number instead.
-- `checked_by` says who proves the case: `build` (a test in your test suite), `verifier` (a script run against the
-  running app), or `probe` (a stored fact read from a read-only endpoint).
-- A test proves a case by naming it: a test called `P2.2 an ended notice keeps its row` that passes makes `P2.2`
-  proven. If it fails, `P2.2` is refuted.
+`checked_by` says how the case gets its verdict:
 
-## Quick start
-
-You need Node 22 or later. Nothing else.
-
-1. Copy the worked example to start a spec (an `init` command is planned):
-
-   ```sh
-   npx degit broadvale-public/prodstead-spec/skills/write-spec/example/notice-board my-app
-   ```
-
-2. Check the spec:
-
-   ```sh
-   npx prodstead-spec check my-app
-   ```
-
-   It prints `ok`, or one `error:` line per problem.
-
-3. Name a case in a test, in any language. With the Node test runner:
-
-   ```js
-   test("P2.2 an ended notice keeps its row", () => { /* ... */ });
-   ```
-
-   Run your tests with JUnit XML or TAP output (most test runners can write one of them).
-
-4. Get a verdict for every case:
-
-   ```sh
-   npx prodstead-spec verify --strict path/to/junit.xml
-   npx prodstead-spec report --markdown
-   ```
-
-   `verify` writes `.prodstead/verdicts.json` and exits with 1 when a case is refuted, when a test names a case that is
-   not in the spec, or (with `--strict`) when a case has no check and nobody accepted that by name in
-   `spec/verify/accepted.yaml`.
-
-To have a coding agent write the spec, point it at [`skills/write-spec/SKILL.md`](skills/write-spec/SKILL.md). The
-skills are plain markdown, so Claude Code, Codex, Cursor, Grok Build and others can follow them.
-
-## What a spec holds
-
-A spec is a folder `spec/` beside your code. It has two parts. You may stop after the first.
-
-| Part | Files | What it says |
+| `checked_by` | What gives the verdict | Status |
 | --- | --- | --- |
-| Core (required) | `research/note.md`, `idea.yaml`, `features/*.yaml` | What you looked at, the problem, who it is for, the bets, and the claims with their cases |
-| Delivery (optional) | `milestones/`, epics and stories | The order of delivery. Every claim is in a milestone, every story points at one claim |
-| Design (optional) | `design/design.yaml`, `architecture.yaml`, `ui.yaml` | Screens, components, the numbers the checks use, colour tokens with contrast checked |
+| `build` | A test whose name holds the case id, such as `test("P5.1 a post with no end date is refused")` | Works |
+| `verifier` | A script in `spec/verify/<case id>.yaml`, replayed against your running app over HTTP or in a headless browser | Works |
+| `probe` | A stored fact read from a read-only endpoint of your app | Planned |
 
-A **bet** in `idea.yaml` says what you expect people to do with the app, the metric, the number that would make you
-stop, and the review date. All tests can pass while nobody uses the product. A bet is how the spec says that out loud.
+The script for P2.1 makes a notice that ended yesterday, opens the board as a member, and looks for it:
 
-## Use it as a library
-
-```js
-import { check, checkDocument, cases, verify, verdictFile, claimVerdict, report } from "prodstead-spec";
-
-const { errors } = check("my-app");                       // errors are { file, code, message }
-const docErrors = checkDocument("features", yamlText);     // one document, no folder needed
-const result = verify({ dir: "my-app", results: [{ name: "r.tap", text: tapText }], commit: "abc123" });
-const text = verdictFile(result);                          // you decide where to store it
+```yaml
+case: P2.1
+hash: b158cde1...          # the case text it was written for; a changed case makes the script stale
+kind: http
+steps:
+  - method: POST
+    path: /notices
+    headers: { x-role: admin, content-type: application/json }
+    body: '{"title":"ended {{run_id}}","end":"{{today-1d}}"}'
+  - method: GET
+    path: /
+    headers: { x-role: member }
+assert:
+  contains: "ended {{run_id}}"   # seen means refuted
 ```
 
-Functions return data. They do not print, do not end the process, and `verify` writes no file. The package ships its
-TypeScript types and the skill files (`prodstead-spec/skills/<name>/SKILL.md`).
+## Compared with other spec tools
 
-## How it compares
+Compared on 20 Dec 2026 with the public docs of each tool. Sources are below the table.
 
-Compared on 19 Dec 2026 with the public pages of three well-known tools. Sources are listed below the table.
+| | prodstead-spec | OpenSpec | GitHub Spec Kit | Kiro specs | Best, and why |
+| --- | --- | --- | --- | --- | --- |
+| Requirement form | Claim with cases: `given`, `do`, `refuted_when`, `checked_by` | Markdown, SHALL, with WHEN/THEN scenarios | Free markdown, with `[NEEDS CLARIFICATION]` markers | EARS: WHEN ... THE SYSTEM SHALL ... | **prodstead-spec.** Each case says what would prove it false and what checks it. So a machine can test it. A SHALL sentence still needs a person to decide what "done" means. |
+| Checking the spec itself | Rules in code: fields, vague words, scripts, plan coverage | `openspec validate`: structure, and deltas against the main specs | AI review (`/speckit.analyze`) | AI review (Analyze requirements) | **prodstead-spec.** Its rules check meaning, not only structure: vague words, scripts that look for the words of their own case, and plans that leave a claim out. They give the same answer on every run. An AI review can differ between runs. |
+| A verdict for each requirement on this commit | Yes, from test results and replayed scripts | No | No | Property-based tests, in the IDE only, optional | **prodstead-spec.** It is the only one that gives every requirement a verdict on every commit, in any CI, with no IDE. |
+| Spec and code drift fails CI | Yes | No | No | Not described | **prodstead-spec.** It is the only one that turns a stale spec into a red build. |
+| What to build next | `next`, from the verdicts | `tasks.md` checklist | `tasks.md` | `tasks.md` with live status | **prodstead-spec.** A checklist is ticked by a person or an agent, and can be wrong. `next` is computed from verdicts, so it cannot be wrong. |
+| Changes | Claim-only change files, `change apply`, archive | Delta files, then archive | A spec and a branch per feature | Edit the spec | **prodstead-spec.** Like OpenSpec, a change lists only what it changes. In addition, `check --change` checks the spec as it would be after the change, and a removed id is never used again. |
+| Generated tests | A pending test per case; an agent fills it; only a test that ran gives a verdict | No | "Acceptance scenarios become tests", written by the agent | Property-based tests, generated by Kiro | **prodstead-spec.** Each test is tied to one case by its id. A test counts only after it ran and passed in your normal test run. Kiro's tests run only inside Kiro. |
+| Agents | `AGENTS.md`, read by Codex, Amp, Jules, Zed, Aider and others, plus files for 9 agents | 30+ | 40+ | Kiro IDE, CLI and web | **Even.** The common agents read `AGENTS.md` or one of our 9 files. OpenSpec and Spec Kit write a separate file for more agents, but those files hold the same instructions. |
+| Product numbers after release | Bets with a metric, a kill number and a review date | No | No | No | **prodstead-spec.** It is the only one that writes down how you will know the product works for people, not only that the code passes. |
+| Install | `npx prodstead-spec`, Node 22 | npm, Homebrew, curl script | `uv`, Python 3.11 | Kiro app | **prodstead-spec and OpenSpec.** Both need one command and Node. Spec Kit needs Python and `uv`. Kiro needs its app. |
 
-| | prodstead-spec | OpenSpec | GitHub Spec Kit | Kiro specs |
-| --- | --- | --- | --- | --- |
-| Requirement form | Claim + cases with `given`, `do`, `refuted_when`, `checked_by` | Markdown requirement with SHALL, scenarios with WHEN/THEN | Free-form markdown with `[NEEDS CLARIFICATION]` markers | EARS: WHEN ... THE SYSTEM SHALL ... |
-| Deterministic check of the spec | Yes: missing fields, vague words, claims in no milestone, bets with no number | None described on the README | AI review (`/speckit.analyze`) | AI review (Analyze Requirements) |
-| Verdict per requirement on this commit | Yes, proven / refuted / not yet checked, from your test results | None described | Says scenarios become tests; no per-requirement report | Property-based tests from requirements, in the IDE, optional |
-| Fails the build when spec and code drift | Yes: a refuted case, a test naming a missing case, or (strict) an unchecked case | No | No | Not described |
-| Product measures after release | Bets with metric, kill number and review date | No | No | No |
-| Changes to a spec | Change folder with full files today; small claim-only files planned | Delta files with ADDED sections, then archive | Not described on the pages read | Not described on the pages read |
-| Agents supported | Any agent that reads markdown; generated agent files planned | 30+ assistants, generated commands | Many, with an `init` per agent | Kiro IDE, CLI, web |
-| Install | `npx prodstead-spec` (Node 22) | curl script, npm, Homebrew | `uv` + Python 3.11 | Kiro product |
-| Maturity | New, version 0.1.0 | 77k GitHub stars | 156k GitHub stars | Commercial product |
+**In short:** prodstead-spec is the only one of the four that keeps checking the spec after the first build. Every
+requirement gets a verdict on every commit, from your own tests and scripts, with no model in the loop.
 
-**Where prodstead-spec is ahead.** It is the only one of the four where the spec itself produces a pass or fail per
-requirement from an ordinary test run, with no model in the loop and no IDE. A stale spec becomes a red build instead
-of a stale document. Bets are also unique: none of the others writes down the number that would make you stop.
+**What it costs.** A claim with cases takes more writing than a SHALL sentence. That is the price of a requirement a
+machine can check. `probe` cases, which read stored facts from the running app, are planned and not built yet.
 
-**Where it is behind today.** OpenSpec and Spec Kit have one-command setup for many agents, and OpenSpec has a small
-delta format for changes. prodstead-spec has neither yet, both are planned. Checking a running app by script, which is
-how `verifier` cases get a verdict, is planned too. Until then those cases are "not yet checked". Kiro already runs
-generated tests against your code; prodstead-spec relies on tests you write and name.
+Already using OpenSpec or Spec Kit? The `import-spec` skill turns your spec into claims and cases. See
+[migrating](https://github.com/broadvale-public/prodstead-spec/blob/main/docs/migrating.md).
 
-**It is more work per requirement.** A claim with cases is longer than a SHALL sentence. That is the price of a
-requirement a machine can check.
+Sources: [OpenSpec README](https://github.com/Fission-AI/OpenSpec) and [CLI docs](https://github.com/Fission-AI/OpenSpec/blob/main/docs/cli.md),
+[Spec Kit README](https://github.com/github/spec-kit), [spec-driven.md](https://github.com/github/spec-kit/blob/main/spec-driven.md) and
+[integrations](https://github.github.io/spec-kit/integrations/index.html), [Kiro specs](https://kiro.dev/docs/specs/),
+[correctness](https://kiro.dev/docs/specs/correctness/) and [analyze requirements](https://kiro.dev/docs/specs/analyze-requirements/).
+Where a cell says "not described", the docs we read did not cover it. The tool may still do it.
 
-Sources: [OpenSpec README](https://github.com/Fission-AI/OpenSpec),
-[Spec Kit README](https://github.com/github/spec-kit) and
-[spec-driven.md](https://github.com/github/spec-kit/blob/main/spec-driven.md),
-[Kiro specs](https://kiro.dev/docs/specs/), [Kiro feature specs](https://kiro.dev/docs/specs/feature-specs/),
-[Kiro correctness](https://kiro.dev/docs/specs/correctness/). Where a cell says "not described", the page we read did
-not cover it; the tool may still do it.
+## Documentation
+
+| Page | What it covers |
+| --- | --- |
+| [Getting started](https://github.com/broadvale-public/prodstead-spec/blob/main/docs/getting-started.md) | A first spec, tests and verdicts, step by step |
+| [Spec format](https://github.com/broadvale-public/prodstead-spec/blob/main/docs/spec-format.md) | Every file and field: idea, bets, claims, cases, milestones, design |
+| [Verdicts](https://github.com/broadvale-public/prodstead-spec/blob/main/docs/verdicts.md) | How each case gets its verdict, `--strict`, the verdict file |
+| [Verifier scripts](https://github.com/broadvale-public/prodstead-spec/blob/main/docs/verifier-scripts.md) | Steps, assertions, values, browser scripts |
+| [Changes](https://github.com/broadvale-public/prodstead-spec/blob/main/docs/changes.md) | Change files and `change apply` |
+| [Coding agents](https://github.com/broadvale-public/prodstead-spec/blob/main/docs/agents.md) | Agent files and the skills |
+| [CI](https://github.com/broadvale-public/prodstead-spec/blob/main/docs/ci.md) | The GitHub Action, and other CI systems |
+| [Commands](https://github.com/broadvale-public/prodstead-spec/blob/main/docs/cli.md) | Every command, flag and exit code |
+| [Library](https://github.com/broadvale-public/prodstead-spec/blob/main/docs/library.md) | Every function, with types |
+| [Migrating](https://github.com/broadvale-public/prodstead-spec/blob/main/docs/migrating.md) | From OpenSpec, Spec Kit, or an existing app |
+| [Prodstead add-on](https://github.com/broadvale-public/prodstead-spec/blob/main/docs/prodstead-addon.md) | Extra rules for apps that Prodstead runs |
 
 ## Status
 
-| Piece | State |
-| --- | --- |
-| Format, version 1 | Released |
-| `check`, `verify` for `build` cases, `report`, the library | Released in 0.1.0 |
-| Format version 2 (no platform-only fields, built-in lists, schemas), small change files, `change apply` | Planned (M2) |
-| `verifier` cases: scripts replayed against a running app, over HTTP and in a browser | Planned (M3) |
-| `init`, files for coding agents, a GitHub Actions step, a skill for existing apps | Planned (M4) |
-| `probe` cases and the probe contract | Planned (M5) |
-
-This repo is specified in its own format: read [`spec/idea.yaml`](spec/idea.yaml) and the claims in
-[`spec/features/`](spec/features/). Its CI runs `check` and `verify --strict` on its own spec on every push.
-
-## Where it comes from
-
-prodstead-spec is the spec format of [Prodstead](https://prodstead.broadvaleai.com), a platform that builds, checks and
-releases apps. Prodstead imports this package. You do not need Prodstead to use it, and no command contacts Prodstead
-or sends usage data.
-
-## Repo layout
-
-- `app/`: the `prodstead-spec` npm package, in TypeScript.
-- `skills/write-spec/`: how to write and check a spec, with the worked example `example/notice-board/` and the field
-  reference `reference/schemas.md`.
-- `skills/import-app/`: how to move an existing app's code into the layout.
-- `spec/`: this project's own spec.
+Version `0.2.0`. Everything on this page works, except `probe` cases, which are planned. See the
+[changelog](https://github.com/broadvale-public/prodstead-spec/blob/main/app/CHANGELOG.md).
 
 ## Licence
 
-MIT. See [`LICENSE`](LICENSE).
+MIT. See [`LICENSE`](https://github.com/broadvale-public/prodstead-spec/blob/main/LICENSE).

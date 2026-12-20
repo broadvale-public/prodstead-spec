@@ -1,6 +1,6 @@
 {
   "name": "prodstead-spec",
-  "version": "0.1.1",
+  "version": "0.2.0",
   "description": "Check a prodstead spec and give each case a verdict.",
   "keywords": [
     "spec",
@@ -44,7 +44,7 @@
     "skills"
   ],
   "scripts": {
-    "build": "tsc -p tsconfig.json && node -e \"const f=require('node:fs');f.rmSync('skills',{recursive:true,force:true});f.cpSync('../skills','skills',{recursive:true})\"",
+    "build": "tsc -p tsconfig.json && node -e \"const f=require('node:fs');f.rmSync('skills',{recursive:true,force:true});f.cpSync('../skills','skills',{recursive:true});f.copyFileSync('../README.md','README.md')\"",
     "test": "mkdir -p test-results && node --test --test-reporter=junit --test-reporter-destination=test-results/junit.xml dist/test/*.test.js",
     "prepublishOnly": "npm run build && npm test"
   },
