@@ -1,19 +1,18 @@
--- Wrong. Fails rule R3: the actor uses a platform that the package does not define.
+-- Wrong. Fails rule R3: the person uses a platform that the package does not define.
 
 idea "A person keeps one note."
 
 platform web
   form website
 
-actor writer
-  kind person
-  identity not signed in
+person writer
+  identity not-signed-in
   uses phone
 
 thing note
   field body text
 
-access writer changes note
+access writer creates note
 
 flow write
   starter writer

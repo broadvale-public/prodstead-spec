@@ -7,45 +7,64 @@ THE FILES
 
   notation.txt             This file. How a package is written as text, and how to read a production.
   grammar.txt              The productions. They give the form of a package.
-  vocabulary.txt           The productions whose right side is only words. Each word has its meaning.
+  vocabulary.txt           The productions whose right side is only words.
   rules.txt                Numbered tests on a package. Each test has the answer yes or no, and a program
                            can find the answer from the text alone.
   meaning.txt              Numbered sentences that say what a package claims about a build.
   proposed.txt             Parts that are not in the language yet, and what each one still needs.
   proposed-vocabulary.txt  Word lists for the proposed parts.
 
-A package is valid when it has the form in grammar.txt and passes every rule in rules.txt.
-Only a valid package has a meaning.
+A package is valid when it has the form in this file and in grammar.txt, and passes every rule in
+rules.txt. Only a valid package has a meaning.
 
 
 1. THE TEXT
 
-N1  A package is one text in UTF-8. A tab is not allowed anywhere in it.
+Read a package in this order: N1, then N2 for each line, then N3, N4 and N5.
 
-N2  A comment starts with two hyphens at the start of a line or after a space, and runs to the end of the
-    line. Two hyphens inside a TEXT are not a comment. A line that is empty, or holds only a comment, is
-    skipped.
+N1  A package is one text in UTF-8. A line feed ends a line. A tab is not allowed anywhere in it. A
+    carriage return is not allowed anywhere in it.
 
-N3  Every other line is one part. It starts with zero or more pairs of spaces. The number of pairs is the
-    level of the line. A line may be at most one level deeper than the line before it.
+N2  Read each line from left to right.
+    A double quote starts a TEXT. Inside a TEXT, a backslash and the character after it are read
+    together: \" is one double quote, and \\ is one backslash. A backslash before any other character is
+    an error. The TEXT ends at the first double quote that is not read together with a backslash. A TEXT
+    that does not end on its line is an error.
+    Outside a TEXT, two hyphens start a comment when they stand at the start of the line or right after
+    a space. The comment runs to the end of the line. Drop it.
+    Then drop the spaces at the end of the line. Skip the line when nothing is left.
 
-N4  After its spaces, a line holds its pieces with exactly one space between two pieces. Spaces at the
-    end of a line, and before a comment, are skipped.
+N3  Every line that is left is one part. It starts with zero or more spaces. Their number is even. Half
+    of that number is the level of the part. The first part of a package is at level 0. A part is at
+    most one level deeper than the part before it. A skipped line is never "the part before it".
 
-N5  A line belongs to the nearest line above it that is one level less deep. The lines that belong to a
-    line are its block.
+N4  After these spaces, a part is one or more pieces, with exactly one space between two pieces. A piece
+    is a TEXT, or one or more characters that are not a space and not a double quote.
+
+N5  A part belongs to the nearest part above it that is one level less deep. The parts that belong to a
+    part are its block.
 
 
 2. THE BASIC VALUES
 
-  NAME     A small letter, then small letters and digits. Single hyphens may join such groups.
-           Examples: order, skip-a-day, step2. A NAME is never one of the reserved words.
-  TEXT     Characters between two double quotes, on one line. Inside it, \" is a double quote and \\ is
-           a backslash.
-  NUMBER   Digits, with an optional minus sign in front and an optional point with digits after it.
-           Examples: 0, 500, -3, 2.5.
-  TIME     Two digits, a colon, two digits, a space, and the name of a time zone as the IANA time zone
-           database writes it. Example: 21:00 Asia/Kolkata. The hours go from 00 to 23.
+Each basic value is one piece.
+
+  NAME     One or more groups, joined by single hyphens. A group is one or more of the small letters a
+           to z and the digits 0 to 9. The first group starts with a letter. No other character stands
+           in a NAME. The hyphen is the character U+002D.
+           Examples: order, skip-a-day, step2. A reserved word is not a NAME.
+  TEXT     See N2. A TEXT may be empty.
+  NUMBER   An optional minus sign, then digits, then optionally a point and one or more digits. The
+           digits before the point are the digit 0 alone, or they do not start with 0. A NUMBER is read
+           in base ten.
+           Examples: 0, 500, -3, 2.5. These are not a NUMBER: 01, 1., .5, +3.
+           A whole NUMBER has no minus sign and no point.
+  TIME     Two digits, a colon, two digits. The first two are the hour, from 00 to 23. The last two are
+           the minute, from 00 to 59. Example: 21:00.
+  ZONE     One or more groups, joined by "/". A group is a letter, and then any number of letters,
+           digits, and the characters "_", "+" and "-". The letters are A to Z and a to z.
+           Examples: Asia/Kolkata, UTC, America/Argentina/Buenos_Aires.
+           This is only the form of a ZONE. meaning.txt says how a build reads it.
 
 Reserved words: state, starter, done, product, yes, no.
 
@@ -53,12 +72,11 @@ Reserved words: state, starter, done, product, yes, no.
 3. THE PRODUCTIONS
 
   name ::= parts    A name is made of these parts.
-  "word"            These characters, written as they are.
-  a b               Outside braces: a, then one space, then b, on the same line, in this order.
-  { a b }           A block. Each part in the braces is a whole line, or a group of whole lines, in the
-                    block of the line that the braces follow. The parts of a block may be written in any
-                    order. There is one exception: the steps of a flow happen in the order they are
-                    written.
+  "word"            One piece: these characters, written as they are.
+  a b               a, and then b as the next piece on the same line.
+  { a b }           A block. Each name in the braces stands for whole lines in the block of the line that
+                    the braces follow. The lines of a block may be written in any order. One order is
+                    kept: the order of the steps of a flow.
   a?                a is optional.
   a*                Any number of a, also none.
   a+                One or more of a.
@@ -66,18 +84,42 @@ Reserved words: state, starter, done, product, yes, no.
   ( a b )           A group.
   -- text           A comment.
 
-The braces of the production "package" stand for the lines at level 0.
+The production "package" stands for the whole text. Every other production in grammar.txt is of one of
+three kinds.
+
+  A choice    The production stands for one of the lines that it names. The choices are: actor, party,
+              trigger, effect.
+  A group     The production stands for one or more pieces inside a line. The groups are: value-kind,
+              target, condition, operand, member.
+  A line      Every other production. Its right side starts with a quoted word, the key word. The
+              production stands for one whole line: the key word, then the other pieces. When the
+              production has braces, the line has a block. When it has no braces, the line has no block.
+
+A production in vocabulary.txt stands for one piece: one of its words.
+
+The braces of the production "package" stand for the parts at level 0.
 
 A block that may be empty may be left out.
 
 
 4. NAMES THAT POINT AT A PART
 
-  platform-ref, list-ref, actor-ref, thing-ref, flow-ref, statement-ref
-                    The NAME of a platform, a list, an actor, a thing, a flow or a statement that the
-                    package defines.
-  step-ref          A flow-ref, a point, and the NAME of a step of that flow. Example: skip-a-day.skip
-  state-ref         The NAME of a state. In a change it is a state of the thing that holds the change.
-                    In a condition it is a state of the thing on the left side.
-  item-ref          The NAME of an item. In a condition it is an item of the list of the field on the
-                    left side.
+  platform-ref, list-ref, thing-ref, flow-ref, statement-ref
+                    The NAME of a platform, a list, a thing, a flow or a statement that the package
+                    defines.
+  actor-ref         The NAME of a person, a program, an agent, a clock or a watch that the package
+                    defines.
+  party-ref         The NAME of a person, a program or an agent that the package defines.
+  path              One piece: a thing-ref, a point, and a member, with no space. Example: meal.state
+                    The member is the NAME of a field or of a link of that thing, or the word "state".
+  state-ref         The NAME of a state. In a change line it is a state of the thing that holds the
+                    line. In a condition it is a state of the thing on the left side.
+  item-ref          The NAME of an item. It is an item of the list of the field on the left side of the
+                    condition.
+
+A NAME on the right side of a condition is read by the left side alone:
+
+  The left side is "state" of a thing         The NAME is a state-ref.
+  The left side is a field "one-of" a list    The NAME is an item-ref.
+  The left side is a link to a thing          The NAME is a thing-ref.
+  Any other left side                         The condition fails rule R11.

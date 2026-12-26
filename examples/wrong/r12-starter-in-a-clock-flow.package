@@ -1,0 +1,33 @@
+-- Wrong. Fails rule R12: "starter" is used in a flow that a clock starts.
+
+idea "A person keeps one note."
+
+platform web
+  form website
+
+person writer
+  identity signed-in
+  uses web
+
+clock nightly
+  at 02:00 UTC
+
+thing note
+  field body text
+  link owner to writer one
+
+access writer creates note
+
+flow write
+  starter writer
+  step save
+    creates note
+    ensures note.owner = starter
+  end done
+
+flow tidy
+  starter nightly
+  step drop
+    removes note
+    requires note.owner = starter
+  end done

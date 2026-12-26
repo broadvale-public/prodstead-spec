@@ -1,13 +1,12 @@
--- Wrong. Fails rule R15: the step moves a note from draft to gone, and the thing has no such change.
+-- Wrong. Fails rule R19: the step moves a note from draft to gone, and the thing has no such change.
 
 idea "A person keeps one note."
 
 platform web
   form website
 
-actor writer
-  kind person
-  identity not signed in
+person writer
+  identity not-signed-in
   uses web
 
 thing note
@@ -23,7 +22,7 @@ access writer changes note
 flow drop
   starter writer
   step drop
-    changes note
+    changes note state
     requires note.state = draft
     ensures note.state = gone
   end note.state = gone

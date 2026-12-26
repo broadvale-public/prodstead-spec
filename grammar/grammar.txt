@@ -1,10 +1,13 @@
--- prodstead-spec, version 1, draft 2.
+-- prodstead-spec, version 1, draft 3.
 -- The productions. Read notation.txt first.
+-- A comment here says where a part belongs. What a part claims about a build is only in meaning.txt.
 
 package ::= { idea platform* list* actor+ thing+ access* flow+ statement* }
 
 
--- IDEA. What the product is for. The idea is prose. It makes no claim about a build.
+-- 1. THE PRODUCT: what it is for, where it is met, and what it stores.
+
+-- IDEA. Prose for the reader.
 
 idea        ::= "idea" TEXT { who? outcome? will-not-do* }
 who         ::= "who" TEXT
@@ -18,84 +21,83 @@ platform ::= "platform" NAME { form }
 form     ::= "form" platform-form
 
 
--- LIST. A fixed list of items that is part of the product. It never changes while the product runs.
+-- LIST. A fixed list of items.
 
 list ::= "list" NAME { item+ }
 item ::= "item" NAME TEXT?
 
 
--- ACTOR. An actor is what starts a flow.
--- A person, a program and an agent are parties: they can hold access to things.
--- A clock and a condition only start flows.
+-- THING. What the product stores.
 
-actor ::= "actor" NAME { person | program | agent | clock | on-condition }
+thing  ::= "thing" NAME { field* link* state* change* always* }
+field  ::= "field" NAME value-kind
+link   ::= "link" NAME "to" ( thing-ref | party-ref ) count
+state  ::= "state" NAME "start"?
+change ::= "change" state-ref "to" state-ref
+always ::= "always" condition
 
-person       ::= is-person identity uses+
-program      ::= is-program uses+
-agent        ::= is-agent judged-by+
-clock        ::= is-clock at
-on-condition ::= is-condition when+
+value-kind ::= simple-kind | "one-of" list-ref
 
-is-person    ::= "kind" "person"       -- A human who uses the product.
-is-program   ::= "kind" "program"      -- Another program that calls the product.
-is-agent     ::= "kind" "agent"        -- An AI agent that works inside the product.
-is-clock     ::= "kind" "clock"        -- A time of the day, every day.
-is-condition ::= "kind" "condition"    -- Something that becomes true in the data.
+
+-- 2. WHAT HAPPENS: who starts a flow, what a flow does, and who may do what.
+
+-- ACTOR. An actor starts flows. That is all that the five actors have in common.
+-- A party can also hold access and be the target of a link. A trigger cannot.
+
+actor   ::= party | trigger
+party   ::= person | program | agent
+trigger ::= clock | watch
+
+person  ::= "person" NAME { identity uses+ }      -- A human who uses the product.
+program ::= "program" NAME { uses+ }              -- Another program that calls the product.
+agent   ::= "agent" NAME { judged-by+ }           -- An AI agent that works inside the product.
+clock   ::= "clock" NAME { at }                   -- A time of the day.
+watch   ::= "watch" NAME { when+ }                -- Something that is true in the stored things.
 
 identity  ::= "identity" identity-word
 uses      ::= "uses" platform-ref
 judged-by ::= "judged-by" statement-ref
-at        ::= "at" TIME
+at        ::= "at" TIME ZONE
 when      ::= "when" condition
 
 
--- THING. What the product stores.
+-- ACCESS. Which party may do what with which thing.
 
-thing  ::= "thing" NAME { field* link* state* change* }
-field  ::= "field" NAME value-kind
-link   ::= "link" NAME "to" ( thing-ref | actor-ref ) count
-state  ::= "state" NAME "start"?
-change ::= "change" state-ref "to" state-ref
-
-value-kind ::= simple-kind | "one of" list-ref
-
-
--- ACCESS. Which party may see or change which thing.
-
-access ::= "access" actor-ref right thing-ref { when* }
+access ::= "access" party-ref action thing-ref { when* }
 
 
 -- FLOW. What one actor does, step by step.
 
-flow     ::= "flow" NAME { starter step+ end+ }
+flow     ::= "flow" NAME { starter step+ ( end-done | end+ ) }
 starter  ::= "starter" actor-ref
 step     ::= "step" NAME { effect+ once? requires* ensures* }
-effect   ::= action thing-ref
+effect   ::= creates | reads | changes | removes
+creates  ::= "creates" thing-ref
+reads    ::= "reads" thing-ref
+changes  ::= "changes" thing-ref member+
+removes  ::= "removes" thing-ref
 once     ::= "once"
 requires ::= "requires" condition
 ensures  ::= "ensures" condition
-end      ::= "end" ( "done" | condition )
+end-done ::= "end" "done"
+end      ::= "end" condition
+
+member ::= NAME | "state"
 
 
--- STATEMENT. A claim that the flows do not already make.
+-- 3. STATEMENTS: what a checker tries on a build, written as prose.
 
-statement ::= "statement" NAME "about" target { claim checked-by }
-target    ::= "product" | actor-ref | thing-ref | flow-ref | step-ref
-claim     ::= always+
-            | given do refuted-when
-            | over pass do refuted-when
-
-always       ::= "always" condition
+statement    ::= "statement" NAME "about" target { given over? do refuted-when checked-by }
+target       ::= actor-ref | thing-ref | flow-ref | "product"
 given        ::= "given" TEXT
+over         ::= "over" list-ref "pass" NUMBER
 do           ::= "do" TEXT
 refuted-when ::= "refuted-when" TEXT
-over         ::= "over" list-ref
-pass         ::= "pass" NUMBER
 checked-by   ::= "checked-by" checker
 
 
 -- CONDITION. One comparison. Several lines of conditions must all be true.
+-- "path" is in notation.txt, part 4.
 
 condition ::= path compare operand
-path      ::= thing-ref "." ( NAME | "state" )
-operand   ::= path | NUMBER | TEXT | "yes" | "no" | "starter" | state-ref | item-ref
+operand   ::= path | NUMBER | TEXT | "yes" | "no" | "starter" | state-ref | item-ref | thing-ref

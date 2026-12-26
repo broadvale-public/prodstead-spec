@@ -1,7 +1,13 @@
--- prodstead-spec, version 1, draft 2.
--- The rules. Each rule is a test on a package with the answer yes or no. A program can find the answer
--- from the text alone. A package that fails one rule is not valid.
+-- prodstead-spec, version 1, draft 3.
+-- The rules. Each rule is a test on a package that has the form in notation.txt and grammar.txt. The
+-- answer is yes or no. A program can find the answer from the text alone. A package that fails one rule
+-- is not valid.
 -- What a package says about a build is not here. It is in meaning.txt.
+--
+-- Two terms in this file.
+-- A known party is a person with identity "signed-in", a program, or an agent.
+-- A line names a thing when the NAME of the thing stands in an effect, in a path, or alone on the right
+-- side of a condition.
 
 
 -- NAMES
@@ -13,92 +19,100 @@ R2   Inside one thing, no two of its fields, links and states have the same NAME
      Inside one list, no two items have the same NAME.
 
 R3   Every ref points at a part of the right kind that the package defines: platform-ref, list-ref,
-     actor-ref, thing-ref, flow-ref, statement-ref, step-ref, state-ref, item-ref.
+     actor-ref, party-ref, thing-ref, flow-ref, statement-ref, state-ref, item-ref, and the thing-ref and
+     the member of a path.
 
 
 -- ACTORS
 
 R4   Every actor is the starter of at least one flow.
 
+R5   All when lines of one watch name one thing, and no other thing. This is the thing of the watch.
+
 
 -- THINGS
 
-R5   A thing that has states marks exactly one of them with "start". A thing that has a change has
+R6   A thing that has states marks exactly one of them with "start". A thing that has a change has
      states.
 
-R6   A change names two different states.
+R7   A change names two different states.
 
-R7   A link points at a thing, or at an actor of kind person, program or agent.
+R8   A link points at a thing or at a known party.
+
+R9   An always line names only the thing that holds it.
 
 
 -- CONDITIONS
 
-R8   The left side of a condition is a path. A path names a field of the thing, a link of the thing with
-     count "one", or "state" for a thing that has states.
+R10  A path names a field of its thing, a link of its thing with count "one", or "state" for a thing
+     that has states.
 
-R9   The two sides of a condition are of the same kind. This table gives what may stand on the right,
+R11  The two sides of a condition are of the same kind. This table gives what may stand on the right,
      and which comparisons are allowed.
 
        Left side           Right side                                 Comparisons
        number              a NUMBER, or a path of kind number         all six
        money               a NUMBER, or a path of kind money          all six
        text                a TEXT, or a path of kind text             =  !=
-       yes or no           "yes", "no", or a path of that kind        =  !=
+       yes-or-no           "yes", "no", or a path of kind yes-or-no   =  !=
        date                a path of kind date                        all six
        time                a path of kind time                        all six
        file                a path of kind file                        =  !=
-       one of a list       an item of that list, or a path of         =  !=
-                           the same list
-       state               a state of that thing                      =  !=
-       link                "starter", or a path that is a link        =  !=
-                           with count "one" to the same target
+       one-of a list       the NAME of an item of that list, or a     =  !=
+                           path of kind one-of the same list
+       state               the NAME of a state of that thing          =  !=
+       link to a party     "starter", or a path that is a link with   =  !=
+                           count "one" to the same party
+       link to a thing     the NAME of that thing, or a path that is  =  !=
+                           a link with count "one" to the same thing
 
-R10  "starter" stands only in a flow or in an access rule, and only when the actor of that flow or rule
-     is a person with identity "signed in", a program, or an agent. It is compared only with a link that
-     points at that actor.
+R12  "starter" stands only in a requires, ensures or end line of a flow, or in a when line of an access
+     rule, and only when the starter of that flow, or the party of that rule, is a known party. It is
+     compared only with a link that points at that party.
 
 
 -- FLOWS
 
-R11  In one step, each thing is named by at most one effect.
+R13  In one step, each thing is named by at most one effect.
 
-R12  A requires line names only things that an effect of the same step or of an earlier step names, and
+R14  In one flow, at most one step creates a given thing, and no earlier step names that thing. A flow
+     that a watch starts does not create the thing of the watch.
+
+R15  A requires line names only things that an effect of the same step or of an earlier step names, and
      no thing that the same step creates.
-     An ensures line names only things that an effect of the same step or of an earlier step names.
+     An ensures line names only things that an effect of the same step or of an earlier step names, and
+     no thing that the same step removes.
      An end line names only things that an effect of a step of the flow names.
 
-R13  The left side of an ensures line names a thing that the same step creates or changes.
+R16  After a step removes a thing, no later step and no end line of the flow names it.
 
-R14  After a step removes a thing, no later step and no end line of the flow names it.
+R17  The left side of an ensures line is a path of a thing that the same step creates, or a member that
+     a changes line of the same step lists for that thing.
 
-R15  An ensures line about "state" uses "=". When the step creates the thing, the state on the right is
-     its start state. When the step changes the thing, the thing has a change to that state. When the
-     same step also has a requires line that says the state "=" some state, the thing has a change from
-     that state to the new one.
+R18  Each member in a changes line is a field or a link of the thing, or "state" when the thing has
+     states. No member stands twice in one line.
 
-R16  "once" stands only in a step that has an effect "changes" or "removes".
+R19  An ensures line whose left side is the state of a thing uses "=".
+     When the step creates the thing, the state on the right is the start state.
+     When a changes line lists "state": the step has exactly one ensures line and exactly one requires
+     line whose left side is the state of that thing. Both use "=". The thing has a change from the
+     state in the requires line to the state in the ensures line.
+
+R20  A step with "once" has exactly one effect that is "changes" or "removes".
 
 
 -- ACCESS
 
-R17  An access rule names an actor of kind person, program or agent. Its when lines name only its own
-     thing.
+R21  The when lines of an access rule name only the thing of the rule.
 
-R18  For each flow whose starter is a person, a program or an agent, and for each effect in it:
-     "reads" needs an access rule of that actor with "sees" for that thing;
-     "creates", "changes" and "removes" need an access rule of that actor with "changes" for that thing.
+R22  For each flow whose starter is a party, and for each effect in it: the package has an access rule
+     of that party, with the word of the effect, for the thing of the effect.
 
 
 -- STATEMENTS
 
-R19  A statement with "always" is about a thing. Its conditions name only that thing and do not use
-     "starter".
+R23  In an over line, "pass" is a whole NUMBER. It is at least 1 and at most the number of items of the
+     list. Every item of that list has a TEXT.
 
-R20  A statement with "over" is about an agent or a flow. Its "pass" is a whole number, at least 1 and at
-     most the number of items in the list.
-
-R21  A statement with "always" is checked by "build". Every other statement is checked by "verifier" or
-     "build".
-
-R22  Every judged-by of an agent names a statement with "over" that is about that agent, or about a flow
-     that the agent starts.
+R24  Every judged-by of an agent names a statement that has an over line, and that is about that agent
+     or about a flow that the agent starts.

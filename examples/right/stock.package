@@ -1,0 +1,76 @@
+-- A program of a shop reports its stock. When an item runs low, the product makes a reorder.
+
+idea "The system of a shop reports its stock, and the product asks for more when an item runs low."
+
+platform stock-api
+  form service-with-no-screens
+
+program shop-system
+  uses stock-api
+
+watch low-stock
+  when item.in-stock < item.lowest
+  when item.on-order = no
+
+thing item
+  field title text
+  field in-stock number
+  field lowest number
+  field on-order yes-or-no
+  link shop to shop-system one
+  always item.in-stock >= 0
+
+thing reorder
+  link what to item one
+  state asked start
+  state arrived
+  change asked to arrived
+
+access shop-system creates item
+  when item.shop = starter
+access shop-system changes item
+  when item.shop = starter
+access shop-system removes item
+  when item.shop = starter
+access shop-system changes reorder
+
+flow add-an-item
+  starter shop-system
+  step add
+    creates item
+    ensures item.shop = starter
+    ensures item.on-order = no
+  end done
+
+flow report-the-stock
+  starter shop-system
+  step report
+    changes item in-stock
+  end done
+
+flow ask-for-more
+  starter low-stock
+  step ask
+    changes item on-order
+    creates reorder
+    requires item.on-order = no
+    ensures item.on-order = yes
+    ensures reorder.what = item
+  end reorder.state = asked
+
+flow take-delivery
+  starter shop-system
+  step arrive
+    changes reorder state
+    changes item on-order
+    requires reorder.state = asked
+    requires reorder.what = item
+    ensures reorder.state = arrived
+    ensures item.on-order = no
+  end reorder.state = arrived
+
+flow drop-an-item
+  starter shop-system
+  step drop
+    removes item
+  end done

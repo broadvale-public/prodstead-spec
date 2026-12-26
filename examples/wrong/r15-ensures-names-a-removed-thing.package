@@ -1,0 +1,27 @@
+-- Wrong. Fails rule R15: an ensures line names the note, and the same step removes the note.
+
+idea "A person keeps one note."
+
+platform web
+  form website
+
+person writer
+  identity not-signed-in
+  uses web
+
+thing note
+  field body text
+
+thing mark
+  field body text
+
+access writer removes note
+access writer creates mark
+
+flow replace
+  starter writer
+  step swap
+    removes note
+    creates mark
+    ensures mark.body = note.body
+  end done

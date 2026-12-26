@@ -3,13 +3,20 @@
 A language for writing what a software product is, before any code exists.
 
 A text in this language is called a **package**. A package holds the things a product stores, the actors, what
-each actor does step by step, who may see and change what, and more statements about the product. Each of
-these is a claim about a build. A check can refute a claim. A build that is checked gets one of three results:
-refuted, passed, or not checked. No build is called correct.
+each actor does step by step, who may do what with which thing, and statements in prose that a checker tries on
+a build.
 
-What a package does not state is the choice of the one who makes the build.
+A package makes claims about a build. `grammar/meaning.txt` lists them. A check can refute a claim. A check can
+never prove one. A build that is checked gets one of three results:
 
-**Status: version 1, draft 2. Not published.**
+- **refuted**: one or more claims are refuted.
+- **passed**: every claim was checked one or more times, and no check refuted it. This is a record of the
+  checks that ran. It does not say that the claims are true.
+- **not checked**: every other case. This includes a build where only some claims were checked.
+
+No build is called correct. What a package does not state is the choice of the one who makes the build.
+
+**Status: version 1, draft 3. Not published.**
 
 ## What is here
 
@@ -17,9 +24,9 @@ What a package does not state is the choice of the one who makes the build.
 | --- | --- |
 | `grammar/notation.txt` | How a package is written as text, and how to read the grammar. Read this first. |
 | `grammar/grammar.txt` | The productions: the form of a package |
-| `grammar/vocabulary.txt` | The fixed lists of words, each with its meaning |
-| `grammar/rules.txt` | 22 numbered tests on a package. A program can answer each one from the text. |
-| `grammar/meaning.txt` | 21 numbered sentences: what a package claims about a build |
+| `grammar/vocabulary.txt` | The fixed lists of words |
+| `grammar/rules.txt` | 24 numbered tests on a package. A program can answer each one from the text. |
+| `grammar/meaning.txt` | 23 numbered sentences: what a build holds, the two moves that change it, and what a package claims |
 | `grammar/proposed.txt` | Parts that are not in the language yet, and what each one still needs |
 | `grammar/proposed-vocabulary.txt` | Word lists for the proposed parts |
 | `examples/right/` | Valid packages |
@@ -35,15 +42,14 @@ idea "A person keeps one note."
 platform web
   form website
 
-actor writer
-  kind person
-  identity not signed in
+person writer
+  identity not-signed-in
   uses web
 
 thing note
   field body text
 
-access writer changes note
+access writer creates note
 
 flow write
   starter writer

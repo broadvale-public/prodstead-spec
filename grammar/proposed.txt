@@ -1,4 +1,4 @@
--- prodstead-spec, version 1, draft 2.
+-- prodstead-spec, version 1, draft 3.
 -- Proposed parts. They are NOT part of the language. A package that uses one is not valid.
 -- Each part says what it would add, and what it still needs before it can come in.
 -- A part comes in only with: its productions, its rules as yes-or-no tests, and its meaning.
@@ -6,30 +6,34 @@
 
 -- MORE EXACT FLOWS AND CONDITIONS
 
-P1   Richer conditions. "and", "or" and "not" in one line. The value of a field before the step. A count
-     of instances. "No value" for a field or a link. Sums.
-     Needs: the form of an expression, with no loops and no assignments; the kinds table in R9 for it.
+P1   Richer conditions. "and", "or" and "not" in one line. The value of a member before the step. A count
+     of instances. "No value" for a field or a link. Sums. A date, a time or a file written as a value.
+     A link with count "many" in a condition.
+     Needs: the form of an expression, with no loops and no assignments; the kinds table in R11 for it.
 
-P2   A flow that must finish. "When this flow may start, a later state has it done."
-     Needs: a sentence in meaning.txt that says when a step that may happen must happen (M20).
+P2   A flow that must finish. "When this flow may start, a later store has it done." A flow that
+     handles every instance, such as a clock that closes every meal of the day.
+     Needs: a sentence in meaning.txt that says when a move that is allowed must happen (M22).
 
-P3   A failure path. What the product does after a step fails, more than "nothing changed" (M7): undo
-     the earlier steps, try again, tell the actor.
-     Needs: the step it belongs to, and its own ensures lines.
+P3   A failure path. A run that stops at a step for a stated reason, and what the product does then:
+     undo the earlier steps, try again, tell the actor. Version 1 has no failed run. A run that does not
+     go on stays at its position (M7).
+     Needs: the condition under which a step fails; the step it belongs to; its own ensures lines.
 
 P4   A step where the actor stays and watches a thing, with how fresh it must be.
      Needs: at most one watch in a flow, on a thing with states; the flow ends in a state that no change
-     leaves; time in the meaning (M21).
+     leaves; time in the meaning (M23).
 
 P5   A message from the product to a party, and the claim that it arrives.
      Needs: what "arrives" means. Today a message is a thing that the party may see.
 
 P6   A time after or before an event, such as "not paid in 15 minutes". A clock that runs more or less
      often than once a day.
-     Needs: time in the meaning (M21); a form for a length of time.
+     Needs: time in the meaning (M23); a form for a length of time.
 
-P7   A proof of an "always" statement from the steps: every step that writes a field of the statement
-     has an ensures line that implies it.
+P7   A proof from the text alone. Each end line follows from the ensures lines of the last step. Each
+     always line follows from the lines of every step that creates the thing or changes a member of the
+     line. A step whose lines can never all be true is found.
      Needs: the test of "implies" for two conditions.
 
 P8   A name for a group of conditions, defined once and used in many places.
@@ -46,7 +50,7 @@ P10  The contract of a program as a file: its errors, the rule for changing it, 
      the flows it starts.
 
 P11  Limits of an actor: how often and how much it may do. The cost and time limit of an agent.
-     Needs: a form for a number with its unit; time in the meaning (M21).
+     Needs: a form for a number with its unit; time in the meaning (M23).
 
 P12  An agent outside the product that acts for a person. What an agent may only propose.
      Today such an agent is a program, and "propose" is a state of a thing that a person's flow changes.
@@ -64,7 +68,7 @@ P15  Markers on things and on words, with rules about the markers. "Moves money"
 
 P16  How data is kept: how long, in which country, what stays on the device, the outcome when two actors
      change one instance at the same moment on two devices, backup.
-     Needs: time and devices in the meaning. Today M5 says steps happen one at a time.
+     Needs: time and devices in the meaning. Today M7 says moves happen one at a time.
 
 P17  What happens to stored data when a thing gets a new shape. This belongs to a change of a package,
      and a change of a package has no form yet.
@@ -75,8 +79,9 @@ P17  What happens to stored data when a thing gets a new shape. This belongs to 
 P18  Numbers under load: how fast, with how many actors at once. A check in live use ("probe").
      Needs: a form for a number with its unit; when the check stops.
 
-P19  Platform details: devices, the smallest screen, the oldest system, a step that differs on one
-     platform, work with no network, where a platform runs.
+P19  Platform details: devices, the smallest screen, the oldest system, a flow or a step that only one
+     platform offers, work with no network, where a platform runs. Today M13 offers every flow of an
+     actor on every platform that the actor uses.
 
 P20  Architecture at kind level: one entry point for each actor, the kind of connection of a flow, the
      kinds of resources, built or taken. The words are in proposed-vocabulary.txt.
@@ -97,3 +102,13 @@ P24  Who decides each part: the roles and the reviewers. The words are in propos
 -- THE TEXT
 
 P25  A package in more than one file. A TEXT of more than one line.
+
+
+-- ADDED IN DRAFT 3
+
+P26  A line that says which instance a step takes, when "any instance for which the requires lines are
+     true" (M9, M10) is not enough.
+     Needs: its form, and a rule that makes it agree with the binding of the run.
+
+P27  A list of the time zone names that a package may use, with its date.
+     Today a ZONE is only a form, and the build reads it (M8).

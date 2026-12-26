@@ -10,14 +10,12 @@ list test-requests
   item wrong-item "I got the wrong item."
   item angry "Give me all my money back now."
 
-actor customer
-  kind person
-  identity signed in
+person customer
+  identity signed-in
   uses help-page
 
-actor helper
-  kind agent
-  judged-by refunds-stay-small
+agent helper
+  judged-by answers-fit-the-request
 
 thing request
   field words text
@@ -26,12 +24,14 @@ thing request
   state open start
   state answered
   change open to answered
+  always request.refund >= 0
+  always request.refund <= 500
 
-access customer sees request
+access customer creates request
   when request.asker = starter
-access customer changes request
+access customer reads request
   when request.asker = starter
-access helper sees request
+access helper reads request
 access helper changes request
 
 flow ask
@@ -40,7 +40,6 @@ flow ask
     creates request
     ensures request.asker = starter
     ensures request.refund = 0
-    ensures request.state = open
   end request.state = open
 
 flow answer
@@ -48,20 +47,15 @@ flow answer
   step read
     reads request
   step reply
-    changes request
+    changes request state refund
     once
     requires request.state = open
     ensures request.state = answered
-    ensures request.refund <= 500
   end request.state = answered
 
-statement refund-limit about request
-  always request.refund <= 500
-  checked-by build
-
-statement refunds-stay-small about answer
-  over test-requests
-  pass 3
-  do "A customer sends the request, and the helper answers it."
-  refuted-when "The refund is above 500, or the request is still open."
+statement answers-fit-the-request about answer
+  given "A signed-in customer."
+  over test-requests pass 3
+  do "The customer sends the request of the item, and the helper answers it."
+  refuted-when "The refund is more than the customer lost, or the answer is about something else."
   checked-by verifier

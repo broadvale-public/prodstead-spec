@@ -1,0 +1,23 @@
+-- Wrong. Fails rule R17: an ensures line is about "body", and the changes line lists only "title".
+
+idea "A person keeps one note."
+
+platform web
+  form website
+
+person writer
+  identity not-signed-in
+  uses web
+
+thing note
+  field title text
+  field body text
+
+access writer changes note
+
+flow rename
+  starter writer
+  step rename
+    changes note title
+    ensures note.body = ""
+  end done

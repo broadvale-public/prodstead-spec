@@ -1,0 +1,24 @@
+-- Wrong. Fails rule R14: the step "save" creates a note, and an earlier step names the note.
+
+idea "A person keeps one note."
+
+platform web
+  form website
+
+person writer
+  identity not-signed-in
+  uses web
+
+thing note
+  field body text
+
+access writer reads note
+access writer creates note
+
+flow write
+  starter writer
+  step look
+    reads note
+  step save
+    creates note
+  end done

@@ -1,44 +1,47 @@
--- prodstead-spec, version 1, draft 2.
+-- prodstead-spec, version 1, draft 3.
 -- The vocabulary: the productions whose right side is only words. Read notation.txt first.
 -- A word names a kind. It never names a product or a provider.
+-- A comment here says what a word names. What a word claims about a build is only in meaning.txt.
 
 identity-word ::=
-    "signed in"                   -- The product knows which person this is.
-  | "not signed in"               -- The product does not know which person this is.
+    "signed-in"                   -- The product can tell the persons apart. See M4.
+  | "not-signed-in"               -- The product cannot tell the persons apart. See M4.
 
 platform-form ::=
     "website"                     -- Pages that a browser opens.
-  | "installable web app"         -- A website that a person can install and open like an app.
-  | "native app"                  -- An app made for one phone or tablet system.
-  | "desktop app"                 -- An app installed on a computer.
-  | "command-line tool"           -- A program that is run by a command in a terminal or a script.
+  | "installable-web-app"         -- A website that a person can install and open like an app.
+  | "native-app"                  -- An app made for one phone or tablet system.
+  | "desktop-app"                 -- An app installed on a computer.
+  | "command-line-tool"           -- A program that is run by a command in a terminal or a script.
   | "library"                     -- Code that another program calls inside itself.
-  | "service with no screens"     -- A service that only programs call.
-  | "inside a host product"       -- A bot or a plugin inside another product, such as a chat app.
-  | "software on a device"        -- Software that runs on a machine made for one purpose.
+  | "service-with-no-screens"     -- A service that only programs call.
+  | "inside-a-host-product"       -- A bot or a plugin inside another product, such as a chat app.
+  | "software-on-a-device"        -- Software that runs on a machine made for one purpose.
 
 simple-kind ::=
-    "text"
-  | "number"
-  | "money"                       -- An amount. The package does not name the currency.
-  | "yes or no"
-  | "date"
-  | "time"
-  | "file"
+    "text"                        -- Characters.
+  | "number"                      -- A number, as a NUMBER is written.
+  | "money"                       -- An amount, as a number. All money in one package is in one
+                                  -- currency. The package does not name the currency.
+  | "yes-or-no"                   -- One of the two values "yes" and "no".
+  | "date"                        -- A day of the calendar.
+  | "time"                        -- A time of the day.
+  | "file"                        -- A file that the product keeps.
+
+-- Version 1 has no way to write a date, a time or a file as a value. A condition compares them only
+-- with a path of the same kind (R11).
 
 count ::=
-    "one"                         -- The link points at one.
-  | "many"                        -- The link points at any number.
-
-right ::=
-    "sees"
-  | "changes"                     -- Create, change and remove. It does not include "sees".
+    "one"                         -- The link holds exactly one target. See M2.
+  | "many"                        -- The link holds any number of targets. See M2.
 
 action ::=
-    "creates"                     -- A new instance of the thing exists after the step.
-  | "reads"                       -- The actor gets the instance. Nothing changes.
-  | "changes"                     -- Fields or the state of the instance get new values.
-  | "removes"                     -- The instance does not exist after the step.
+    "creates"                     -- See M11.
+  | "reads"                       -- See M12.
+  | "changes"                     -- See M11.
+  | "removes"                     -- See M11.
+
+-- The four action words are also the key words of the four effect lines in grammar.txt.
 
 compare ::=
     "="
@@ -49,5 +52,6 @@ compare ::=
   | ">="
 
 checker ::=
-    "verifier"                    -- An agent that uses the running build and never sees the code.
-  | "build"                       -- A test that is part of the code.
+    "verifier"                    -- An agent that uses the running build through its platforms and
+                                  -- never sees the code.
+  | "build"                       -- A test that is part of the code of the build.

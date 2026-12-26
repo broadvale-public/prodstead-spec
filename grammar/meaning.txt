@@ -1,102 +1,185 @@
--- prodstead-spec, version 1, draft 2.
+-- prodstead-spec, version 1, draft 3.
 -- The meaning. What a valid package claims about a build. A build is one running product.
--- These sentences are about a build. No program can decide them from the text of a package.
+-- No program can decide these sentences from the text of a package.
+--
+-- Two words of this file. "The store" is everything that a build holds at one moment. A "move" is one
+-- change of the store. Other books call them the state of the system and a step of the system. This
+-- file keeps "state" for the state of one instance, and "step" for a step of a flow.
 
 
--- THE STATE
+-- THE STORE
 
-M1   The state of a build is:
-     the instances of each thing that exist;
-     for each instance, the value of each field, the target of each link, and its current state when the
-     thing has states;
-     for each run of a flow, where the run is: not started, before one of its steps, done, or failed at
-     one of its steps.
+M1   The store holds instances and runs. It holds nothing else.
 
-M2   At the start, no instance of any thing exists and no run has started. A list never changes.
+M2   An instance belongs to one thing. It holds:
+       for each field                    one value of the kind of the field. For "one-of", one item of
+                                         the list.
+       for each link with count "one"    exactly one target.
+       for each link with count "many"   any number of targets, all different.
+       when the thing has states         one of these states.
+     The target of a link to a thing is an instance of that thing that is in the store. The target of a
+     link to a party is an individual of that party (M4).
+
+M3   A run belongs to one flow. It holds:
+       its starter     An individual, when the starter of the flow is a known party (M4). In every other
+                       case, the actor itself.
+       its position    Before one step of the flow, or done.
+       its binding     For zero or more things, one instance of each.
+
+M4   A known party is a person with identity "signed-in", a program, or an agent. An individual is one
+     person, one program or one agent of a known party. The product can tell the individuals of a known
+     party apart. It cannot tell the persons of a person with identity "not-signed-in" apart.
+     Individuals come from outside. They are not in the store, and no move makes or removes one.
+     Lists are not in the store. A list never changes.
+
+M5   At the start the store is empty. It has no instance and no run.
 
 
--- RUNS AND STEPS
+-- CONDITIONS
 
-M3   One individual of the starter starts a run of a flow.
-     A person, a program or an agent may start a run at any moment.
-     A clock may start a run only at its time, each day.
-     A condition may start a run only when all its when lines are true.
+M6   A condition is true or false in one store, when each thing that it names stands for one instance.
+     A path is what that instance holds for the member: a value, a target, or a state.
+     On the right side, the NAME of an item is that item, the NAME of a state is that state, the NAME of
+     a thing is the instance that the thing stands for, and "starter" is the starter of the run.
+     "=" is true when the two sides are the same value, the same target, or the same state. The other
+     comparisons order numbers and money by amount, and dates and times from early to late.
 
-M4   In one run, the NAME of a thing means one instance, and the same instance in every step.
 
-M5   Steps happen one at a time, over all runs together. Nothing happens between the start and the finish
-     of one step.
+-- THE MOVES
 
-M6   The steps of a run happen in the order they are written. A step may happen only when every requires
-     line of it is true, and M10 allows each of its effects. When it may not happen, it does not start,
-     and nothing changes.
+M7   The store changes only by a move. There are two moves: Start and Step. Moves happen one at a time,
+     over all runs together. A move happens whole or not at all. No one ever finds the store in the
+     middle of a move.
 
-M7   A step that starts either finishes or fails.
-     When it finishes:
-       "creates"  a new instance exists, in the start state when the thing has states;
-       "changes"  the fields, links and state that its ensures lines name on the left may have new values;
-       "removes"  the instance does not exist any more;
-       every ensures line is true;
-       nothing else in the state has changed: no other instance, and for a changed instance no field,
-       link or state that no ensures line of the step names on the left.
-     When it fails, nothing in the state has changed, except that the run is failed at this step. The
-     steps that finished before it stay finished.
+M8   Start adds one run to the store. The position of the run is before the first step of its flow.
+     Start changes nothing else. Start is allowed as follows.
+       The starter is a party   At any moment, for any individual of the party. For a person with
+                                identity "not-signed-in", for any person. The binding is empty.
+       The starter is a clock   Only in the minute of the day that its TIME names, in its ZONE. The
+                                binding is empty. The build reads the ZONE in the IANA time zone
+                                database. A clock whose ZONE is not in that database never starts a run.
+       The starter is a watch   Only for one instance of the thing of the watch, and only when all when
+                                lines of the watch are true for it. The binding holds that instance.
 
-M8   The state of an instance changes only when a step finishes, and only along a change that its thing
-     lists.
+M9   Step moves one run over the step at its position. In this move, each thing that the step names
+     stands for one instance:
+       a thing that the binding holds     that instance;
+       a thing that the step creates      the new instance;
+       any other thing                    one instance in the store, picked in this move.
 
-M9   A step with "once" finishes at most one time for one instance of a thing that it changes or removes,
-     counted over all runs.
+M10  Step is allowed only when all of this is true in the store before the move.
+       a. Every thing that the step names, and does not create, stands for an instance that is in the
+          store.
+       b. Every requires line of the step is true.
+       c. When the starter is a party: for each effect "reads", "changes" or "removes" of the step,
+          there is an access rule of that party, with that word, for that thing, and all its when lines
+          are true for the instance.
+       d. When the step has "once": this step has not happened before, in any run, with the same
+          instance of the thing that it changes or removes.
+       e. No link of another instance holds an instance that the step removes.
 
-M10  A party sees an instance only through an effect "reads" of a run that it started. It creates,
-     changes or removes an instance only through such an effect of a run that it started. Each effect
-     needs an access rule for that actor, that right and that thing, whose when lines are all true for
-     the instance. For "creates" they must be true when the step finishes. "starter" means the individual
-     that started the run. A flow that a clock or a condition starts needs no access rule.
+M11  After Step, all of this is true in the store.
+       creates    One new instance of the thing is in the store. When the thing has states, it is in
+                  the start state. Its fields and links hold what M2 allows.
+       changes    The instance may hold something new for each member that the changes line lists.
+       removes    The instance is not in the store.
+       ensures    Every ensures line of the step is true.
+       always     Every always line of every thing is true for every instance of that thing.
+       access     When the starter is a party: for each effect "creates" of the step, there is an access
+                  rule of that party, with "creates", for that thing, and all its when lines are true
+                  for the new instance.
+       position   The run is before the next step of the flow. After the last step the run is done, and
+                  every end line of the flow is true.
+       binding    The binding holds each instance that the step named and did not remove.
+       frame      Nothing else in the store is different: no other instance, no other run, and no member
+                  that no changes line of the step lists.
+     When no store makes all of this true, the Step is not allowed.
 
-M11  When the last step of a run finishes, the run is done, and every end line is true at that moment.
-     "end done" claims nothing more.
+M12  In a Step that reads an instance, the build gives what the instance holds to the starter of the
+     run. The build gives what an instance holds to a person, a program or an agent in no other way.
+
+M13  The build has each platform, in the form that the package gives. The build offers each flow of a
+     person or a program on every platform that the actor uses, and on no other platform.
+
+
+-- WHAT FOLLOWS
+
+These sentences add no claim. They follow from M5 to M11 and from the rules.
+
+     A step that is not allowed does not happen. Its run stays at its position. The step can become
+     allowed later, after a move of another run.
+     No move undoes a step. A run does not fail. A run that does not go on stays at its position.
+     The state of an instance changes only in a Step whose changes line lists "state", and only along a
+     change that the thing lists (R19).
+     Every always line is true for every instance in every store.
 
 
 -- STATEMENTS
 
-M12  "always": for every instance of the thing, from the moment it exists and after every step, every
-     always line is true.
+M14  A statement is checked as follows. The checker brings the build to what "given" says, and then
+     does what "do" says. The statement is refuted when the checker observes what "refuted-when" says.
+     The three are prose. The checker reads them and judges. No program finds their meaning from the
+     text.
+     Only a check by the checker that "checked-by" names counts for the statement.
+     "about" names the part that the statement belongs to. It does not change the claim.
 
-M13  "given", "do", "refuted-when": a check brings the build to what "given" says and does what "do"
-     says. The statement is refuted when what "refuted-when" says is observed.
-
-M14  "over", "pass": there is one check for each item of the list, as in M13 with the item as input. An
-     item fails when "refuted-when" is observed. The statement is refuted when fewer items than "pass"
-     do not fail.
+M15  A statement with an over line has one check, as in M14, for each item of the list. The TEXT of the
+     item is the input of "do". An item fails when its check observes what "refuted-when" says. Let n be
+     the number of items, and f the number of items that failed. The statement is:
+       refuted       when n minus f is less than "pass";
+       not refuted   when every item was checked, and n minus f is "pass" or more;
+       not checked   in every other case.
 
 
 -- CLAIMS, CHECKS AND RESULTS
 
-M15  The claims of a package are: each step (M6, M7, M8), each "once" (M9), each access rule (M10), each
-     end line (M11), and each statement (M12, M13, M14). The idea makes no claim.
+M16  The claims of a package are:
+       for each flow          every Start of it is allowed by M8;
+       for each step          every Step over it is allowed by M9 and M10, and ends as M11 says;
+       for each always line   M11, the line "always";
+       for each end line      M11, the line "position";
+       for each thing         its instances change only by a Step (M7), and what they hold is given only
+                              as M12 says;
+       for each uses line     M13;
+       for each statement     M14 and M15.
+     The idea, with its who, outcome and will-not-do lines, makes no claim.
 
-M16  A check is one finite run of a build. A check can refute a claim. A check can never prove one.
+M17  A check is one finite use of a build. In a check, the checker plays the persons and the programs.
+     The build plays the agents, the clocks and the watches. A check can refute a claim. A check can
+     never prove one.
 
-M17  Each claim has one of three results for a build:
+M18  A check counts for a claim only when it could have refuted the claim.
+       flow          The check started a run of the flow, or tried to.
+       step          The step happened in the check, or the check tried it.
+       always line   A Step in the check created or changed an instance of the thing.
+       end line      A run of the flow became done in the check.
+       thing         An instance of the thing was in the store in the check.
+       uses line     The check tried to start a flow of the actor through that platform.
+       statement     M14 and M15 say it.
+
+M19  Each claim has one of three results for a build:
        refuted       one check observed that the claim is false;
-       not refuted   one or more checks of the claim ran, and none refuted it;
-       not checked   no check of the claim ran.
+       not refuted   one or more checks that count for the claim ran, and none observed that it is false;
+       not checked   no check that counts for the claim ran.
+     For a statement with an over line, M15 gives the result.
 
-M18  A build has one of three results for a package:
+M20  A build has one of three results for a package:
        refuted       one or more claims are refuted;
        passed        every claim is not refuted;
-       not checked   in every other case.
-     No result is called "correct".
+       not checked   in every other case. This includes a build where some claims are not refuted and
+                     the others are not checked.
+     "Passed" is a record of the checks that ran. It does not say that the claims are true. No result is
+     called "correct".
 
-M19  What a valid package does not state is the choice of the one who makes the build. A build is not
-     refuted for such a choice.
+M21  What a valid package does not state is the choice of the one who makes the build. A build is not
+     refuted for such a choice. Two examples: how a person picks the instance for a step, and what a
+     member holds when no line fixes it.
 
 
 -- WHAT VERSION 1 DOES NOT SAY
 
-M20  Nothing says that a step that may happen does happen. So nothing says that a run reaches its end, or
-     that a clock closes every instance.
+M22  Nothing says that a move that is allowed does happen. So nothing says that a run reaches its end,
+     that a watch starts a run, or that a clock handles every instance.
 
-M21  Nothing is said about time, except the start of a clock. Nothing is said about speed, load, cost, or
-     how long the product is up.
+M23  Time is not in the store. The only sentence about time is the clock in M8. Nothing is said about
+     speed, load, cost, or how long the product is up.
