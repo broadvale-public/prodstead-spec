@@ -2,28 +2,60 @@
 
 A language for writing what a software product is, before any code exists.
 
-A text in this language is called a **package**. A package is a list of statements that its owner finds enough
-to define the product. Each statement says what would refute it. A build is correct when no statement is
-refuted. A coding agent decides everything that the package does not say.
+A text in this language is called a **package**. A package holds the things a product stores, the actors, what
+each actor does step by step, who may see and change what, and more statements about the product. Each of
+these is a claim about a build. A check can refute a claim. A build that is checked gets one of three results:
+refuted, passed, or not checked. No build is called correct.
 
-**Status: version 1, draft. Not published.**
+What a package does not state is the choice of the one who makes the build.
+
+**Status: version 1, draft 2. Not published.**
 
 ## What is here
 
 | Path | What it is |
 | --- | --- |
-| `grammar/notation.txt` | How to read the grammar. Read this first. |
-| `grammar/grammar.txt` | The productions: what a package is made of |
+| `grammar/notation.txt` | How a package is written as text, and how to read the grammar. Read this first. |
+| `grammar/grammar.txt` | The productions: the form of a package |
 | `grammar/vocabulary.txt` | The fixed lists of words, each with its meaning |
-| `grammar/rules.txt` | The numbered rules: what a production cannot say |
-| `grammar/proposed.txt` | Parts that are proposed and not yet agreed |
+| `grammar/rules.txt` | 22 numbered tests on a package. A program can answer each one from the text. |
+| `grammar/meaning.txt` | 21 numbered sentences: what a package claims about a build |
+| `grammar/proposed.txt` | Parts that are not in the language yet, and what each one still needs |
+| `grammar/proposed-vocabulary.txt` | Word lists for the proposed parts |
+| `examples/right/` | Valid packages |
+| `examples/wrong/` | Packages that are not valid. The first line of each names what it fails. |
 
 The grammar is written in Pāṇini-Backus form: productions, and numbered rules.
 
+## A small package
+
+```
+idea "A person keeps one note."
+
+platform web
+  form website
+
+actor writer
+  kind person
+  identity not signed in
+  uses web
+
+thing note
+  field body text
+
+access writer changes note
+
+flow write
+  starter writer
+  step save
+    creates note
+  end done
+```
+
 ## What will be here
 
-- **The book.** It teaches the language, with full packages that are right and packages that are wrong.
-- **`check`.** A small tool that reads the grammar and says if a package is valid.
+- **The book.** It teaches the language, with more packages that are right and wrong.
+- **`check`.** A small tool that reads a package and says if it is valid.
 
 Nothing else belongs here. Skills, files for coding agents and other tools are made by the people who use the
 language.

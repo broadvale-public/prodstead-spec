@@ -1,0 +1,102 @@
+-- prodstead-spec, version 1, draft 2.
+-- The meaning. What a valid package claims about a build. A build is one running product.
+-- These sentences are about a build. No program can decide them from the text of a package.
+
+
+-- THE STATE
+
+M1   The state of a build is:
+     the instances of each thing that exist;
+     for each instance, the value of each field, the target of each link, and its current state when the
+     thing has states;
+     for each run of a flow, where the run is: not started, before one of its steps, done, or failed at
+     one of its steps.
+
+M2   At the start, no instance of any thing exists and no run has started. A list never changes.
+
+
+-- RUNS AND STEPS
+
+M3   One individual of the starter starts a run of a flow.
+     A person, a program or an agent may start a run at any moment.
+     A clock may start a run only at its time, each day.
+     A condition may start a run only when all its when lines are true.
+
+M4   In one run, the NAME of a thing means one instance, and the same instance in every step.
+
+M5   Steps happen one at a time, over all runs together. Nothing happens between the start and the finish
+     of one step.
+
+M6   The steps of a run happen in the order they are written. A step may happen only when every requires
+     line of it is true, and M10 allows each of its effects. When it may not happen, it does not start,
+     and nothing changes.
+
+M7   A step that starts either finishes or fails.
+     When it finishes:
+       "creates"  a new instance exists, in the start state when the thing has states;
+       "changes"  the fields, links and state that its ensures lines name on the left may have new values;
+       "removes"  the instance does not exist any more;
+       every ensures line is true;
+       nothing else in the state has changed: no other instance, and for a changed instance no field,
+       link or state that no ensures line of the step names on the left.
+     When it fails, nothing in the state has changed, except that the run is failed at this step. The
+     steps that finished before it stay finished.
+
+M8   The state of an instance changes only when a step finishes, and only along a change that its thing
+     lists.
+
+M9   A step with "once" finishes at most one time for one instance of a thing that it changes or removes,
+     counted over all runs.
+
+M10  A party sees an instance only through an effect "reads" of a run that it started. It creates,
+     changes or removes an instance only through such an effect of a run that it started. Each effect
+     needs an access rule for that actor, that right and that thing, whose when lines are all true for
+     the instance. For "creates" they must be true when the step finishes. "starter" means the individual
+     that started the run. A flow that a clock or a condition starts needs no access rule.
+
+M11  When the last step of a run finishes, the run is done, and every end line is true at that moment.
+     "end done" claims nothing more.
+
+
+-- STATEMENTS
+
+M12  "always": for every instance of the thing, from the moment it exists and after every step, every
+     always line is true.
+
+M13  "given", "do", "refuted-when": a check brings the build to what "given" says and does what "do"
+     says. The statement is refuted when what "refuted-when" says is observed.
+
+M14  "over", "pass": there is one check for each item of the list, as in M13 with the item as input. An
+     item fails when "refuted-when" is observed. The statement is refuted when fewer items than "pass"
+     do not fail.
+
+
+-- CLAIMS, CHECKS AND RESULTS
+
+M15  The claims of a package are: each step (M6, M7, M8), each "once" (M9), each access rule (M10), each
+     end line (M11), and each statement (M12, M13, M14). The idea makes no claim.
+
+M16  A check is one finite run of a build. A check can refute a claim. A check can never prove one.
+
+M17  Each claim has one of three results for a build:
+       refuted       one check observed that the claim is false;
+       not refuted   one or more checks of the claim ran, and none refuted it;
+       not checked   no check of the claim ran.
+
+M18  A build has one of three results for a package:
+       refuted       one or more claims are refuted;
+       passed        every claim is not refuted;
+       not checked   in every other case.
+     No result is called "correct".
+
+M19  What a valid package does not state is the choice of the one who makes the build. A build is not
+     refuted for such a choice.
+
+
+-- WHAT VERSION 1 DOES NOT SAY
+
+M20  Nothing says that a step that may happen does happen. So nothing says that a run reaches its end, or
+     that a clock closes every instance.
+
+M21  Nothing is said about time, except the start of a clock. Nothing is said about speed, load, cost, or
+     how long the product is up.

@@ -1,0 +1,116 @@
+-- prodstead-spec, version 1, draft 2.
+-- Word lists for the proposed parts in proposed.txt. They are NOT part of the language.
+
+
+-- P24. WHO DECIDES
+
+role ::=
+    "product owner"
+  | "UX engineer"
+  | "software architect"
+  | "staff data engineer"
+  | "staff software engineer"
+  | "security engineer"
+  | "infrastructure engineer"
+  | "test engineer"
+  | "CTO"
+  | "AI engineer"                 -- only for some products
+  | "domain expert"               -- only for some products
+
+reviewer ::=                      -- A reviewer does not decide. Each finding becomes a flow or a statement.
+    "cybersecurity expert"        -- Attacks the package, and later the running build.
+  | "privacy and law reviewer"    -- Checks the duties about personal data.
+
+
+-- P9, P12. MORE KINDS OF ACTOR
+
+actor-kind ::=
+    "outside system"
+  | "agent outside the product"
+
+
+-- P3. FAILURES
+
+failure ::=
+    "a step fails"
+  | "an outside system is down"
+  | "the connection drops"
+  | "the product stops"
+
+
+-- P15. MARKERS
+
+marker ::=
+    "moves money"
+  | "outside our control"
+  | "personal data"
+  | "payment data"
+  | "must be encrypted"
+  | "runs on the user's machine"
+
+
+-- P19. PLATFORM DETAILS
+
+device ::=
+    "phone"
+  | "tablet"
+  | "desktop"
+
+network ::=
+    "works with no network"
+  | "needs a network"
+
+runs-on ::=
+    "our servers"
+  | "the user's machine"
+  | "a host product"
+
+
+-- P20. ARCHITECTURE
+
+connection-kind ::=
+    "request and reply"           -- Also a command run and a function call.
+  | "live push"                   -- The server sends, and the client did not ask.
+  | "live two-way channel"
+  | "stream"                      -- Video, audio, or output that comes in parts.
+  | "message"                     -- Sent with no wait for a reply.
+  | "file or batch transfer"
+
+source ::=
+    "built"
+  | "taken"                       -- Taken from something that exists.
+
+resource-kind ::=
+    "relational DB"               -- A database of tables with rows.
+  | "document store"              -- A database of documents, such as JSON.
+  | "key-value store"             -- A database that reads and writes a value by its key.
+  | "wide column store"           -- A database of rows with many columns that differ by row.
+  | "graph DB"                    -- A database of nodes and the links between them.
+  | "time series DB"              -- A database of values by time.
+  | "vector store"                -- A database that finds the nearest vectors.
+  | "search"                      -- Full-text search over the product's data.
+  | "data warehouse"              -- A store for analysis of large data. Often a columnar store.
+  | "cache"                       -- A store in memory for data that can be computed again.
+  | "object storage"              -- Storage of files as objects, read by a key.
+  | "file storage"                -- A shared file system.
+  | "messaging"                   -- A queue or a topic that carries messages between parts.
+  | "stream ingest"               -- A log of events that many readers can read again from any point.
+  | "task queue"                  -- Work that runs later, outside the request.
+  | "job scheduling"              -- Work that runs at set times.
+  | "workflow orchestration"      -- Steps that run in order over a long time and continue after a failure.
+  | "sign-in"                     -- Sign-in and accounts for the product's users.
+  | "secret management"           -- A store for secrets the product reads when it runs.
+  | "key management"              -- Keys for encryption that the product uses and does not hold.
+  | "email"                       -- Sending email.
+  | "SMS"                         -- Sending text messages to phones.
+  | "chat channel"                -- Sending and receiving messages in a chat app.
+  | "payments"                    -- Taking payments.
+  | "AI model"                    -- Calls to an AI model.
+  | "logging"                     -- A store for the product's logs.
+  | "monitoring"                  -- Metrics and alerts about the running product.
+  | "tracing"                     -- Traces of requests across the parts of the product.
+  | "error tracking"              -- A record of the errors the product raises.
+  | "analytics"                   -- Counts of what users do in the product.
+  | "feature flags"               -- Turning a part on or off for some users with no release.
+  | "compute"                     -- A place where the code of a part runs.
+  | "content delivery network"    -- Serves the files of a website from places near the person.

@@ -1,178 +1,101 @@
--- prodstead-spec, version 1, draft.
+-- prodstead-spec, version 1, draft 2.
 -- The productions. Read notation.txt first.
 
-package ::= idea actor+ flow+ platform+
-            thing* fixed-list* statement*
-            architecture? algorithm* security? operations? approach? ai-job*
+package ::= { idea platform* list* actor+ thing+ access* flow+ statement* }
 
 
--- 1. IDEA. Decided by: product owner.
+-- IDEA. What the product is for. The idea is prose. It makes no claim about a build.
 
-idea        ::= TEXT | problem who outcome will-not-do*
-problem     ::= TEXT
-who         ::= TEXT
-outcome     ::= TEXT
-will-not-do ::= TEXT
-
-
--- 2. ACTORS. Decided by: product owner.
--- An actor is everything that starts a flow.
-
-actor      ::= NAME actor-kind limit* platform-ref*
-actor-kind ::= person | calling-program | ai-agent
-             | outside-system | scheduled-job | data-condition
-limit      ::= MEASURE                        -- how often or how much the actor may do
-
-person        ::= "person" identity device+ how-many language* time-zone* accessibility? network?
-how-many      ::= MEASURE
-language      ::= NAME
-time-zone     ::= NAME
-accessibility ::= TEXT
-
-calling-program ::= "calling program" proof? contract
-proof           ::= TEXT                      -- how it proves who it is
-contract        ::= contract-file error* change-rule caller-language?
-contract-file   ::= TEXT                      -- a file that a machine can read
-error           ::= NAME TEXT
-change-rule     ::= TEXT                      -- how the contract changes without breaking callers
-caller-language ::= NAME                      -- only for a library
-
-ai-agent    ::= "AI agent" agent-place started-by may-do* may-propose* limit+ judged-by
-agent-place ::= "inside the product" | "outside the product" acts-for
-acts-for    ::= actor-ref
-started-by  ::= actor-ref
-may-do      ::= flow-ref
-may-propose ::= flow-ref
-judged-by   ::= statement-ref+
-
-outside-system ::= "outside system" resource-kind sends+
-sends          ::= TEXT                       -- what it sends to the product, and when
-
-scheduled-job   ::= "scheduled job" ( clock-time | time-from-event )
-clock-time      ::= TIME repeat
-repeat          ::= TEXT
-time-from-event ::= SPAN ( "after" | "before" ) event
-event           ::= TEXT
-
-data-condition ::= "condition in the data" condition
-condition      ::= TEXT
+idea        ::= "idea" TEXT { who? outcome? will-not-do* }
+who         ::= "who" TEXT
+outcome     ::= "outcome" TEXT
+will-not-do ::= "will-not-do" TEXT
 
 
--- 3. FLOWS. Decided by: product owner and UX engineer.
--- The steps are the steps of the starter.
+-- PLATFORM. A form in which a person or a program meets the product.
 
-flow    ::= NAME starter step+ end
-            platform-ref* network? live-need? failure-path* safe-to-repeat? together? limit* signal?
-starter ::= actor-ref
-step    ::= act | watch | send
-end     ::= TEXT                              -- what is true when the flow is done
-
-act         ::= does knows? on-platform*
-does        ::= TEXT                          -- what the actor does
-knows       ::= TEXT                          -- what the actor must know at this point
-on-platform ::= platform-ref does knows?      -- the step on one platform, when it differs
-
-watch        ::= "stays and watches" thing-ref fresh-within
-fresh-within ::= SPAN
-
-send ::= "the product sends" TEXT "to" actor-ref
-
-live-need      ::= TEXT                       -- "sees a new order without reloading"
-failure-path   ::= failure TEXT               -- what happens then
-safe-to-repeat ::= TEXT                       -- what must not happen twice
-together       ::= TEXT                       -- what happens together or not at all
-signal         ::= TEXT                       -- what is measured in live use
+platform ::= "platform" NAME { form }
+form     ::= "form" platform-form
 
 
--- 4. STATEMENTS. Any role writes one. The test engineer adds refuted-when and checked-by.
+-- LIST. A fixed list of items that is part of the product. It never changes while the product runs.
 
-statement ::= NAME about form refuted-when checked-by
-about     ::= "the product" | actor-ref | flow-ref | step-ref | thing-ref | platform-ref
-form      ::= case | number-under-load | always | quality-over-set
-
-case              ::= given do
-given             ::= TEXT
-do                ::= TEXT
-number-under-load ::= TEXT MEASURE load
-load              ::= TEXT
-always            ::= "always" condition
-quality-over-set  ::= TEXT MEASURE example-set
-example-set       ::= TEXT
-
-refuted-when ::= TEXT
+list ::= "list" NAME { item+ }
+item ::= "item" NAME TEXT?
 
 
--- 5. DATA. Decided by: product owner for the meaning, staff data engineer for the form.
+-- ACTOR. An actor is what starts a flow.
+-- A person, a program and an agent are parties: they can hold access to things.
+-- A clock and a condition only start flows.
 
-thing ::= NAME field+ link* states? sensitivity* keep? place* on-device? conflict-rule?
-          access-pattern* backup?
-field ::= NAME value-kind
-link  ::= NAME thing-ref ( "one" | "many" )
+actor ::= "actor" NAME { person | program | agent | clock | on-condition }
 
-states ::= state+ change*
-state  ::= NAME
-change ::= state-ref "to" state-ref condition?
+person       ::= is-person identity uses+
+program      ::= is-program uses+
+agent        ::= is-agent judged-by+
+clock        ::= is-clock at
+on-condition ::= is-condition when+
 
-keep           ::= SPAN | "for good"
-place          ::= NAME                       -- a country
-on-device      ::= TEXT                       -- what is kept on the device
-conflict-rule  ::= TEXT                       -- the outcome: "the server's price wins"
-access-pattern ::= TEXT MEASURE               -- "a customer's orders open in 1 second with 1 million orders"
-backup         ::= may-lose back-within
-may-lose       ::= SPAN
-back-within    ::= SPAN
+is-person    ::= "kind" "person"       -- A human who uses the product.
+is-program   ::= "kind" "program"      -- Another program that calls the product.
+is-agent     ::= "kind" "agent"        -- An AI agent that works inside the product.
+is-clock     ::= "kind" "clock"        -- A time of the day, every day.
+is-condition ::= "kind" "condition"    -- Something that becomes true in the data.
 
-fixed-list ::= NAME item+
-item       ::= TEXT
-
-
--- 6. PLATFORM. Decided by: CTO and software architect.
-
-platform        ::= NAME platform-form runs-on device* smallest-screen? oldest-system?
-smallest-screen ::= MEASURE
-oldest-system   ::= TEXT
+identity  ::= "identity" identity-word
+uses      ::= "uses" platform-ref
+judged-by ::= "judged-by" statement-ref
+at        ::= "at" TIME
+when      ::= "when" condition
 
 
--- 7. ARCHITECTURE AT KIND LEVEL. Decided by: software architect.
+-- THING. What the product stores.
 
-architecture ::= entry-point* connection* resource*
-entry-point  ::= actor-ref platform-ref?
-connection   ::= flow-ref connection-kind
-resource     ::= resource-kind source
+thing  ::= "thing" NAME { field* link* state* change* }
+field  ::= "field" NAME value-kind
+link   ::= "link" NAME "to" ( thing-ref | actor-ref ) count
+state  ::= "state" NAME "start"?
+change ::= "change" state-ref "to" state-ref
 
-
--- 8. ALGORITHMS AND DATA STRUCTURES. Decided by: staff software engineer.
-
-algorithm ::= NAME TEXT statement-ref*
+value-kind ::= simple-kind | "one of" list-ref
 
 
--- 9. SECURITY. Decided by: security engineer.
+-- ACCESS. Which party may see or change which thing.
 
-security    ::= sign-in* access-rule* secret* record?
-sign-in     ::= actor-ref TEXT
-access-rule ::= actor-ref ( "sees" | "changes" ) thing-ref condition?
-secret      ::= NAME
-record      ::= TEXT                          -- the record of who did what
+access ::= "access" actor-ref right thing-ref { when* }
 
 
--- 10. OPERATIONS. Decided by: infrastructure engineer.
+-- FLOW. What one actor does, step by step.
 
-operations   ::= environment* uptime? scaling? release? alert* version-rule?
-environment  ::= NAME
-uptime       ::= MEASURE
-scaling      ::= TEXT
-release      ::= TEXT                         -- release and rollback
-alert        ::= condition
-version-rule ::= TEXT                         -- for a product that does not run on our servers
-
-
--- 11. OVERALL APPROACH. Decided by: CTO.
-
-approach ::= TEXT reason+
-reason   ::= TEXT
+flow     ::= "flow" NAME { starter step+ end+ }
+starter  ::= "starter" actor-ref
+step     ::= "step" NAME { effect+ once? requires* ensures* }
+effect   ::= action thing-ref
+once     ::= "once"
+requires ::= "requires" condition
+ensures  ::= "ensures" condition
+end      ::= "end" ( "done" | condition )
 
 
--- 12. ONLY FOR SOME PRODUCTS.
--- AI engineer: one job that a model does. A domain expert writes statements and needs no part of its own.
+-- STATEMENT. A claim that the flows do not already make.
 
-ai-job ::= NAME TEXT judged-by
+statement ::= "statement" NAME "about" target { claim checked-by }
+target    ::= "product" | actor-ref | thing-ref | flow-ref | step-ref
+claim     ::= always+
+            | given do refuted-when
+            | over pass do refuted-when
+
+always       ::= "always" condition
+given        ::= "given" TEXT
+do           ::= "do" TEXT
+refuted-when ::= "refuted-when" TEXT
+over         ::= "over" list-ref
+pass         ::= "pass" NUMBER
+checked-by   ::= "checked-by" checker
+
+
+-- CONDITION. One comparison. Several lines of conditions must all be true.
+
+condition ::= path compare operand
+path      ::= thing-ref "." ( NAME | "state" )
+operand   ::= path | NUMBER | TEXT | "yes" | "no" | "starter" | state-ref | item-ref

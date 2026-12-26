@@ -1,78 +1,104 @@
--- prodstead-spec, version 1, draft.
--- The rules. They say what a production cannot say. Read notation.txt first.
-
-
--- HOW TO READ A PACKAGE
-
-R1   The order of the parts in a package does not matter.
-
-R2   A part that the package does not state is the coding agent's decision. A build cannot be called wrong
-     for it.
-
-R3   A package names kinds, not products. A statement may fix a product when the user cares about it.
-
-R4   When two parts of a package conflict, the more specific one wins. A step is more specific than its
-     flow. A flow is more specific than the product.
+-- prodstead-spec, version 1, draft 2.
+-- The rules. Each rule is a test on a package with the answer yes or no. A program can find the answer
+-- from the text alone. A package that fails one rule is not valid.
+-- What a package says about a build is not here. It is in meaning.txt.
 
 
 -- NAMES
 
-R5   Every x-ref names an x that the package defines.
+R1   No two of these have the same NAME: platforms, lists, actors, things, flows, statements.
 
-R6   No two things of the same kind have the same NAME.
+R2   Inside one thing, no two of its fields, links and states have the same NAME.
+     Inside one flow, no two steps have the same NAME.
+     Inside one list, no two items have the same NAME.
+
+R3   Every ref points at a part of the right kind that the package defines: platform-ref, list-ref,
+     actor-ref, thing-ref, flow-ref, statement-ref, step-ref, state-ref, item-ref.
 
 
--- ACTORS AND FLOWS
+-- ACTORS
 
-R7   A flow has exactly one starter.
+R4   Every actor is the starter of at least one flow.
 
-R8   An actor of kind person or calling program names at least one platform. So does an AI agent that is
-     outside the product.
 
-R9   General: a flow works on every platform of its starter.
-     Exception: a flow that names platforms works only on those.
+-- THINGS
 
-R10  General: a step is the same on every platform.
-     Exception: a step that has on-platform differs on that platform.
+R5   A thing that has states marks exactly one of them with "start". A thing that has a change has
+     states.
 
-R11  A flow with a watch step ends when the actor leaves, or when the thing reaches a state that no change
-     leaves.
+R6   A change names two different states.
 
-R12  A flow has no screen words in does, knows and end: "page", "screen", "tab", "popup", "button",
-     "click".
+R7   A link points at a thing, or at an actor of kind person, program or agent.
 
-R13  What an actor may do is the list of the flows it starts, and nothing else. For an AI agent it is the
-     list in may-do and may-propose.
+
+-- CONDITIONS
+
+R8   The left side of a condition is a path. A path names a field of the thing, a link of the thing with
+     count "one", or "state" for a thing that has states.
+
+R9   The two sides of a condition are of the same kind. This table gives what may stand on the right,
+     and which comparisons are allowed.
+
+       Left side           Right side                                 Comparisons
+       number              a NUMBER, or a path of kind number         all six
+       money               a NUMBER, or a path of kind money          all six
+       text                a TEXT, or a path of kind text             =  !=
+       yes or no           "yes", "no", or a path of that kind        =  !=
+       date                a path of kind date                        all six
+       time                a path of kind time                        all six
+       file                a path of kind file                        =  !=
+       one of a list       an item of that list, or a path of         =  !=
+                           the same list
+       state               a state of that thing                      =  !=
+       link                "starter", or a path that is a link        =  !=
+                           with count "one" to the same target
+
+R10  "starter" stands only in a flow or in an access rule, and only when the actor of that flow or rule
+     is a person with identity "signed in", a program, or an agent. It is compared only with a link that
+     points at that actor.
+
+
+-- FLOWS
+
+R11  In one step, each thing is named by at most one effect.
+
+R12  A requires line names only things that an effect of the same step or of an earlier step names, and
+     no thing that the same step creates.
+     An ensures line names only things that an effect of the same step or of an earlier step names.
+     An end line names only things that an effect of a step of the flow names.
+
+R13  The left side of an ensures line names a thing that the same step creates or changes.
+
+R14  After a step removes a thing, no later step and no end line of the flow names it.
+
+R15  An ensures line about "state" uses "=". When the step creates the thing, the state on the right is
+     its start state. When the step changes the thing, the thing has a change to that state. When the
+     same step also has a requires line that says the state "=" some state, the thing has a change from
+     that state to the new one.
+
+R16  "once" stands only in a step that has an effect "changes" or "removes".
+
+
+-- ACCESS
+
+R17  An access rule names an actor of kind person, program or agent. Its when lines name only its own
+     thing.
+
+R18  For each flow whose starter is a person, a program or an agent, and for each effect in it:
+     "reads" needs an access rule of that actor with "sees" for that thing;
+     "creates", "changes" and "removes" need an access rule of that actor with "changes" for that thing.
 
 
 -- STATEMENTS
 
-R14  Every statement can be refuted. Its refuted-when says what is observed, with a number where one
-     applies.
+R19  A statement with "always" is about a thing. Its conditions name only that thing and do not use
+     "starter".
 
-R15  An "always" statement holds after every change, from any flow.
+R20  A statement with "over" is about an agent or a flow. Its "pass" is a whole number, at least 1 and at
+     most the number of items in the list.
 
-R16  A quality-over-set statement names its example set and the count that must pass, such as "9 of 10".
+R21  A statement with "always" is checked by "build". Every other statement is checked by "verifier" or
+     "build".
 
-
--- DATA
-
-R17  A change names two states of the same thing.
-
-R18  Who sees and who changes a thing is stated only in security, as access rules.
-
-
--- PLATFORM AND OPERATIONS
-
-R19  A product with a platform that runs on our servers states uptime in operations, when operations is
-     stated.
-
-R20  A product with a platform that runs on the user's machine or inside a host states the version rule in
-     operations, when operations is stated.
-
-
--- OUTSIDE THE PACKAGE
-
-R21  The screens and the look are not in a package. They are in the UI package, which is made after it.
-
-R22  What happens to old data when the data changes shape is not in a package. It is in each change.
+R22  Every judged-by of an agent names a statement with "over" that is about that agent, or about a flow
+     that the agent starts.

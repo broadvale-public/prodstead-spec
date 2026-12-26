@@ -1,0 +1,22 @@
+-- Wrong. Fails rule R18: the writer creates a note and has no access rule with "changes".
+
+idea "A person keeps one note."
+
+platform web
+  form website
+
+actor writer
+  kind person
+  identity not signed in
+  uses web
+
+thing note
+  field body text
+
+access writer sees note
+
+flow write
+  starter writer
+  step save
+    creates note
+  end done

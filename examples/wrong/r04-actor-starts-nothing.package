@@ -1,0 +1,27 @@
+-- Wrong. Fails rule R4: the actor "reader" starts no flow.
+
+idea "A person keeps one note."
+
+platform web
+  form website
+
+actor writer
+  kind person
+  identity not signed in
+  uses web
+
+thing note
+  field body text
+
+access writer changes note
+
+flow write
+  starter writer
+  step save
+    creates note
+  end done
+
+actor reader
+  kind person
+  identity not signed in
+  uses web

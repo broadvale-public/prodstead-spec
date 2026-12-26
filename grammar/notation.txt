@@ -1,39 +1,83 @@
-HOW TO READ THE GRAMMAR
+HOW TO READ THE LANGUAGE
 
-The language is defined in Pāṇini-Backus form. The form has two layers.
+A text in this language is called a package. This folder defines the language in Pāṇini-Backus form:
+productions, and numbered rules.
 
-  Productions   They say what a package is made of.
-  Rules         They say what a production cannot say. Each rule has a number.
+THE FILES
 
-The files
+  notation.txt             This file. How a package is written as text, and how to read a production.
+  grammar.txt              The productions. They give the form of a package.
+  vocabulary.txt           The productions whose right side is only words. Each word has its meaning.
+  rules.txt                Numbered tests on a package. Each test has the answer yes or no, and a program
+                           can find the answer from the text alone.
+  meaning.txt              Numbered sentences that say what a package claims about a build.
+  proposed.txt             Parts that are not in the language yet, and what each one still needs.
+  proposed-vocabulary.txt  Word lists for the proposed parts.
 
-  grammar.txt      The productions.
-  vocabulary.txt   The productions whose right side is only words. Each word has its meaning.
-  rules.txt        The rules.
-  proposed.txt     Parts that are proposed and not yet agreed. They are not part of the language.
+A package is valid when it has the form in grammar.txt and passes every rule in rules.txt.
+Only a valid package has a meaning.
 
-A package is one sentence of this language. Each part of a package is decided by one role. The grammar names
-that role in a comment above the part.
 
-PRODUCTIONS
+1. THE TEXT
 
-  name ::= parts     A name is made of these parts.
-  a b                a and b. In a package the order of the parts does not matter.
-  a?                 a is optional.
-  a*                 Any number of a, also none.
-  a+                 One or more of a.
-  a | b              a or b.
-  ( a b )            A group.
-  "word"             A vocabulary word, written as it is.
-  x-ref              The NAME of an x that the package defines.
-  -- text            A comment.
+N1  A package is one text in UTF-8. A tab is not allowed anywhere in it.
 
-BASIC VALUES
+N2  A comment starts with two hyphens at the start of a line or after a space, and runs to the end of the
+    line. Two hyphens inside a TEXT are not a comment. A line that is empty, or holds only a comment, is
+    skipped.
 
-  NAME       A short name. No two things of the same kind in one package have the same name.
-  TEXT       One or more plain sentences.
-  MEASURE    A number with its unit: "500 ms", "10 per day", "200 orders in one hour".
-  TIME       A clock time with a time zone.
-  SPAN       A length of time: "15 minutes", "30 days".
+N3  Every other line is one part. It starts with zero or more pairs of spaces. The number of pairs is the
+    level of the line. A line may be at most one level deeper than the line before it.
 
-A step has no name. A step-ref is the NAME of a flow and the number of the step in it.
+N4  After its spaces, a line holds its pieces with exactly one space between two pieces. Spaces at the
+    end of a line, and before a comment, are skipped.
+
+N5  A line belongs to the nearest line above it that is one level less deep. The lines that belong to a
+    line are its block.
+
+
+2. THE BASIC VALUES
+
+  NAME     A small letter, then small letters and digits. Single hyphens may join such groups.
+           Examples: order, skip-a-day, step2. A NAME is never one of the reserved words.
+  TEXT     Characters between two double quotes, on one line. Inside it, \" is a double quote and \\ is
+           a backslash.
+  NUMBER   Digits, with an optional minus sign in front and an optional point with digits after it.
+           Examples: 0, 500, -3, 2.5.
+  TIME     Two digits, a colon, two digits, a space, and the name of a time zone as the IANA time zone
+           database writes it. Example: 21:00 Asia/Kolkata. The hours go from 00 to 23.
+
+Reserved words: state, starter, done, product, yes, no.
+
+
+3. THE PRODUCTIONS
+
+  name ::= parts    A name is made of these parts.
+  "word"            These characters, written as they are.
+  a b               Outside braces: a, then one space, then b, on the same line, in this order.
+  { a b }           A block. Each part in the braces is a whole line, or a group of whole lines, in the
+                    block of the line that the braces follow. The parts of a block may be written in any
+                    order. There is one exception: the steps of a flow happen in the order they are
+                    written.
+  a?                a is optional.
+  a*                Any number of a, also none.
+  a+                One or more of a.
+  a | b             a or b. This sign binds less than all the others.
+  ( a b )           A group.
+  -- text           A comment.
+
+The braces of the production "package" stand for the lines at level 0.
+
+A block that may be empty may be left out.
+
+
+4. NAMES THAT POINT AT A PART
+
+  platform-ref, list-ref, actor-ref, thing-ref, flow-ref, statement-ref
+                    The NAME of a platform, a list, an actor, a thing, a flow or a statement that the
+                    package defines.
+  step-ref          A flow-ref, a point, and the NAME of a step of that flow. Example: skip-a-day.skip
+  state-ref         The NAME of a state. In a change it is a state of the thing that holds the change.
+                    In a condition it is a state of the thing on the left side.
+  item-ref          The NAME of an item. In a condition it is an item of the list of the field on the
+                    left side.

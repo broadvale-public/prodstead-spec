@@ -1,53 +1,99 @@
--- prodstead-spec, version 1, draft.
--- Proposed parts. They are NOT agreed and NOT part of the language. Each one is here to be judged.
+-- prodstead-spec, version 1, draft 2.
+-- Proposed parts. They are NOT part of the language. A package that uses one is not valid.
+-- Each part says what it would add, and what it still needs before it can come in.
+-- A part comes in only with: its productions, its rules as yes-or-no tests, and its meaning.
 
 
--- P1. MARKERS ON WORDS
--- A vocabulary word, or a thing in a package, carries a marker. A rule speaks about the marker, not about
--- each word. A new word gets its markers, and every rule applies to it with no new rule.
+-- MORE EXACT FLOWS AND CONDITIONS
 
-marker ::=
-    "moves money"
-  | "outside our control"
-  | "personal data"
-  | "runs on the user's machine"
+P1   Richer conditions. "and", "or" and "not" in one line. The value of a field before the step. A count
+     of instances. "No value" for a field or a link. Sums.
+     Needs: the form of an expression, with no loops and no assignments; the kinds table in R9 for it.
 
--- Words that would carry a marker:
---   "moves money"                 resource kind "payments"; a thing that the product owner marks
---   "outside our control"         actor kind outside system; "email", "SMS", "chat channel", "payments",
---                                 "AI model"
---   "personal data"               a thing with that sensitivity
---   "runs on the user's machine"  "native app", "desktop app", "command-line tool", "library"
+P2   A flow that must finish. "When this flow may start, a later state has it done."
+     Needs: a sentence in meaning.txt that says when a step that may happen must happen (M20).
 
-PR1  When a flow changes a thing that carries "moves money", the flow states safe-to-repeat, a
-     failure-path and together.
+P3   A failure path. What the product does after a step fails, more than "nothing changed" (M7): undo
+     the earlier steps, try again, tell the actor.
+     Needs: the step it belongs to, and its own ensures lines.
 
-PR2  When a flow uses a word that carries "outside our control", the flow states a failure-path for
-     "an outside system is down".
+P4   A step where the actor stays and watches a thing, with how fresh it must be.
+     Needs: at most one watch in a flow, on a thing with states; the flow ends in a state that no change
+     leaves; time in the meaning (M21).
 
-PR3  When a thing carries "personal data", it states keep and place, and one flow removes it.
+P5   A message from the product to a party, and the claim that it arrives.
+     Needs: what "arrives" means. Today a message is a thing that the party may see.
 
-PR4  When a platform carries "runs on the user's machine", each person who uses it states network.
+P6   A time after or before an event, such as "not paid in 15 minutes". A clock that runs more or less
+     often than once a day.
+     Needs: time in the meaning (M21); a form for a length of time.
 
+P7   A proof of an "always" statement from the steps: every step that writes a field of the statement
+     has an ensures line that implies it.
+     Needs: the test of "implies" for two conditions.
 
--- P2. A STEP AS AN ACTION WITH ITS ROLES
--- Today "does" is a free sentence. With this part a step names an action from a short list, and the roles
--- of the action. Then a rule can know what a step does to a thing.
-
-act    ::= action thing-ref? when? receiver? knows? on-platform*
-action ::= "create" | "read" | "change" | "remove" | "send" | "wait" | "decide" | "pay"
-when     ::= condition
-receiver ::= actor-ref
+P8   A name for a group of conditions, defined once and used in many places.
 
 
--- P3. A CONDITION AS AN EXPRESSION
--- Today a condition is a free sentence. With this part it can also be an expression that a program
--- evaluates, with no loops and no assignments. The sentence form stays valid.
+-- MORE ABOUT THE ACTORS
 
-condition ::= TEXT | expression
+P9   An outside system as an actor of its own, with the kind of the system.
+     Today it is a program.
+
+P10  The contract of a program as a file: its errors, the rule for changing it, the language of the
+     caller of a library.
+     Needs: for each operation and each error, what is true after it. Today the contract of a program is
+     the flows it starts.
+
+P11  Limits of an actor: how often and how much it may do. The cost and time limit of an agent.
+     Needs: a form for a number with its unit; time in the meaning (M21).
+
+P12  An agent outside the product that acts for a person. What an agent may only propose.
+     Today such an agent is a program, and "propose" is a state of a thing that a person's flow changes.
+
+P13  What an actor must know at a step, as prose for the designer of the screens.
+     Needs: a rule that keeps it from being read as a claim about the data.
+
+P14  How a person is known: sign-in method, known through a host product.
 
 
--- P4. NEW WORDS FROM OLD WORDS
--- A package defines a word once and uses it in many places.
+-- MORE ABOUT THE DATA
 
-definition ::= NAME "means" TEXT
+P15  Markers on things and on words, with rules about the markers. "Moves money" requires "once".
+     "Personal data" requires how long it is kept, the country, and a flow that removes it.
+
+P16  How data is kept: how long, in which country, what stays on the device, the outcome when two actors
+     change one instance at the same moment on two devices, backup.
+     Needs: time and devices in the meaning. Today M5 says steps happen one at a time.
+
+P17  What happens to stored data when a thing gets a new shape. This belongs to a change of a package,
+     and a change of a package has no form yet.
+
+
+-- THE WIDE PARTS
+
+P18  Numbers under load: how fast, with how many actors at once. A check in live use ("probe").
+     Needs: a form for a number with its unit; when the check stops.
+
+P19  Platform details: devices, the smallest screen, the oldest system, a step that differs on one
+     platform, work with no network, where a platform runs.
+
+P20  Architecture at kind level: one entry point for each actor, the kind of connection of a flow, the
+     kinds of resources, built or taken. The words are in proposed-vocabulary.txt.
+     Needs: a rule that makes two uses of a kind agree.
+
+P21  Operations: environments, uptime, scaling, release and rollback, alerts, the version rule for a
+     product that does not run on our servers.
+
+P22  Algorithms and data structures, the overall approach and its reasons, the job of each AI model.
+     Needs: a form that a rule can test. As prose they would be notes, not claims.
+
+P23  Secrets, and the record of who did what.
+
+P24  Who decides each part: the roles and the reviewers. The words are in proposed-vocabulary.txt.
+     This may belong in the book and not in the language.
+
+
+-- THE TEXT
+
+P25  A package in more than one file. A TEXT of more than one line.

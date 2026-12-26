@@ -1,0 +1,89 @@
+-- A meal subscription. A customer skips the meal of one day before the cut-off.
+
+idea "A customer who pays for a meal every day skips the meal of one day."
+  who "People who get a meal at home every day, and the cook who makes the meals."
+  outcome "No meal is cooked for a day that the customer skipped."
+  will-not-do "It does not take payments."
+
+platform phone-app
+  form installable web app
+
+list reason
+  item travel "I am travelling"
+  item guest "I eat outside"
+  item other "Other"
+
+actor customer
+  kind person
+  identity signed in
+  uses phone-app
+
+actor cook
+  kind person
+  identity signed in
+  uses phone-app
+
+actor cut-off
+  kind clock
+  at 21:00 Asia/Kolkata
+
+thing meal
+  field day date
+  field portions number
+  field why one of reason
+  link eater to customer one
+  state planned start
+  state skipped
+  state closed
+  change planned to skipped
+  change planned to closed
+
+access customer sees meal
+  when meal.eater = starter
+access customer changes meal
+  when meal.eater = starter
+access cook sees meal
+
+flow plan-a-meal
+  starter customer
+  step plan
+    creates meal
+    ensures meal.eater = starter
+    ensures meal.portions = 1
+    ensures meal.state = planned
+  end meal.state = planned
+
+flow skip-a-day
+  starter customer
+  step look
+    reads meal
+  step skip
+    changes meal
+    once
+    requires meal.state = planned
+    ensures meal.state = skipped
+  end meal.state = skipped
+
+flow close-the-day
+  starter cut-off
+  step close
+    changes meal
+    requires meal.state = planned
+    ensures meal.state = closed
+  end meal.state = closed
+
+flow see-the-meals
+  starter cook
+  step look
+    reads meal
+  end done
+
+statement at-least-one-portion about meal
+  always meal.portions >= 1
+  checked-by build
+
+statement no-skip-after-the-cut-off about skip-a-day
+  given "A meal that the cut-off has closed."
+  do "The customer tries to skip it."
+  refuted-when "The meal is in state skipped."
+  checked-by verifier

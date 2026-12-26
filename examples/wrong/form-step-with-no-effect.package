@@ -1,0 +1,22 @@
+-- Wrong. Fails the form in grammar.txt: a step needs one or more effects.
+
+idea "A person keeps one note."
+
+platform web
+  form website
+
+actor writer
+  kind person
+  identity not signed in
+  uses web
+
+thing note
+  field body text
+
+access writer changes note
+
+flow write
+  starter writer
+  step save
+    once
+  end done
