@@ -1,7 +1,7 @@
 //! grammar.txt and vocabulary.txt: from parts to a package.
 
 use crate::Problem;
-use crate::text::{Part, Piece, is_name, is_number, is_time, is_zone};
+use crate::text::{Part, Piece, is_name, is_number, is_reserved, is_time, is_zone};
 
 /// A NAME that points at a part, and the line where it stands.
 #[derive(Debug)]
@@ -321,6 +321,9 @@ impl<'a> Pieces<'a> {
         let key = self.part.key();
         match self.next() {
             Some(Piece::Word(word)) if test(word) => Ok(word),
+            Some(Piece::Word(word)) if want == "a NAME" && is_reserved(word) => {
+                self.wrong(format!("\"{word}\" is a reserved word, so it cannot be a NAME"))
+            }
             Some(Piece::Word(word)) => self.wrong(format!("in the line \"{key}\", \"{word}\" is not {want}")),
             Some(Piece::Text(_)) => self.wrong(format!("in the line \"{key}\", a TEXT stands where {want} must stand")),
             None => self.wrong(format!("the line \"{key}\" is too short: {want} is missing")),

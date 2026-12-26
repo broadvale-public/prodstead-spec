@@ -1,0 +1,192 @@
+-- Neighbours lend their tools to each other. The book uses this package.
+
+idea "Neighbours lend their tools to each other, and everyone knows who has what."
+  who "People who live in one street."
+  outcome "A tool comes back to its owner, and nobody has to ask around for it."
+  will-not-do "It does not take payments."
+
+platform phone-app
+  form installable-web-app
+
+list condition
+  item good "Works like new"
+  item worn "Works, and looks old"
+  item broken "Does not work"
+
+list test-tools
+  item drill "Drill, 18 volt, with two batteries"
+  item ladder "Ladder, 3 metres"
+  item no-sense "asdf"
+
+person neighbour
+  identity known
+  uses phone-app
+
+clock morning
+  at 08:00 Asia/Kolkata
+
+agent describer
+  judged-by details-are-true
+
+thing tool
+  field title text
+  field shape one-of condition
+  field details text optional
+  link owner to neighbour one
+  state free start
+  state lent
+  change free to lent
+  change lent to free
+  unique owner title
+  always count loan as l <= 1
+    where l.what = tool
+    where l.state = agreed
+
+thing loan
+  field asked-on date
+  field due date
+  field late yes-or-no
+  link what to tool one
+  link borrower to neighbour one
+  state waiting start
+  state agreed
+  state refused
+  state over
+  change waiting to agreed
+  change waiting to refused
+  change agreed to over
+  always loan.due > loan.asked-on
+
+access neighbour creates tool
+  when tool.owner = starter
+access neighbour reads tool
+access neighbour changes tool
+  when tool.owner = starter
+access neighbour removes tool
+  when tool.owner = starter
+access neighbour creates loan
+  when loan.borrower = starter
+access neighbour reads loan
+  when loan.borrower = starter
+access neighbour reads loan
+  when loan.what.owner = starter
+access neighbour changes loan
+  when loan.what.owner = starter
+access neighbour removes loan
+  when loan.what.owner = starter
+access describer reads tool
+access describer changes tool
+
+flow put-on-the-shelf
+  starter neighbour
+  step add
+    asks title text
+    asks shape one-of condition
+    creates tool
+    ensures tool.owner = starter
+    ensures tool.title = asked.title
+    ensures tool.shape = asked.shape
+    ensures tool.details = nothing
+  end tool.state = free
+
+flow describe
+  starter describer
+  step look
+    reads tool title shape
+  step write
+    changes tool details
+    requires tool.details = nothing
+    ensures tool.details != nothing
+  end done
+
+flow ask-for-a-tool
+  starter neighbour
+  step look
+    reads tool
+  step ask
+    asks until date
+    creates loan
+    requires tool.owner != starter
+    requires asked.until > today
+    requires asked.until <= today + 30 days
+    ensures loan.what = tool
+    ensures loan.borrower = starter
+    ensures loan.asked-on = today
+    ensures loan.due = asked.until
+    ensures loan.late = no
+  end loan.state = waiting
+
+flow lend
+  starter neighbour
+  step look
+    reads loan
+  step agree
+    changes loan state
+    changes tool state
+    requires loan.what = tool
+    requires loan.state = waiting
+    requires tool.state = free
+    ensures loan.state = agreed
+    ensures tool.state = lent
+  end tool.state = lent
+
+flow refuse
+  starter neighbour
+  step refuse
+    changes loan state
+    requires loan.state = waiting
+    ensures loan.state = refused
+  end loan.state = refused
+
+flow take-back
+  starter neighbour
+  step take-back
+    changes loan state
+    changes tool state
+    requires loan.what = tool
+    requires loan.state = agreed
+    requires tool.state = lent
+    ensures loan.state = over
+    ensures tool.state = free
+  end tool.state = free
+
+flow see-what-i-borrowed
+  starter neighbour
+  step look
+    reads-each loan as l
+      where l.borrower = starter
+      where l.state = agreed
+  end done
+
+flow take-off-the-shelf
+  starter neighbour
+  step remove
+    asks sure yes-or-no
+    removes tool
+    removes-each loan as l
+      where l.what = tool
+    requires asked.sure = yes
+    requires tool.state = free
+  end done
+
+flow mark-late-loans
+  starter morning
+  step mark
+    changes-each loan as l late
+      where l.state = agreed
+      where l.due < today
+      ensures l.late = yes
+  end done
+
+statement details-are-true about describe
+  given "A neighbour has the app open."
+  over test-tools pass 3
+  do "The neighbour adds a tool with the title of the item, and waits until the tool has details."
+  refuted-when "The details say something about the tool that nobody can know from its title and condition."
+  checked-by verifier
+
+statement a-late-loan-is-easy-to-see about see-what-i-borrowed
+  given "A neighbour has one loan that is late and two loans that are not."
+  do "The neighbour looks at the loans on a phone."
+  refuted-when "The late loan looks the same as the other two."
+  checked-by verifier

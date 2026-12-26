@@ -142,7 +142,11 @@ pub fn is_name(word: &str) -> bool {
         && word
             .split('-')
             .all(|group| !group.is_empty() && group.bytes().all(|b| b.is_ascii_lowercase() || b.is_ascii_digit()))
-        && !RESERVED.contains(&word)
+        && !is_reserved(word)
+}
+
+pub fn is_reserved(word: &str) -> bool {
+    RESERVED.contains(&word)
 }
 
 fn is_digits(word: &str) -> bool {
