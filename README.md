@@ -6,7 +6,7 @@ Two things that work together:
    a list of what to test. With diagrams, and with the file and line for each fact.
 2. **A language for writing what a software product is**, exactly enough that a check can say "this build breaks it".
 
-**Status: version 1, draft 7. Not published.** New here? Read this page, and then
+**Status: version 1, draft 7. It can still change.** New here? Read this page, and then
 [chapter 1 of the book](book/1-a-package.md).
 
 ## See it first
