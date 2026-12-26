@@ -1,5 +1,6 @@
 -- Ollama, the part that this package covers: the model store, the loaded models, and a chat on this computer.
--- Written from the code of the repo by reading. The places are in evidence.md, and so is what is left out.
+-- Written from the code of the repo by reading, and corrected after a run of the server. The places are in evidence.md,
+-- and so is what is left out.
 --
 -- The command line is a client of the HTTP API. So almost every flow below can be started from both.
 -- Each flow names the starter that is most usual.
@@ -34,13 +35,16 @@ watch idle-model
   when loaded-model.busy = 0
   when loaded-model.unload-at <= now
 
--- One file in the folder "blobs". Its file name is the hash of what is in it.
+-- One file in the folder "blobs". Its file name is the hash of what is in it. The manifest of a model is such a file too.
 thing layer
   field digest text
   field size number
   field written-at moment
-  -- Whether a manifest on this disk names the layer. It is not stored: the server reads the manifests to know it.
+  -- The next two are not stored: the server reads the manifests on this disk to know them.
+  -- Whether a name uses the layer.
   field in-use yes-or-no
+  -- The name that uses the layer, when it is the only one.
+  link only-user to model one-or-none
   unique digest
 
 -- A name that points at a manifest. The manifest lists the layers.
@@ -50,6 +54,7 @@ thing model
   field weights text
   field format one-of weights-format
   field system-message text optional
+  -- The manifest itself, and all that it lists.
   link layers to layer many
   unique name
 
@@ -68,6 +73,7 @@ thing loaded-model
 
 access user creates layer
 access user reads layer
+access user changes layer
 access user removes layer
 access user creates model
 access user reads model
@@ -75,6 +81,7 @@ access user changes model
 access user removes model
 access user reads loaded-model
 access user changes loaded-model
+access user removes loaded-model
 access app reads model
 access app creates loaded-model
 access app reads loaded-model
@@ -86,11 +93,15 @@ access app removes loaded-model
 flow pull-model
   starter user
   step download
-    -- One for each layer that is not on the disk yet.
+    -- One for each layer that is not on the disk yet. A pull that stops here leaves the layers, and no name.
     creates-each layer as l
       ensures l.written-at = now
   step write-manifest
     asks name text-any-case
+    -- The layers that are still missing, and the manifest.
+    creates-each layer as l
+      ensures l.written-at = now
+    changes-each layer as k in-use only-user
     creates model
     ensures model.name = asked.name
   end done
@@ -103,27 +114,68 @@ flow pull-model-again
       ensures l.written-at = now
   step write-manifest
     asks name text-any-case
-    changes model weights system-message layers
-    -- Of the layers that this name had before, the ones that no name uses now. Not for a safetensors model.
+    changes model weights format system-message layers
+    creates-each layer as l
+      ensures l.written-at = now
+    -- The layers that only this name had. One that the new version has too stays: see evidence.md.
+    -- Not for a safetensors model.
     removes-each layer as old
-      where old.in-use = no
+      where old.only-user = model
+    changes-each layer as k in-use only-user
+      where k.only-user != model
     requires model.name = asked.name
   end done
 
+-- From a file with weights.
 flow create-model
   starter user
-  step add-layers
-    -- The weights that are new, and small layers for the system message, the parameters and the template.
+  step add-weights
     creates-each layer as l
       ensures l.written-at = now
   step write-manifest
     asks name text-any-case
-    asks from text-any-case optional
     asks system-message text optional
-    reads-each model as base layers
-      where base.name = asked.from
+    -- Small layers for the system message, the parameters and the template, and the manifest.
+    creates-each layer as l
+      ensures l.written-at = now
+    -- A layer that is used again gets a new time, so that the clean-up leaves it.
+    changes-each layer as k in-use only-user written-at
     creates model
     ensures model.name = asked.name
+    ensures model.system-message = asked.system-message
+  end done
+
+-- From a model. When the base is not on the disk, it is pulled first.
+flow create-from-model
+  starter user
+  step write-manifest
+    asks name text-any-case
+    asks from text-any-case
+    asks system-message text
+    creates-each layer as l
+      ensures l.written-at = now
+    changes-each layer as k in-use only-user written-at
+    creates model
+    ensures model.name = asked.name
+    ensures model.system-message = asked.system-message
+  end done
+
+-- From a file, for a name that is there already.
+flow create-model-again
+  starter user
+  step write-manifest
+    asks name text-any-case
+    asks system-message text optional
+    changes model weights format system-message layers
+    creates-each layer as l
+      ensures l.written-at = now
+    -- One that the new version has too stays: see evidence.md.
+    removes-each layer as old
+      where old.only-user = model
+    changes-each layer as k in-use only-user written-at
+      where k.only-user != model
+    requires model.name = asked.name
+    ensures model.system-message = asked.system-message
   end done
 
 flow copy-model
@@ -132,10 +184,24 @@ flow copy-model
     asks from text-any-case
     asks to text-any-case
     -- No layer is copied. The new name points at the same layers.
-    reads-each model as source layers
-      where source.name = asked.from
+    changes-each layer as k only-user
     creates model
+    requires count model as source > 0
+      where source.name = asked.from
     ensures model.name = asked.to
+  end done
+
+-- The old layers of the second name stay on the disk until the next start of the server.
+flow copy-over-a-model
+  starter user
+  step copy
+    asks from text-any-case
+    asks to text-any-case
+    changes model weights format system-message layers
+    changes-each layer as k in-use only-user
+    requires model.name = asked.to
+    requires count model as source > 0
+      where source.name = asked.from
   end done
 
 flow list-models
@@ -147,21 +213,20 @@ flow list-models
 flow show-model
   starter user
   step look
-    asks name text-any-case
+    -- The user picks it by its name.
     reads model
-    requires model.name = asked.name
   end done
 
--- Sends the layers and the manifest to the registry. Nothing changes on this computer.
+-- Sends the layers of this model and the manifest to the registry. Nothing changes on this computer.
 flow push-model
   starter user
   step send
     asks name text-any-case
     reads model
-    reads-each layer as l
     requires model.name = asked.name
   end done
 
+-- The command unloads the model first. A call to the API does not: see questions.md.
 flow remove-model
   starter user
   step remove
@@ -169,7 +234,17 @@ flow remove-model
     removes model
     -- Of the layers of this name, the ones that no other name uses.
     removes-each layer as l
-      where l.in-use = no
+      where l.only-user = model
+    changes-each layer as k only-user
+      where k.only-user != model
+    removes-each loaded-model as idle
+      where idle.weights = model.weights
+      where idle.busy = 0
+      where idle.state = ready
+    changes-each loaded-model as used keep-alive unload-at
+      where used.weights = model.weights
+      where used.busy > 0
+      ensures used.keep-alive = 0 seconds
     requires model.name = asked.name
   end done
 
@@ -181,16 +256,27 @@ flow start-server
       where l.written-at < now - 1 hours
   end done
 
+-- Requests that are open are cut off.
+flow stop-server
+  starter user
+  step stop
+    removes-each loaded-model as l
+  end done
+
 -- MEMORY
 
+-- The request that loads a model also gets its answer.
 flow load-model
   starter app
   step start
-    asks name text-any-case
+    -- The app picks the model by its name.
+    asks messages text
     asks keep-alive span optional
-    reads model
+    finds model
     creates loaded-model
-    requires model.name = asked.name
+    -- One at a time. The next one waits.
+    requires count loaded-model as other = 0
+      where other.state = loading
     ensures loaded-model.weights = model.weights
     ensures loaded-model.busy = 0
   step wait-until-ready
@@ -198,32 +284,28 @@ flow load-model
     requires loaded-model.state = loading
     ensures loaded-model.state = ready
     ensures loaded-model.busy = 1
+  step answer
+    changes loaded-model busy unload-at
+    ensures loaded-model.busy = before loaded-model.busy - 1
+    ensures loaded-model.unload-at = now + loaded-model.keep-alive
   end loaded-model.state = ready
 
--- The new model does not fit beside the others, or too many are loaded.
-flow make-room-and-load
+-- A new model does not fit beside the others, or too many are loaded. This happens before load-model, by the same
+-- request, once for each model that must leave. Idle models go first, and of these the shortest keep-alive.
+-- When none is idle, the product takes a busy one and waits until its requests end.
+flow make-room
   starter app
-  step make-room
-    -- One at a time, until the new one fits. Idle models go first, and of these the shortest keep-alive.
-    -- When none is idle, the product takes a busy one and waits until its requests end.
-    removes-each loaded-model as old
-      where old.busy = 0
-  step start
-    asks name text-any-case
-    reads model
-    creates loaded-model
-    requires model.name = asked.name
-    ensures loaded-model.weights = model.weights
+  step unload-one
+    removes loaded-model
+    requires loaded-model.busy = 0
   end done
 
 -- The model is in memory already.
 flow chat
   starter app
   step take-the-model
-    -- A keep-alive in the request replaces the one of the loaded model. Without one, the old value stays.
     asks messages text
-    asks keep-alive span optional
-    reads model
+    finds model
     changes loaded-model busy
     requires loaded-model.weights = model.weights
     requires loaded-model.state = ready
@@ -236,22 +318,53 @@ flow chat
     ensures loaded-model.unload-at = now + loaded-model.keep-alive
   end done
 
+-- A keep-alive in the request replaces the one of the loaded model.
+flow chat-with-keep-alive
+  starter app
+  step take-the-model
+    asks messages text
+    asks keep-alive span
+    finds model
+    changes loaded-model busy keep-alive
+    requires loaded-model.weights = model.weights
+    requires loaded-model.state = ready
+    ensures loaded-model.busy = before loaded-model.busy + 1
+    ensures loaded-model.keep-alive = asked.keep-alive
+  step answer
+    changes loaded-model busy unload-at
+    ensures loaded-model.busy = before loaded-model.busy - 1
+    ensures loaded-model.unload-at = now + loaded-model.keep-alive
+  end done
+
 flow stop-model
   starter user
-  step ask
-    asks name text-any-case
-    reads model
-    changes loaded-model keep-alive unload-at
-    requires model.name = asked.name
+  step unload
+    -- By the name of a model with these weights. A model that is still loading does not stop: see questions.md.
+    finds model
+    removes loaded-model
     requires loaded-model.weights = model.weights
+    requires loaded-model.state = ready
+    requires loaded-model.busy = 0
+  end done
+
+-- The model stays until its last answer has ended. Then unload-idle-model takes it.
+flow stop-busy-model
+  starter user
+  step ask
+    finds model
+    changes loaded-model keep-alive unload-at
+    requires loaded-model.weights = model.weights
+    requires loaded-model.busy > 0
     ensures loaded-model.keep-alive = 0 seconds
     ensures loaded-model.unload-at = now
   end done
 
+-- A model that is still loading is not shown.
 flow see-loaded-models
   starter user
   step look
     reads-each loaded-model as l weights context-length unload-at
+      where l.state = ready
   end done
 
 flow unload-idle-model
@@ -270,6 +383,12 @@ statement a-stopped-pull-goes-on-later about pull-model
   given "A pull of a large GGUF model was stopped in the middle, less than one hour ago."
   do "Pull the same name again."
   refuted-when "The parts that were on the disk already are downloaded again."
+  checked-by verifier
+
+statement an-idle-model-leaves-on-time about unload-idle-model
+  given "An idle model with a keep-alive of a few seconds."
+  do "Wait, and ask nothing."
+  refuted-when "The model leaves the memory before this time is over, or it is still there some seconds after it."
   checked-by verifier
 
 statement a-busy-model-ends-its-answer about stop-model

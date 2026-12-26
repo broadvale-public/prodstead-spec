@@ -1,7 +1,8 @@
 # Evidence for Ollama
 
 This file covers the part in `product.package`: the model store, the loaded models, and a chat on this computer.
-One line for each fact: the fact, the place, and the words that stand there. Nobody ran the product.
+One line for each fact: the fact, the place, and the words that stand there. The facts come
+from reading. The last section but one says what a run showed.
 
 ## Ways in
 
@@ -64,6 +65,10 @@ The command line has 18 commands, and a menu when no command is given. 11 comman
 - Create does not change the precision of a GGUF model | [`server/create.go:841`](https://github.com/ollama/ollama/blob/09eb4b80afb0ea8b8cb321362421c0c16d0451f9/server/create.go#L841) | `create-time quantization is only supported for safetensors imports`
 - Copy writes the manifest under a new name | [`server/images.go:943`](https://github.com/ollama/ollama/blob/09eb4b80afb0ea8b8cb321362421c0c16d0451f9/server/images.go#L943) | `return warning, manifest.WriteManifestData(dst, data)`
 - Remove deletes the name first, and then the layers that no other name uses | [`manifest/manifest.go:270-274`](https://github.com/ollama/ollama/blob/09eb4b80afb0ea8b8cb321362421c0c16d0451f9/manifest/manifest.go#L270-L274) | `return RemoveUnreferencedBlobs(candidates...)`
+- Create over a name that is there removes the old layers that nobody uses | [`server/create.go:325`](https://github.com/ollama/ollama/blob/09eb4b80afb0ea8b8cb321362421c0c16d0451f9/server/create.go#L325) | `manifest.RemoveUnreferencedBlobs(oldManifestDigests...)`
+- Create uses a layer again and gives it a new time | [`manifest/layer.go:163`](https://github.com/ollama/ollama/blob/09eb4b80afb0ea8b8cb321362421c0c16d0451f9/manifest/layer.go#L163) | `return os.Chtimes(path, now, now)`
+- Create from a model that is not on the disk pulls it first | [`server/model.go:32`](https://github.com/ollama/ollama/blob/09eb4b80afb0ea8b8cb321362421c0c16d0451f9/server/model.go#L32) | `PullModel(ctx, name.String(), "", &registryOptions{}, fn)`
+- `ollama rm` first unloads the model | [`cmd/cmd.go:1344`](https://github.com/ollama/ollama/blob/09eb4b80afb0ea8b8cb321362421c0c16d0451f9/cmd/cmd.go#L1344) | `if err := loadOrUnloadModel(cmd, &runOptions{`
 - Clean-up leaves files younger than one hour | [`server/images.go:42`](https://github.com/ollama/ollama/blob/09eb4b80afb0ea8b8cb321362421c0c16d0451f9/server/images.go#L42) | `layerPruneGracePeriod = time.Hour`
 - Chat answers with "not found" for a name that is not there | [`server/routes.go:3167`](https://github.com/ollama/ollama/blob/09eb4b80afb0ea8b8cb321362421c0c16d0451f9/server/routes.go#L3167) | `fmt.Sprintf("model '%s' not found", req.Model)`
 - A usable loaded model is taken at once | [`server/sched.go:253-254`](https://github.com/ollama/ollama/blob/09eb4b80afb0ea8b8cb321362421c0c16d0451f9/server/sched.go#L253-L254) | `req.useLoadedRunner(runner, s.finishedReqCh)`
@@ -76,6 +81,9 @@ The command line has 18 commands, and a menu when no command is given. 11 comman
 - The keep-alive of a request replaces the one of the loaded model | [`server/sched.go:552`](https://github.com/ollama/ollama/blob/09eb4b80afb0ea8b8cb321362421c0c16d0451f9/server/sched.go#L552) | `runner.sessionDuration = pending.sessionDuration.Duration`
 - Stop is an empty request with keep-alive zero | [`cmd/cmd.go:692`](https://github.com/ollama/ollama/blob/09eb4b80afb0ea8b8cb321362421c0c16d0451f9/cmd/cmd.go#L692) | `KeepAlive: &api.Duration{Duration: 0},`
 - The server sees that request as "unload" | [`server/routes.go:489`](https://github.com/ollama/ollama/blob/09eb4b80afb0ea8b8cb321362421c0c16d0451f9/server/routes.go#L489) | `DoneReason: "unload",`
+- Stop sets the keep-alive to zero, and unloads at once only when nobody uses the model | [`server/sched.go:1828-1829`](https://github.com/ollama/ollama/blob/09eb4b80afb0ea8b8cb321362421c0c16d0451f9/server/sched.go#L1828-L1829) | `runner.sessionDuration = 0`
+- A model is in the list of loaded models only after its loading | [`server/sched.go:802`](https://github.com/ollama/ollama/blob/09eb4b80afb0ea8b8cb321362421c0c16d0451f9/server/sched.go#L802) | `s.loaded[runner.modelKey] = runner`
+- When the server stops, all models leave the memory | [`server/routes.go:2613`](https://github.com/ollama/ollama/blob/09eb4b80afb0ea8b8cb321362421c0c16d0451f9/server/routes.go#L2613) | `sched.unloadAllRunners()`
 - A busy model is unloaded only after its last request | [`server/sched.go:478`](https://github.com/ollama/ollama/blob/09eb4b80afb0ea8b8cb321362421c0c16d0451f9/server/sched.go#L478) | `if runner.refCount > 0 {`
 - The client sends all messages each time | [`cmd/cmd.go:2121`](https://github.com/ollama/ollama/blob/09eb4b80afb0ea8b8cb321362421c0c16d0451f9/cmd/cmd.go#L2121) | `Messages: opts.Messages,`
 - Old messages are left out when the context is full, and system messages stay | [`server/routes.go:3724`](https://github.com/ollama/ollama/blob/09eb4b80afb0ea8b8cb321362421c0c16d0451f9/server/routes.go#L3724) | `return append(slices.Clone(system), req.Messages[currMsgIdx:]...), nil`
@@ -100,12 +108,37 @@ The command line has 18 commands, and a menu when no command is given. 11 comman
 ## Nearly exact
 
 - `in-use` is not stored. The server reads all manifests to know it | [`manifest/manifest.go:609`](https://github.com/ollama/ollama/blob/09eb4b80afb0ea8b8cb321362421c0c16d0451f9/manifest/manifest.go#L609) | `inUse, err := retainedBlobDigestsLocked()`
-- Create and copy replace a name that exists; the package shows only a new name | [`server/create.go:166`](https://github.com/ollama/ollama/blob/09eb4b80afb0ea8b8cb321362421c0c16d0451f9/server/create.go#L166) | `oldManifestDigests, _ := manifest.ReferencedBlobDigestsForName(name)`
-- `make-room-and-load`: models leave one by one until the new one fits | [`server/sched.go:389`](https://github.com/ollama/ollama/blob/09eb4b80afb0ea8b8cb321362421c0c16d0451f9/server/sched.go#L389) | `runnerToExpire = s.findRunnerToUnload()`
+- `only-user` is not stored either. It is the name that alone uses a layer. The package needs it to say which layers go away with a name | [`manifest/manifest.go:274`](https://github.com/ollama/ollama/blob/09eb4b80afb0ea8b8cb321362421c0c16d0451f9/manifest/manifest.go#L274) | `return RemoveUnreferencedBlobs(candidates...)`
+- `pull-model-again` and `create-model-again`: an old layer that the new version has too stays. The package cannot say "the layers of the old version that the new one does not have". So the package is wrong for that layer, for example after a new create with the same system message: it says that the layer goes away | [`server/create.go:166`](https://github.com/ollama/ollama/blob/09eb4b80afb0ea8b8cb321362421c0c16d0451f9/server/create.go#L166) | `oldManifestDigests, _ := manifest.ReferencedBlobDigestsForName(name)`
+- `remove-model` shows the command `ollama rm`. A call to the API removes the name and leaves the loaded model in memory | [`server/routes.go:1737`](https://github.com/ollama/ollama/blob/09eb4b80afb0ea8b8cb321362421c0c16d0451f9/server/routes.go#L1737) | `DeleteHandler`
+- `make-room` is one model that leaves. The product does it again until the new model fits. The package does not say which idle model it takes | [`server/sched.go:389`](https://github.com/ollama/ollama/blob/09eb4b80afb0ea8b8cb321362421c0c16d0451f9/server/sched.go#L389) | `runnerToExpire = s.findRunnerToUnload()`
 - When no model is idle, the product waits for a busy one | [`server/sched.go:1779`](https://github.com/ollama/ollama/blob/09eb4b80afb0ea8b8cb321362421c0c16d0451f9/server/sched.go#L1779) | `return runnerList[0]`
 - `load-model` and `chat` are one request; the request that loads also gets its answer | [`server/sched.go:819`](https://github.com/ollama/ollama/blob/09eb4b80afb0ea8b8cb321362421c0c16d0451f9/server/sched.go#L819) | `runner.refCount++`
-- `unload-at` is set when the last request ends, not at each end | [`server/sched.go:446`](https://github.com/ollama/ollama/blob/09eb4b80afb0ea8b8cb321362421c0c16d0451f9/server/sched.go#L446) | `if runner.refCount <= 0 {`
+- When a name got a new version, and the old version is still in memory, `ollama rm` and `ollama stop` unload the old one, because the scheduler then looks for the name. The package only says that the model with the same weights goes | [`server/sched.go:1811-1816`](https://github.com/ollama/ollama/blob/09eb4b80afb0ea8b8cb321362421c0c16d0451f9/server/sched.go#L1811-L1816) | `} else if model != nil && model.Name != "" {`
+- `unload-at` is set when the last request ends. The package sets it at each end, because it cannot say "only at the last one" | [`server/sched.go:446`](https://github.com/ollama/ollama/blob/09eb4b80afb0ea8b8cb321362421c0c16d0451f9/server/sched.go#L446) | `if runner.refCount <= 0 {`
 - A loaded model is also replaced when its options change | [`server/sched.go:1505`](https://github.com/ollama/ollama/blob/09eb4b80afb0ea8b8cb321362421c0c16d0451f9/server/sched.go#L1505) | `return "runner options changed"`
+
+## Compared with the running product
+
+A program made three runs of 2,000 random steps in a closed network, against the real Ollama server and the real command
+`ollama`. In the run that we counted, 850 steps could be asked. The others did not fit the state of the store, such as "stop" when no
+model was loaded. After each step the program compared the change of the store, or the answer, with the package.
+
+It found no change and no answer that the package does not allow, and no fault in the five statements. Two cases that the package
+cannot say were left out of these runs: a new create with the same system message, and a second request to a model that is busy.
+A later run with other random choices found a third one: `ollama rm` for a name whose old version is still in memory. It is under
+"Nearly exact" too. Without these three, four more runs of 1,000 steps found nothing. The runs also corrected the package, which had 15 flows from
+reading alone and has 21 now.
+
+**Compared:** the names, manifests and layers on the disk, all flows of the store, and how the scheduler loads, keeps, stops
+and unloads models. A program of ours stood in the place of llama-server and of the registry, and the model files had no
+real weights.
+
+**Not compared, because it needs a real model or a GPU:** the text of an answer, the size of a model in memory, making room
+because the memory is full (we tried only the limit on the number of models), the shortening of a long chat, the MLX runner and
+safetensors models.
+
+**Not compared for other reasons:** embeddings, the OpenAI and Anthropic forms, several GPUs, and Windows and macOS.
 
 ## Left out
 

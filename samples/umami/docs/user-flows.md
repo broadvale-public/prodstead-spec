@@ -40,18 +40,29 @@ Places: [`src/lib/constants.ts:212-243`](https://github.com/umami-software/umami
 | Flow | Who | Where it starts | What is different after it |
 | --- | --- | --- | --- |
 | `add-website` | member | Websites, "Add website" | There is a website, and its tracking code can be copied |
+| `add-website-for-a-team` | member | Websites of the team | The team has a new website |
+| `change-website` | member | Settings of the website | It has another name or domain |
 | `start-team` | member | Teams | There is a team. The maker is its owner |
 | `join-team` | member | Teams, with an access code | The person is a member of the team |
+| `see-team`, `see-access-code` | member | Teams | Nothing. Only an owner or a manager sees the code |
 | `move-website-to-team` | member | Settings of the website | The team has the website |
+| `take-website-out-of-team` | member | Settings of the website | The owner of the team has the website |
 | `record-first-event` | tracked-page | A page opens | A new visitor and an event are counted |
 | `record-next-event` | tracked-page | A next page or an event | One more event for the same visitor |
+| `record-event-with-an-id` | tracked-page | An event that carries a visitor id | One more event, and the session is linked to the id |
 | `identify-visitor` | tracked-page | The website calls `identify` | The visitor has an id and properties |
+| `identify-new-visitor` | tracked-page | The same, as the first contact or with another id | There is a new visitor with this id |
+| `identify-again`, `describe-visitor` | tracked-page | The same, with the id that is there or with none | The properties are new or changed |
 | `see-overview` | member | Click on a website | Nothing. The numbers are shown |
+| `see-events`, `see-visitor` | member | Events, Sessions | Nothing. The events or one visitor are shown |
+| `delete-visitor` | member | The page of one visitor | The visitor and the events are gone. Not with ClickHouse |
 | `save-report` | member | Goals or Funnels | The definition is saved for all who see the website |
+| `see-saved-reports`, `see-shares` | member | Goals, Funnels, Settings of the website | Nothing. The list is shown |
 | `share-website` | member | Settings of the website | There is an address that shows some sections |
 | `change-share` | member | The list of shares | Other sections are shown at the same address |
 | `stop-sharing` | member | The list of shares | The address shows nothing |
-| `open-shared-page` | guest | The shared address | Nothing. The report is shown |
+| `open-shared-page` | guest | The shared address | Nothing. The overview is shown |
+| `open-shared-events` | guest | The same address, when the events are shared | Nothing. The events are shown |
 | `reset-website` | member | Settings of the website | The website is there, and its numbers begin again |
 | `delete-website` | member | Settings of the website | The website and its reports are gone |
 

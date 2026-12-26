@@ -42,8 +42,8 @@ From [`server/routes.go:2450-2508`](https://github.com/ollama/ollama/blob/09eb4b
 | [docs/user-flows.md](docs/user-flows.md) | Product owners, designers, new people | What happens between `ollama run` and the first answer, as a picture |
 | [docs/hld.md](docs/hld.md) | Architects | What goes on and what is lost when a part fails |
 | [docs/lld.md](docs/lld.md) | Engineers who will change the code | How the scheduler decides which model leaves the memory |
-| [product.package](product.package) | People who build with AI agents | The whole part as 15 exact flows that a program can check |
-| [questions.md](questions.md) | People who work on Ollama | Six points where the code and the documentation, or two parts of the code, disagree |
+| [product.package](product.package) | People who build with AI agents | The whole part as 21 exact flows that a program can check |
+| [questions.md](questions.md) | People who work on Ollama | Nine points where the code and the documentation, or two parts of the code, disagree |
 | [evidence.md](evidence.md) | Everybody who wants to check us | The file, the line and the words behind each fact |
 
 ## What it covers
@@ -52,13 +52,13 @@ From [`server/routes.go:2450-2508`](https://github.com/ollama/ollama/blob/09eb4b
 keeps and unloads models. That is 22 of the 41 routes of the server, and 11 of the 18 commands.
 
 **Not read, or read only in part:** the mathematics inside the models, the desktop app, the agent, `ollama launch`,
-accounts, web search, speech, and the text formats of single models. Nobody ran the product. All of this comes from
-reading the code.
+accounts, web search, speech, and the text formats of single models. The facts come from reading the code. Later, a program
+[compared the package with the running product](verify/README.md), without a real model and without a GPU.
 
 ## About this sample
 
 - **How it was made:** an AI agent used the two skills of [prodstead-spec](../../README.md) on the code. It read the code and
-  did not run it. A script checked that each place in the code exists. Then the agent opened the most important places a
+  did not run it. Later, a program [compared the package with the running product](verify/README.md). A script checked that each place in the code exists. Then the agent opened the most important places a
   second time. There can still be mistakes: when you find one, please open an issue.
 - **Version:** [`09eb4b80afb0`](https://github.com/ollama/ollama/tree/09eb4b80afb0ea8b8cb321362421c0c16d0451f9) of 2026-12-25. The product has changed since then.
 - **No security document:** the skills can write one. We left it out on purpose. It says what to test first and where a check

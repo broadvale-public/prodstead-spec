@@ -217,8 +217,10 @@ you. [verify/README.md](verify/README.md) says how it works.
 
 We tried it on [Memos](samples/memos/verify). Our package was valid, and still wrong in five places. After we corrected it, `verify`
 found nothing in Memos itself, and it found each of ten faults that we planted in copies of Memos.
-We did the same for [Uptime Kuma](samples/uptime-kuma/verify). There it showed three mistakes in our package, and three places where
-Uptime Kuma itself may do something that nobody wants. They are [questions 7 to 9](samples/uptime-kuma/questions.md).
+We did the same for [Uptime Kuma](samples/uptime-kuma/verify), [Umami](samples/umami/verify) and [Ollama](samples/ollama/verify), the
+last one without a real model. Each time our package was valid and wrong in some places, and it is corrected now. The runs also
+showed places where the product itself may do something that nobody wants. They are in the `questions.md` of each sample, with
+"Seen by: a run".
 
 ## Licence
 

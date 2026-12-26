@@ -117,8 +117,17 @@ access member reads team
   when count team-member as m >= 1
     where m.team = team
     where m.member = starter
+access member reads team-member
+  when count team-member as m >= 1
+    where m.team = team-member.team
+    where m.member = starter
 access member creates website
   when website.owner = starter
+access member creates website
+  when count team-member as m >= 1
+    where m.team = website.team
+    where m.member = starter
+    where m.role != view-only
 access member reads website
   when website.owner = starter
 access member reads website
@@ -181,6 +190,12 @@ access member creates saved-report
     where m.team = saved-report.website.team
     where m.member = starter
     where m.role != view-only
+access member reads saved-report
+  when saved-report.website.owner = starter
+access member reads saved-report
+  when count team-member as m >= 1
+    where m.team = saved-report.website.team
+    where m.member = starter
 access member removes saved-report
   when saved-report.website.owner = starter
 access member removes saved-report
@@ -201,7 +216,6 @@ access member reads share
   when count team-member as m >= 1
     where m.team = share.website.team
     where m.member = starter
-    where m.role != view-only
 access member changes share
   when share.website.owner = starter
 access member changes share
@@ -222,6 +236,12 @@ access member reads session
   when count team-member as m >= 1
     where m.team = session.website.team
     where m.member = starter
+access member reads session-property
+  when session-property.session.website.owner = starter
+access member reads session-property
+  when count team-member as m >= 1
+    where m.team = session-property.session.website.team
+    where m.member = starter
 access member reads event
   when event.website.owner = starter
 access member reads event
@@ -235,31 +255,49 @@ access tracked-page creates event
 access tracked-page creates event-property
 access tracked-page creates session-link
 access tracked-page creates session-property
+access tracked-page changes session-property
 access guest reads share
 access guest reads website
   when count share as s >= 1
     where s.website = website
-    where s.show-overview = yes
-access guest reads session
-  when count share as s >= 1
-    where s.website = session.website
-    where s.show-overview = yes
 access guest reads event
   when count share as s >= 1
     where s.website = event.website
-    where s.show-overview = yes
+    where s.show-events = yes
 
--- A website can also be made for a team at once. Then the team has it, and nobody is its own owner.
 flow add-website
   starter member
   step save
     asks name text
-    asks domain text optional
+    asks domain text
     creates website
     ensures website.name = asked.name
     ensures website.domain = asked.domain
     ensures website.owner = starter
     ensures website.team = nothing
+  end done
+
+flow add-website-for-a-team
+  starter member
+  step save
+    asks name text
+    asks domain text
+    finds team
+    creates website
+    ensures website.name = asked.name
+    ensures website.domain = asked.domain
+    ensures website.owner = nothing
+    ensures website.team = team
+  end done
+
+flow change-website
+  starter member
+  step save
+    asks name text
+    asks domain text
+    changes website name domain
+    ensures website.name = asked.name
+    ensures website.domain = asked.domain
   end done
 
 flow start-team
@@ -289,6 +327,26 @@ flow join-team
     ensures team-member.role = helper
   end done
 
+flow see-team
+  starter member
+  step look
+    reads team name
+    reads-each team-member as t
+      where t.team = team
+  end done
+
+-- Only an owner or a manager gets the code that lets others in.
+flow see-access-code
+  starter member
+  step look
+    reads team access-code
+    requires count team-member as m >= 1
+      where m.team = team
+      where m.member = starter
+      where m.role != helper
+      where m.role != view-only
+  end done
+
 flow move-website-to-team
   starter member
   step move
@@ -302,6 +360,19 @@ flow move-website-to-team
       where m.role != view-only
     ensures website.owner = nothing
     ensures website.team = team
+  end done
+
+-- The person who takes it out becomes its owner. It cannot be given to somebody else.
+flow take-website-out-of-team
+  starter member
+  step take
+    changes website owner team
+    requires count team-member as m >= 1
+      where m.team = website.team
+      where m.member = starter
+      where m.role = owner
+    ensures website.owner = starter
+    ensures website.team = nothing
   end done
 
 -- The server knows no session with this code yet. The session and the event are two writes, one after the other.
@@ -323,43 +394,116 @@ flow record-first-event
     ensures event.at = now
   end done
 
+-- The reply holds the code of the session, and no other part of it.
 flow record-next-event
   starter tracked-page
   step send
     asks path text
     asks event-name text optional
-    finds website
-    reads session
+    reads session code
     creates event
     creates-each event-property as p
       ensures p.event = event
-    requires session.website = website
-    ensures event.website = website
+    ensures event.website = session.website
     ensures event.session = session
     ensures event.path = asked.path
     ensures event.name = asked.event-name
     ensures event.at = now
   end done
 
+-- An event can also carry a visitor id. The first one makes the link, and leaves the visitor-id of the session empty.
+flow record-event-with-an-id
+  starter tracked-page
+  step send
+    asks path text
+    asks event-name text optional
+    asks visitor-id text
+    reads session code
+    creates event
+    creates session-link
+    creates-each event-property as p
+      ensures p.event = event
+    ensures event.website = session.website
+    ensures event.session = session
+    ensures event.path = asked.path
+    ensures event.name = asked.event-name
+    ensures event.at = now
+    ensures session-link.website = session.website
+    ensures session-link.session = session
+    ensures session-link.visitor-id = asked.visitor-id
+  end done
+
+-- The session has no link yet. With another id, identify-new-visitor makes another session.
 flow identify-visitor
   starter tracked-page
   step send
     asks visitor-id text
-    finds website
-    -- Only an empty visitor-id is filled. A session that has one keeps it.
     changes session visitor-id
     creates session-link
-    -- A key that the session already has gets the new value.
     creates-each session-property as q
       ensures q.session = session
-    requires session.website = website
+    -- A key that the session already has gets the new value.
+    changes-each session-property as o value
+      where o.session = session
+    ensures session.visitor-id = asked.visitor-id
+    ensures session-link.website = session.website
+    ensures session-link.session = session
+    ensures session-link.visitor-id = asked.visitor-id
+  end done
+
+flow identify-new-visitor
+  starter tracked-page
+  step send
+    asks visitor-id text
+    finds website
+    creates session
+    creates session-link
+    creates-each session-property as q
+      ensures q.session = session
+    ensures session.website = website
     ensures session.visitor-id = asked.visitor-id
     ensures session-link.website = website
     ensures session-link.session = session
     ensures session-link.visitor-id = asked.visitor-id
   end done
 
+-- The session has a link to this id. When an event made the link, this fills the empty visitor-id.
+flow identify-again
+  starter tracked-page
+  step send
+    asks visitor-id text
+    changes session visitor-id
+    creates-each session-property as q
+      ensures q.session = session
+    changes-each session-property as o value
+      where o.session = session
+    requires count session-link as k >= 1
+      where k.session = session
+      where k.visitor-id = asked.visitor-id
+    ensures session.visitor-id = asked.visitor-id
+  end done
+
+-- Properties without an id.
+flow describe-visitor
+  starter tracked-page
+  step send
+    reads session code
+    creates-each session-property as q
+      ensures q.session = session
+    changes-each session-property as o value
+      where o.session = session
+  end done
+
+-- The numbers of the overview are computed from the events in this time.
 flow see-overview
+  starter member
+  step look
+    asks from moment
+    asks until moment
+    reads website
+  end done
+
+flow see-events
   starter member
   step look
     asks from moment
@@ -369,8 +513,29 @@ flow see-overview
       where e.website = website
       where e.at >= asked.from
       where e.at <= asked.until
-    reads-each session as v
-      where v.website = website
+  end done
+
+-- The visitor id on this page is computed from the links of the session.
+flow see-visitor
+  starter member
+  step open
+    reads session code browser system device country website
+    reads-each session-property as q
+      where q.session = session
+  end done
+
+flow delete-visitor
+  starter member
+  step delete
+    removes session
+    removes-each event-property as p
+      where p.event.session = session
+    removes-each event as e
+      where e.session = session
+    removes-each session-property as q
+      where q.session = session
+    removes-each session-link as k
+      where k.session = session
   end done
 
 flow save-report
@@ -384,6 +549,14 @@ flow save-report
     ensures saved-report.creator = starter
     ensures saved-report.name = asked.name
     ensures saved-report.kind = asked.kind
+  end done
+
+flow see-saved-reports
+  starter member
+  step look
+    reads website
+    reads-each saved-report as r
+      where r.website = website
   end done
 
 -- With PostgreSQL the rows are deleted. With ClickHouse they stay, and the reports begin after reset-at.
@@ -438,6 +611,14 @@ flow share-website
     ensures share.show-events = asked.events
   end done
 
+flow see-shares
+  starter member
+  step look
+    reads website
+    reads-each share as s
+      where s.website = website
+  end done
+
 flow change-share
   starter member
   step save
@@ -463,16 +644,28 @@ flow open-shared-page
   starter guest
   step open
     asks slug text
-    reads share
+    reads share show-overview show-events website
     requires share.slug = asked.slug
   step look
+    finds share
     reads website
-    reads-each event as e
-      where e.website = website
-    reads-each session as v
-      where v.website = website
     requires share.website = website
     requires share.show-overview = yes
+  end done
+
+flow open-shared-events
+  starter guest
+  step open
+    asks slug text
+    reads share show-overview show-events website
+    requires share.slug = asked.slug
+  step look
+    finds share
+    finds website
+    reads-each event as e
+      where e.website = website
+    requires share.website = website
+    requires share.show-events = yes
   end done
 
 statement no-cookie about tracked-page

@@ -40,15 +40,22 @@ a limit for each minute, only with a setting of the product, and write that down
    process of the product that lets a timer run out early. It must change no code.
 7. **What cannot be sent.** When the product cannot be asked for a pick, answer `skip`. When one request does the work of two flows, ask
    for the one whose conditions are true, and skip the other.
-8. **Statements.** Write one check for each statement that a program can try. For the others, `refuted` is `null`.
+8. **Programs outside.** When the product calls another program or service, play it: a small program that gives the same kind of
+   answers. Then write down what this cannot show.
+9. **When the product chooses.** Sometimes the product, and not the asker, picks the instance, or decides which flow a request is. Ask
+   only when there is one choice, or put the request under `others`, where any step of this party may explain it.
+10. **Pairs that seldom meet.** A code must meet its team, and an address its share. Give a few fixed `values`, and keep few instances
+    of each thing.
+11. **Statements.** Write one check for each statement that a program can try. For the others, `refuted` is `null`.
 
 Keep the adapter small, and use only what comes with the language when you can.
 
 ## Step 3. Run it
 
-Start with 200 requests and correct the adapter. Then run 2000 or more, with three seeds. Look at three things:
+Start with 200 requests and correct the adapter. Then run 2000 or more, with three seeds that you did not use while you corrected things. Look at four things:
 
 - **Is each step covered?** One under NOT CHECKED means that the build always refused it, or that the adapter asks wrongly.
+- **How many requests were skipped?** When it is a large part, make the adapter choose better values, or make more requests.
 - **Do the notes make sense?** "The package allows it, and the build refused" many times is often a mistake in the adapter, or a
   condition that the package misses.
 - **Is the adapter honest?** A step that never fails may be one that you do not really ask for.

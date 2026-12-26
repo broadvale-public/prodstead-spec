@@ -1,6 +1,6 @@
 # Evidence
 
-164 files with routes under `src/app` hold 217 ways in. 17 of them are behind the 15 flows of `product.package`.
+164 files with routes under `src/app` hold 217 ways in. 24 of them are behind the 30 flows of `product.package`.
 
 ## Ways in
 
@@ -15,6 +15,12 @@
 - A person joins a team here | [`src/app/api/teams/join/route.ts:37`](https://github.com/umami-software/umami/blob/71b7be542490e6b7b342e4cf6873af592fbc1833/src/app/api/teams/join/route.ts#L37) | `const user = await createTeamUser(auth.user.id, team.id, ROLES.teamMember);`
 - A team is created here | [`src/app/api/teams/route.ts:69`](https://github.com/umami-software/umami/blob/71b7be542490e6b7b342e4cf6873af592fbc1833/src/app/api/teams/route.ts#L69) | `const team = await createTeam(`
 - A share of a website is created here | [`src/app/api/websites/[websiteId]/shares/route.ts:67`](https://github.com/umami-software/umami/blob/71b7be542490e6b7b342e4cf6873af592fbc1833/src/app/api/websites/%5BwebsiteId%5D/shares/route.ts#L67) | `const share = await createShare({`
+- A website for a team is made at the same address as an own one | [`src/app/api/websites/route.ts:56`](https://github.com/umami-software/umami/blob/71b7be542490e6b7b342e4cf6873af592fbc1833/src/app/api/websites/route.ts#L56) | `? await canCreateTeamWebsite(auth, teamId)`
+- The name and the domain of a website are changed here | [`src/app/api/websites/[websiteId]/route.ts:72`](https://github.com/umami-software/umami/blob/71b7be542490e6b7b342e4cf6873af592fbc1833/src/app/api/websites/%5BwebsiteId%5D/route.ts#L72) | `const website = await updateWebsite(websiteId, {`
+- One visitor is deleted here, only without ClickHouse | [`src/app/api/websites/[websiteId]/sessions/[sessionId]/route.ts:80`](https://github.com/umami-software/umami/blob/71b7be542490e6b7b342e4cf6873af592fbc1833/src/app/api/websites/%5BwebsiteId%5D/sessions/%5BsessionId%5D/route.ts#L80) | `const deletedSession = await deleteSession(websiteId, sessionId);`
+- The shares of a website are listed here | [`src/app/api/websites/[websiteId]/shares/route.ts:29`](https://github.com/umami-software/umami/blob/71b7be542490e6b7b342e4cf6873af592fbc1833/src/app/api/websites/%5BwebsiteId%5D/shares/route.ts#L29) | `if (!(await canViewAuthenticatedWebsite(auth, websiteId))) {`
+- The saved goals are listed here, and the funnels in the same way | [`src/app/api/websites/[websiteId]/goals/route.ts:17`](https://github.com/umami-software/umami/blob/71b7be542490e6b7b342e4cf6873af592fbc1833/src/app/api/websites/%5BwebsiteId%5D/goals/route.ts#L17) | `await getReports({ where: { websiteId, type: 'goal', website: { deletedAt: null } } }, query),`
+- One team and its members are read here | [`src/app/api/teams/[teamId]/route.ts:20`](https://github.com/umami-software/umami/blob/71b7be542490e6b7b342e4cf6873af592fbc1833/src/app/api/teams/%5BteamId%5D/route.ts#L20) | `const team = await getTeam(teamId, { includeMembers: true });`
 - A share is changed here | [`src/app/api/share/id/[shareId]/route.ts:57`](https://github.com/umami-software/umami/blob/71b7be542490e6b7b342e4cf6873af592fbc1833/src/app/api/share/id/%5BshareId%5D/route.ts#L57) | `const result = await updateShare(shareId, {`
 - A share is deleted here | [`src/app/api/share/id/[shareId]/route.ts:95`](https://github.com/umami-software/umami/blob/71b7be542490e6b7b342e4cf6873af592fbc1833/src/app/api/share/id/%5BshareId%5D/route.ts#L95) | `await deleteShare(shareId);`
 - A shared page is opened here | [`src/app/api/share/[slug]/route.ts:122`](https://github.com/umami-software/umami/blob/71b7be542490e6b7b342e4cf6873af592fbc1833/src/app/api/share/%5Bslug%5D/route.ts#L122) | `const share = await getShareByCode(slug);`
@@ -44,12 +50,16 @@
 - A team member changes a website when the role has that permission | [`src/permissions/website.ts:181`](https://github.com/umami-software/umami/blob/71b7be542490e6b7b342e4cf6873af592fbc1833/src/permissions/website.ts#L181) | `hasPermission(teamUser.role, PERMISSIONS.websiteUpdate)`
 - The view-only role of an account is stronger than a team role | [`src/permissions/website.ts:160`](https://github.com/umami-software/umami/blob/71b7be542490e6b7b342e4cf6873af592fbc1833/src/permissions/website.ts#L160) | `// A team role or ownership never overrides a globally view-only user.`
 - Only a manager or the owner of the team moves an own website into it | [`src/permissions/website.ts:285`](https://github.com/umami-software/umami/blob/71b7be542490e6b7b342e4cf6873af592fbc1833/src/permissions/website.ts#L285) | `hasPermission(teamUser.role, PERMISSIONS.websiteTransferToTeam)`
+- Only the owner of the team takes a website out of it | [`src/permissions/website.ts:251`](https://github.com/umami-software/umami/blob/71b7be542490e6b7b342e4cf6873af592fbc1833/src/permissions/website.ts#L251) | `hasPermission(teamUser.role, PERMISSIONS.websiteTransferToUser)`
+- The access code is taken out of the reply for a role that cannot change the team | [`src/app/api/teams/[teamId]/route.ts:29`](https://github.com/umami-software/umami/blob/71b7be542490e6b7b342e4cf6873af592fbc1833/src/app/api/teams/%5BteamId%5D/route.ts#L29) | `const { accessCode: _accessCode, ...rest } = team;`
+- The single events of a shared page need the section for events | [`src/app/api/websites/[websiteId]/events/route.ts:25`](https://github.com/umami-software/umami/blob/71b7be542490e6b7b342e4cf6873af592fbc1833/src/app/api/websites/%5BwebsiteId%5D/events/route.ts#L25) | `if (!(await canViewWebsiteSectionRows(auth, websiteId, 'events'))) {`
 - A shared page shows only the sections of the share | [`src/permissions/share.ts:81`](https://github.com/umami-software/umami/blob/71b7be542490e6b7b342e4cf6873af592fbc1833/src/permissions/share.ts#L81) | `shareToken.parameters?.[key] === true &&`
 - The share is read again on each request, so a deleted share stops at once | [`src/lib/auth.ts:305`](https://github.com/umami-software/umami/blob/71b7be542490e6b7b342e4cf6873af592fbc1833/src/lib/auth.ts#L305) | `const share = await getShare(token.shareId);`
 
 ## Flows
 
 - add-website: a website without a team belongs to its maker | [`src/app/api/websites/route.ts:77`](https://github.com/umami-software/umami/blob/71b7be542490e6b7b342e4cf6873af592fbc1833/src/app/api/websites/route.ts#L77) | `data.userId = auth.user.id;`
+- add-website, change-website: the domain must be there when a website is made | [`src/app/api/websites/request-schema.ts:31`](https://github.com/umami-software/umami/blob/71b7be542490e6b7b342e4cf6873af592fbc1833/src/app/api/websites/request-schema.ts#L31) | `domain: z.string().trim().regex(DOMAIN_REGEX).max(500),`
 - start-team: the maker becomes the owner, in the same transaction | [`src/queries/prisma/team.ts:160`](https://github.com/umami-software/umami/blob/71b7be542490e6b7b342e4cf6873af592fbc1833/src/queries/prisma/team.ts#L160) | `role: ROLES.teamOwner,`
 - start-team: the code is `team_` and 16 random characters | [`src/app/api/teams/route.ts:73`](https://github.com/umami-software/umami/blob/71b7be542490e6b7b342e4cf6873af592fbc1833/src/app/api/teams/route.ts#L73) | `accessCode:`
 - join-team: the new member gets the role team-member | [`src/app/api/teams/join/route.ts:37`](https://github.com/umami-software/umami/blob/71b7be542490e6b7b342e4cf6873af592fbc1833/src/app/api/teams/join/route.ts#L37) | `const user = await createTeamUser(auth.user.id, team.id, ROLES.teamMember);`
@@ -65,6 +75,10 @@
 - record: the event is one write, its properties are the next | [`src/queries/sql/events/saveEvent.ts:141`](https://github.com/umami-software/umami/blob/71b7be542490e6b7b342e4cf6873af592fbc1833/src/queries/sql/events/saveEvent.ts#L141) | `await prisma.client.websiteEvent.create({ data: row });`
 - record: the answer holds the token for the next event | [`src/app/api/send/route.ts:325`](https://github.com/umami-software/umami/blob/71b7be542490e6b7b342e4cf6873af592fbc1833/src/app/api/send/route.ts#L325) | `return json({ cache: token, sessionId, visitId });`
 - identify-visitor: only an empty visitor id is filled | [`src/queries/sql/sessions/updateSession.ts:31`](https://github.com/umami-software/umami/blob/71b7be542490e6b7b342e4cf6873af592fbc1833/src/queries/sql/sessions/updateSession.ts#L31) | `and coalesce(distinct_id, '') = ''`
+- identify-new-visitor, record-event-with-an-id: a request with an id asks for the session that has no other id yet | [`src/app/api/send/route.ts:119`](https://github.com/umami-software/umami/blob/71b7be542490e6b7b342e4cf6873af592fbc1833/src/app/api/send/route.ts#L119) | `claimSession: tryClaimAnonymousSession,`
+- record-event-with-an-id: the event makes the link, and does not fill the visitor id of the session | [`src/queries/sql/sessions/tryClaimAnonymousSession.ts:82`](https://github.com/umami-software/umami/blob/71b7be542490e6b7b342e4cf6873af592fbc1833/src/queries/sql/sessions/tryClaimAnonymousSession.ts#L82) | `insert into session_link (website_id, session_id, distinct_id, created_at)`
+- identify-again, describe-visitor: a property that is there gets the new value | [`src/queries/sql/sessions/saveSessionData.ts:94`](https://github.com/umami-software/umami/blob/71b7be542490e6b7b342e4cf6873af592fbc1833/src/queries/sql/sessions/saveSessionData.ts#L94) | `string_value = excluded.string_value,`
+- see-visitor: the shown id comes from the links, when there is exactly one | [`src/app/api/websites/[websiteId]/sessions/[sessionId]/route.ts:41`](https://github.com/umami-software/umami/blob/71b7be542490e6b7b342e4cf6873af592fbc1833/src/app/api/websites/%5BwebsiteId%5D/sessions/%5BsessionId%5D/route.ts#L41) | `data.distinctId = distinctId;`
 - identify-visitor: on PostgreSQL a lock lets one identity claim a session | [`src/queries/sql/sessions/tryClaimAnonymousSession.ts:40`](https://github.com/umami-software/umami/blob/71b7be542490e6b7b342e4cf6873af592fbc1833/src/queries/sql/sessions/tryClaimAnonymousSession.ts#L40) | `select pg_advisory_xact_lock(('x'`
 - see-overview: visitors are different sessions | [`src/queries/sql/getWebsiteStats.ts:43`](https://github.com/umami-software/umami/blob/71b7be542490e6b7b342e4cf6873af592fbc1833/src/queries/sql/getWebsiteStats.ts#L43) | `count(distinct t.session_id) as "visitors",`
 - see-overview: a bounce is one page view and no custom event | [`src/queries/sql/getWebsiteStats.ts:45`](https://github.com/umami-software/umami/blob/71b7be542490e6b7b342e4cf6873af592fbc1833/src/queries/sql/getWebsiteStats.ts#L45) | `${excludeBounce ? '0' : 'coalesce(sum(case when t.c = 1 and t.has_custom_event = 0 then 1 else`
@@ -98,12 +112,34 @@
 - reset-website: this code removes nothing from ClickHouse | [`src/queries/prisma/website.ts:269`](https://github.com/umami-software/umami/blob/71b7be542490e6b7b342e4cf6873af592fbc1833/src/queries/prisma/website.ts#L269) | `await deleteWebsiteDependentData(tx, websiteId);`
 - delete-website: in the cloud service the website row stays, with a time of deletion | [`src/queries/prisma/website.ts:316`](https://github.com/umami-software/umami/blob/71b7be542490e6b7b342e4cf6873af592fbc1833/src/queries/prisma/website.ts#L316) | `const website = cloudMode`
 - record: the kind of an event follows from its name. The flow does not say so | [`src/app/api/send/route.ts:205`](https://github.com/umami-software/umami/blob/71b7be542490e6b7b342e4cf6873af592fbc1833/src/app/api/send/route.ts#L205) | `: EVENT_TYPE.pageView;`
-- identify-visitor: the package creates each property, the code also replaces one | [`src/queries/sql/sessions/saveSessionData.ts:91`](https://github.com/umami-software/umami/blob/71b7be542490e6b7b342e4cf6873af592fbc1833/src/queries/sql/sessions/saveSessionData.ts#L91) | `on conflict (session_id, data_key)`
+- identify-new-visitor: identify can also come first without an id. Then there is a session and no link. No flow says it | [`src/app/api/send/route.ts:282`](https://github.com/umami-software/umami/blob/71b7be542490e6b7b342e4cf6873af592fbc1833/src/app/api/send/route.ts#L282) | `if (data) {`
+- add-website: spaces around the name and the domain are cut off, and `ensures` says "as asked" | [`src/app/api/websites/request-schema.ts:30`](https://github.com/umami-software/umami/blob/71b7be542490e6b7b342e4cf6873af592fbc1833/src/app/api/websites/request-schema.ts#L30) | `name: z.string().trim().min(1).max(100),`
+- record: the path is stored without the part after `?`, and `%20` becomes a space | [`src/app/api/send/route.ts:217`](https://github.com/umami-software/umami/blob/71b7be542490e6b7b342e4cf6873af592fbc1833/src/app/api/send/route.ts#L217) | `urlPath: safeDecodeURI(urlPath),`
+- record: a path is cut at 500 characters, and the name of an event at 50 | [`src/queries/sql/events/saveEvent.ts:131`](https://github.com/umami-software/umami/blob/71b7be542490e6b7b342e4cf6873af592fbc1833/src/queries/sql/events/saveEvent.ts#L131) | `eventName: truncateString(eventName, FIELD_LENGTH.eventName) ?? null,`
+- see-visitor: a visitor without an event is not found | [`src/queries/sql/sessions/getWebsiteSession.ts:65`](https://github.com/umami-software/umami/blob/71b7be542490e6b7b342e4cf6873af592fbc1833/src/queries/sql/sessions/getWebsiteSession.ts#L65) | `join website_event on website_event.session_id = session.session_id`
+- record-next-event: a page with an old token can store an event for a session or a website that is gone. See question 6 | [`src/app/api/send/route.ts:125`](https://github.com/umami-software/umami/blob/71b7be542490e6b7b342e4cf6873af592fbc1833/src/app/api/send/route.ts#L125) | `if ((!clickhouse.enabled && !cache?.sessionId) || shouldEnsureSession) {`
 - identify-visitor: a visitor id that is there is kept | [`src/queries/sql/sessions/updateSession.ts:31`](https://github.com/umami-software/umami/blob/71b7be542490e6b7b342e4cf6873af592fbc1833/src/queries/sql/sessions/updateSession.ts#L31) | `and coalesce(distinct_id, '') = ''`
 - share: the package has 2 of the 14 sections | [`src/permissions/share.ts:5`](https://github.com/umami-software/umami/blob/71b7be542490e6b7b342e4cf6873af592fbc1833/src/permissions/share.ts#L5) | `export type ShareSection =`
 - open-shared-page: a share without any section shows all of them | [`src/permissions/share.ts:70`](https://github.com/umami-software/umami/blob/71b7be542490e6b7b342e4cf6873af592fbc1833/src/permissions/share.ts#L70) | `if (!hasSectionParameters) {`
 - member: an administrator and the view-only account are only in comments | [`src/lib/constants.ts:213`](https://github.com/umami-software/umami/blob/71b7be542490e6b7b342e4cf6873af592fbc1833/src/lib/constants.ts#L213) | `[ROLES.admin]: [PERMISSIONS.all],`
-- add-website: the flow for a team is the same, with the team in place of the owner | [`src/app/api/websites/route.ts:76`](https://github.com/umami-software/umami/blob/71b7be542490e6b7b342e4cf6873af592fbc1833/src/app/api/websites/route.ts#L76) | `if (!teamId) {`
+
+## Compared with the running product
+
+A program made 7,500 random requests to the API of Umami with PostgreSQL, as three members, as pages that are measured and as
+guests, in a closed network. After each one it compared the change of the data, or the answer, with the package.
+
+At first it found many differences. All but one were faults of the package, and it is corrected in five places. First,
+flows were missing: a website can be made for a team, changed, and taken out of a team, a visitor can be shown and deleted,
+the first contact can be an identify, an identify can come again, an event can carry a visitor id, and members read their teams,
+shares and saved reports. Second, a team member who may only look also sees the shares, and the package said no. Third, the
+domain of a new website is needed, and the package said optional. Fourth, the overview is computed from the events only, and
+the package said that it gives each session. Fifth, a shared page with only the overview gives numbers, and not the single events.
+
+Now it finds nothing that the package does not allow, when no page sends an old token. With old tokens there is one difference,
+and it is a question for the product: number 6. It found no fault in five of the six statements. The sixth, `no-cookie`, needs a browser.
+
+Not compared: ClickHouse, Redis and Kafka, the tracker script and the screens, administrators, accounts that may only look, two requests at the same moment,
+the edges of a time range, and the numbers of the overview except in the statement `bounce`.
 
 ## Left out
 
@@ -116,4 +152,6 @@ The number is the number of ways in.
 - The old report addresses that are kept for older clients 16, the server for AI assistants 4 with its OPTIONS
 - Reports that are described in the documents but have no flow: goals, funnels, journeys, retention, UTM, attribution, revenue, performance, realtime, events and sessions
 - Adding, changing and removing a member of a team: described in `docs/user-flows.md`, no flow
+- Changing or deleting a team: described in `docs/user-flows.md`, no flow
+- An older way to share: the address of a website takes `shareId`. A text makes a share with this address, and `null` deletes all shares of the website
 - The billing limits of the cloud service, the packages under `packages/`, and the screens except those of the flows

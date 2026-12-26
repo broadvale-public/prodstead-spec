@@ -1,7 +1,7 @@
 # Questions
 
-Five places where two parts of the product, or the code and its documentation, do not say the same. All were found by
-reading. Nobody ran the product, so each one can still turn out to be meant this way.
+Six places where two parts of the product, or the code and its documentation, do not say the same. The first five were
+found by reading, and the last one by a run. Each one can still turn out to be meant this way.
 
 ## 1. Entry and exit pages are counted in two ways
 
@@ -41,4 +41,12 @@ reading. Nobody ran the product, so each one can still turn out to be meant this
 - **Where:** [`README.md:31`](https://github.com/umami-software/umami/blob/71b7be542490e6b7b342e4cf6873af592fbc1833/README.md#L31), [`scripts/check-db.js:8`](https://github.com/umami-software/umami/blob/71b7be542490e6b7b342e4cf6873af592fbc1833/scripts/check-db.js#L8)
 - **Seen by:** reading. Nobody ran it.
 - **Question:** should the check ask for the version in the README?
+- **Answer:**
+
+## 6. After a reset, an open page sends events for a visitor who is gone
+
+- **What happens:** the page keeps a token with the code of its session. A request with a token does not look for the website or the session again. When a member resets the website, or deletes this visitor, the next event of the open page is stored, and its session is not. The overview then counts this visitor, and the list of visitors does not have them. The next full page load makes the session again. When the website is deleted, the event is stored for a website that does not exist, and no later deletion removes it.
+- **Where:** [`src/app/api/send/route.ts:78`](https://github.com/umami-software/umami/blob/71b7be542490e6b7b342e4cf6873af592fbc1833/src/app/api/send/route.ts#L78), [`src/app/api/send/route.ts:125`](https://github.com/umami-software/umami/blob/71b7be542490e6b7b342e4cf6873af592fbc1833/src/app/api/send/route.ts#L125), [`src/queries/sql/sessions/getWebsiteSessions.ts:60`](https://github.com/umami-software/umami/blob/71b7be542490e6b7b342e4cf6873af592fbc1833/src/queries/sql/sessions/getWebsiteSessions.ts#L60)
+- **Seen by:** a run, with PostgreSQL.
+- **Question:** should a request with a token check that the session is still there?
 - **Answer:**

@@ -35,20 +35,24 @@ same chat.
 | --- | --- | --- | --- |
 | pull-model | user, app | `ollama pull`, `POST /api/pull`, or `ollama run` with a new name | The model is on the disk |
 | pull-model-again | user, app | The same, with a name that is there | The name has the newest version |
-| create-model | user, app | `ollama create`, `POST /api/create`, `/save` in a chat | There is a new name with its own settings |
+| create-model, create-from-model | user, app | `ollama create`, `POST /api/create`, `/save` in a chat | There is a new name with its own settings |
+| create-model-again | user, app | The same, with a name that is there | The name has the new settings. Old files that nobody uses are gone |
 | copy-model | user, app | `ollama cp`, `POST /api/copy` | A second name for the same files |
+| copy-over-a-model | user, app | The same, with a second name that is there | The second name shows the new model. Its old files stay until a later start of the server |
 | list-models, show-model | user, app | `ollama ls`, `ollama show`, `GET /api/tags`, `POST /api/show` | Nothing |
 | push-model | user, app | `ollama push`, `POST /api/push` | Others can pull the model |
-| remove-model | user, app | `ollama rm`, `DELETE /api/delete` | The name is gone, and the files that only it used |
+| remove-model | user, app | `ollama rm`, `DELETE /api/delete` | The name is gone, and the files that only it used. The command also unloads the model |
 | load-model | user, app | The first question, or an empty request | The model is in memory |
-| make-room-and-load | user, app | The same, when the memory is full | An older model left the memory |
-| chat | user, app | `ollama run`, `POST /api/chat` | Nothing is stored. The unload time starts again |
-| stop-model | user, app | `ollama stop`, or an empty request with `keep_alive` 0 | The model leaves the memory |
+| make-room | user, app | The same, when the memory is full | One idle model left the memory. When that is not enough, one more leaves |
+| chat, chat-with-keep-alive | user, app | `ollama run`, `POST /api/chat` | Nothing is stored. The unload time starts again, with the new keep-alive when the client gave one |
+| stop-model, stop-busy-model | user, app | `ollama stop`, or an empty request with `keep_alive` 0 | The model leaves the memory, when it is busy after its last answer |
 | see-loaded-models | user, app | `ollama ps`, `GET /api/ps` | Nothing |
 | unload-idle-model | idle-model | By itself | The memory is free again |
 | start-server | user | `ollama serve` | The server answers. Files that no name uses are gone, when they are older than one hour |
+| stop-server | user | Ctrl+C, or a stop of the service | No model is in memory. Open answers are cut off |
 
-*In the code: [`server/routes.go:2460-2508`](https://github.com/ollama/ollama/blob/09eb4b80afb0ea8b8cb321362421c0c16d0451f9/server/routes.go#L2460-L2508), [`cmd/cmd.go:2873-2892`](https://github.com/ollama/ollama/blob/09eb4b80afb0ea8b8cb321362421c0c16d0451f9/cmd/cmd.go#L2873-L2892), [`server/routes.go:2553`](https://github.com/ollama/ollama/blob/09eb4b80afb0ea8b8cb321362421c0c16d0451f9/server/routes.go#L2553).*
+*In the code: [`server/routes.go:2460-2508`](https://github.com/ollama/ollama/blob/09eb4b80afb0ea8b8cb321362421c0c16d0451f9/server/routes.go#L2460-L2508), [`cmd/cmd.go:2873-2892`](https://github.com/ollama/ollama/blob/09eb4b80afb0ea8b8cb321362421c0c16d0451f9/cmd/cmd.go#L2873-L2892), [`server/routes.go:2553`](https://github.com/ollama/ollama/blob/09eb4b80afb0ea8b8cb321362421c0c16d0451f9/server/routes.go#L2553),
+[`server/routes.go:2606-2615`](https://github.com/ollama/ollama/blob/09eb4b80afb0ea8b8cb321362421c0c16d0451f9/server/routes.go#L2606-L2615), [`server/images.go:921-944`](https://github.com/ollama/ollama/blob/09eb4b80afb0ea8b8cb321362421c0c16d0451f9/server/images.go#L921-L944).*
 
 ## 4. The main flows
 
@@ -156,7 +160,7 @@ flowchart TD
 ```
 
 *In the code: [`server/sched.go:446-471`](https://github.com/ollama/ollama/blob/09eb4b80afb0ea8b8cb321362421c0c16d0451f9/server/sched.go#L446-L471), [`server/sched.go:478-487`](https://github.com/ollama/ollama/blob/09eb4b80afb0ea8b8cb321362421c0c16d0451f9/server/sched.go#L478-L487), [`server/sched.go:389-409`](https://github.com/ollama/ollama/blob/09eb4b80afb0ea8b8cb321362421c0c16d0451f9/server/sched.go#L389-L409), [`server/routes.go:481-492`](https://github.com/ollama/ollama/blob/09eb4b80afb0ea8b8cb321362421c0c16d0451f9/server/routes.go#L481-L492).*
-See question 4 about removing a model that is in memory.
+See question 4 about removing a model that is in memory, and question 8 about a stop while the model is loading.
 
 ## 5. The life of things
 

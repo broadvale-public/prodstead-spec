@@ -66,7 +66,7 @@ the build for this step, as this person. It asks also when it should not be allo
 | `done` | `true` when the build said yes |
 | `reply` | What the build said, in a few words |
 | `gave` | For a step that reads: what the reply gave of the stored data, such as `[{"thing": "memo", "id": "m1", "holds": {"content": "hello"}}]`. Take it from the reply, never from the database. |
-| `skip` | `true` when the adapter did not ask. For a pick that would break the test, such as removing a test person. |
+| `skip` | `true` when the adapter did not ask. For a pick that would break the test, such as removing a test person, or one that the build gives no way to ask for. Never because the build would refuse it. The result counts the skips. |
 
 **`{"do": "other", "name": "...", "seed": 5}`** The adapter makes this request with choices of its own, made from the seed. It answers
 like a step, and says also `who` asked and what was `asked`.
@@ -79,6 +79,7 @@ like a step, and says also `who` asked and what was `asked`.
 ## What it does not do yet
 
 - It does not look at the marks of `once`, the minute of a clock, or the first store of a build (M5).
+- It does not look at the `when` lines of a watch, or at the platform of a request.
 - `today` is the day in UTC.
 - Two moments that are less than two seconds apart count as the same.
 - An adapter asks through one platform. The `uses` lines of the other platforms stay NOT CHECKED.

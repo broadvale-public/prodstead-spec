@@ -160,8 +160,9 @@ There are no transactions. The order of the writes does the work.
 - **Two requests for the same model:** a loaded one serves both. llama-server gets as many at a time as
   `numParallel`, and a semaphore holds the rest ([`llm/llama_server.go:1137`](https://github.com/ollama/ollama/blob/09eb4b80afb0ea8b8cb321362421c0c16d0451f9/llm/llama_server.go#L1137), [`llm/llama_server.go:2216`](https://github.com/ollama/ollama/blob/09eb4b80afb0ea8b8cb321362421c0c16d0451f9/llm/llama_server.go#L2216)).
 - **Two requests for different models that are not loaded:** one after the other ([`server/sched.go:295`](https://github.com/ollama/ollama/blob/09eb4b80afb0ea8b8cb321362421c0c16d0451f9/server/sched.go#L295)).
-- **Stop during an answer:** keep-alive becomes 0 at once. The unload is tried again every 10 ms until nobody uses the model
-  ([`server/sched.go:478-487`](https://github.com/ollama/ollama/blob/09eb4b80afb0ea8b8cb321362421c0c16d0451f9/server/sched.go#L478-L487)).
+- **Stop during an answer:** keep-alive becomes 0 at once. The unload comes when the last request ends
+  ([`server/sched.go:1828-1831`](https://github.com/ollama/ollama/blob/09eb4b80afb0ea8b8cb321362421c0c16d0451f9/server/sched.go#L1828-L1831), [`server/sched.go:446-453`](https://github.com/ollama/ollama/blob/09eb4b80afb0ea8b8cb321362421c0c16d0451f9/server/sched.go#L446-L453)). A second check catches a new request that comes in between, and tries
+  again after 10 ms ([`server/sched.go:478-487`](https://github.com/ollama/ollama/blob/09eb4b80afb0ea8b8cb321362421c0c16d0451f9/server/sched.go#L478-L487)).
 - **Two names with the same weights file** share one process, because the key is the file path ([`server/sched.go:145-155`](https://github.com/ollama/ollama/blob/09eb4b80afb0ea8b8cb321362421c0c16d0451f9/server/sched.go#L145-L155)).
 - **Lock order:** never wait for `refMu` while you hold `loadedMu`. The comment says why ([`server/sched.go:1857-1858`](https://github.com/ollama/ollama/blob/09eb4b80afb0ea8b8cb321362421c0c16d0451f9/server/sched.go#L1857-L1858)).
 

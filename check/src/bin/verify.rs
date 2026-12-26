@@ -92,6 +92,9 @@ impl Drop for Adapter {
     }
 }
 
+/// For a fault that no request shows, only the store or a statement. No individual has this id.
+const NOBODY: Option<&str> = Some("");
+
 /// SplitMix64.
 struct Dice(u64);
 
@@ -146,6 +149,8 @@ struct Session<'p> {
     order: BTreeMap<String, Vec<String>>,
     runs: Vec<Run<'p>>,
     counter: usize,
+    /// How many requests the adapter did not make.
+    skipped: u64,
     found: BTreeMap<(String, String, String), Finding>,
     notes: BTreeMap<String, usize>,
     covered: BTreeMap<String, usize>,
@@ -175,6 +180,7 @@ impl<'p> Session<'p> {
             order: BTreeMap::new(),
             runs: Vec::new(),
             counter: 0,
+            skipped: 0,
             found: BTreeMap::new(),
             notes: BTreeMap::new(),
             covered: BTreeMap::new(),
@@ -254,7 +260,7 @@ impl<'p> Session<'p> {
     }
 
     fn refute(&mut self, claim: String, what: String, who: Option<&str>, example: impl FnOnce() -> String) {
-        let by = format!("by {}", self.parties(who).join("/"));
+        let by = if who == NOBODY { "seen in the data".into() } else { format!("by {}", self.parties(who).join("/")) };
         self.cover(claim.clone());
         self.found.entry((claim, what, by)).or_insert_with(|| Finding { times: 0, example: example() }).times += 1;
     }
@@ -458,6 +464,7 @@ impl<'p> Session<'p> {
         let reply = self.adapter.ask(&message)?;
         let to = now();
         if *reply.get("skip") == Json::Bool(true) {
+            self.skipped += 1;
             return Ok(());
         }
         let answer = self.answer(&reply)?;
@@ -475,7 +482,19 @@ impl<'p> Session<'p> {
             if before != after {
                 self.refute(claim_after, "the build refused, and the store changed".into(), who, example);
             } else if faults.is_empty() {
-                self.note(format!("{place}: the package allows it, and the build refused: {}", plain(&answer.reply)));
+                // The access line of a new instance is about what it holds, and a refused request made none.
+                let access = &self.judge.package.access;
+                let open = |e: &&Effect| {
+                    let mut own = access.iter().filter(|a| {
+                        Some(a.party.as_str()) == party && a.action == Action::Creates && a.thing == e.thing
+                    });
+                    party.is_some() && own.all(|a| !a.when.is_empty())
+                };
+                let said = match step.effects.iter().filter(|e| e.action == Action::Creates).find(open) {
+                    Some(e) => format!("the build refused, maybe because of the access line for a new {}", e.thing),
+                    None => "the package allows it, and the build refused".to_string(),
+                };
+                self.note(format!("{place}: {said}: {}", plain(&answer.reply)));
             } else {
                 self.cover(claim_before);
                 for each in step.effects.iter().filter(|e| e.action == Action::Reads) {
@@ -570,6 +589,7 @@ impl<'p> Session<'p> {
         let reply = self.adapter.ask(&message)?;
         let to = now();
         if *reply.get("skip") == Json::Bool(true) {
+            self.skipped += 1;
             return Ok(());
         }
         let answer = self.answer(&reply)?;
@@ -613,8 +633,13 @@ impl<'p> Session<'p> {
         let old = self.judge.store(before, now);
         for (claim, text) in self.judge.store(after, now) {
             if !old.iter().any(|(c, t)| *c == claim && *t == text) {
-                let word = if claim == Claim::Unique { "unique line" } else { "always line" };
-                self.refute(format!("{word} {text}"), "it is not true in the store".into(), None, String::new);
+                let (claim, what) = match claim {
+                    Claim::Unique => (format!("unique line {text}"), "it is not true in the store".to_string()),
+                    Claim::Always => (format!("always line {text}"), "it is not true in the store".to_string()),
+                    // "M2 event.session holds ..."
+                    _ => (format!("thing {}", text[3..].split('.').next().unwrap_or_default()), text),
+                };
+                self.refute(claim, what, NOBODY, String::new);
             }
         }
         for thing in &self.judge.package.things {
@@ -640,7 +665,7 @@ impl<'p> Session<'p> {
             let claim = format!("statement {}", statement.name);
             let why = reply.get("why").text().unwrap_or_default().to_string();
             match reply.get("refuted") {
-                Json::Bool(true) => self.refute(claim, "the adapter saw what refuted-when says".into(), None, || why),
+                Json::Bool(true) => self.refute(claim, "the adapter saw what refuted-when says".into(), NOBODY, || why),
                 Json::Bool(false) => self.cover(claim),
                 _ => {}
             }
@@ -691,7 +716,8 @@ impl<'p> Session<'p> {
                 println!("      first: {}", finding.example);
             }
         }
-        println!("\nNOT REFUTED: {} claims, with {requests} requests", claims.len() - refuted.len() - open.len());
+        let (rest, asked) = (claims.len() - refuted.len() - open.len(), requests - self.skipped);
+        println!("\nNOT REFUTED: {rest} claims, with {asked} requests. The adapter skipped {} more.", self.skipped);
         println!("\nNOT CHECKED: {} claims", open.len());
         open.iter().for_each(|claim| println!("  {claim}"));
         println!(

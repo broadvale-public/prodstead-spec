@@ -40,7 +40,7 @@ From `docs/hld.md`, section 4. Places: [`src/app/api/send/route.ts:207`](https:/
 | [docs/user-flows.md](docs/user-flows.md) | Product owner, designer, new person in the team | What each number of the overview really means |
 | [docs/hld.md](docs/hld.md) | Architect, head of technology | What is lost when PostgreSQL, ClickHouse or Kafka stops |
 | [docs/lld.md](docs/lld.md) | Engineer who changes the code next week | How a visitor stays the same person after `identify` |
-| [product.package](product.package) | Somebody who wants the product in exact form | 15 flows in a language that a program can check |
+| [product.package](product.package) | Somebody who wants the product in exact form | 30 flows in a language that a program can check |
 | [questions.md](questions.md) | The people who build Umami | Why entry pages can differ between the two databases |
 | [evidence.md](evidence.md) | Somebody who does not believe us | The file, the line and the words behind each fact |
 
@@ -53,12 +53,13 @@ sharing a report page, and PostgreSQL and ClickHouse as two ways to store.
 segments and cohorts, sign-in, administration, billing of the cloud service, the older report API and the server for AI
 assistants.
 
-Everything comes from reading the code. Nobody ran the product.
+The documents come from reading the code. The package was also compared with a running Umami with PostgreSQL, and corrected in five
+places: [verify](verify/README.md).
 
 ## About this sample
 
 - **How it was made:** an AI agent used the two skills of [prodstead-spec](../../README.md) on the code. It read the code and
-  did not run it. A script checked that each place in the code exists. Then the agent opened the most important places a
+  did not run it. Later, a program [compared the package with the running product](verify/README.md). A script checked that each place in the code exists. Then the agent opened the most important places a
   second time. There can still be mistakes: when you find one, please open an issue.
 - **Version:** [`71b7be542490`](https://github.com/umami-software/umami/tree/71b7be542490e6b7b342e4cf6873af592fbc1833) of 2026-12-02. The product has changed since then.
 - **No security document:** the skills can write one. We left it out on purpose. It says what to test first and where a check
