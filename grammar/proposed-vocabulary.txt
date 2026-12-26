@@ -1,4 +1,4 @@
--- prodstead-spec, version 1, draft 3.
+-- prodstead-spec, version 1, draft 5.
 -- Word lists for the proposed parts in proposed.txt. They are NOT part of the language.
 
 

@@ -77,6 +77,7 @@ Reserved words: state, starter, done, product, yes, no.
   { a b }           A block. Each name in the braces stands for whole lines in the block of the line that
                     the braces follow. The lines of a block may be written in any order. One order is
                     kept: the order of the steps of a flow.
+  a                 A name with no sign after it: exactly one a.
   a?                a is optional.
   a*                Any number of a, also none.
   a+                One or more of a.
@@ -103,6 +104,9 @@ A block that may be empty may be left out.
 
 
 4. NAMES THAT POINT AT A PART
+
+In the form of a package, every ref below is a NAME, and nothing more is tested. Rule R3 then tests that
+the NAME points at a part of the right kind. So a package can have the right form and fail R3.
 
   platform-ref, list-ref, thing-ref, flow-ref, statement-ref
                     The NAME of a platform, a list, a thing, a flow or a statement that the package

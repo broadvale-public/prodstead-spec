@@ -1,4 +1,4 @@
--- prodstead-spec, version 1, draft 3.
+-- prodstead-spec, version 1, draft 5.
 -- The productions. Read notation.txt first.
 -- A comment here says where a part belongs. What a part claims about a build is only in meaning.txt.
 
@@ -42,7 +42,7 @@ value-kind ::= simple-kind | "one-of" list-ref
 -- 2. WHAT HAPPENS: who starts a flow, what a flow does, and who may do what.
 
 -- ACTOR. An actor starts flows. That is all that the five actors have in common.
--- A party can also hold access and be the target of a link. A trigger cannot.
+-- A party can also hold access. A known party (rules.txt) can be the target of a link. A trigger cannot.
 
 actor   ::= party | trigger
 party   ::= person | program | agent
@@ -96,7 +96,7 @@ refuted-when ::= "refuted-when" TEXT
 checked-by   ::= "checked-by" checker
 
 
--- CONDITION. One comparison. Several lines of conditions must all be true.
+-- CONDITION. One comparison.
 -- "path" is in notation.txt, part 4.
 
 condition ::= path compare operand

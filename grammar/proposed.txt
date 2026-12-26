@@ -1,4 +1,4 @@
--- prodstead-spec, version 1, draft 3.
+-- prodstead-spec, version 1, draft 5.
 -- Proposed parts. They are NOT part of the language. A package that uses one is not valid.
 -- Each part says what it would add, and what it still needs before it can come in.
 -- A part comes in only with: its productions, its rules as yes-or-no tests, and its meaning.
@@ -17,7 +17,7 @@ P2   A flow that must finish. "When this flow may start, a later store has it do
 
 P3   A failure path. A run that stops at a step for a stated reason, and what the product does then:
      undo the earlier steps, try again, tell the actor. Version 1 has no failed run. A run that does not
-     go on stays at its position (M7).
+     go on stays at its position (meaning.txt, WHAT FOLLOWS).
      Needs: the condition under which a step fails; the step it belongs to; its own ensures lines.
 
 P4   A step where the actor stays and watches a thing, with how fresh it must be.
@@ -108,6 +108,8 @@ P25  A package in more than one file. A TEXT of more than one line.
 
 P26  A line that says which instance a step takes, when "any instance for which the requires lines are
      true" (M9, M10) is not enough.
+     Two instances of one thing in one step. Today a thing stands for one instance in a step, so a link
+     from a thing to itself can only be set to the same instance.
      Needs: its form, and a rule that makes it agree with the binding of the run.
 
 P27  A list of the time zone names that a package may use, with its date.

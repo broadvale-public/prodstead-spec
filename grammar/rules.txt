@@ -1,4 +1,4 @@
--- prodstead-spec, version 1, draft 3.
+-- prodstead-spec, version 1, draft 5.
 -- The rules. Each rule is a test on a package that has the form in notation.txt and grammar.txt. The
 -- answer is yes or no. A program can find the answer from the text alone. A package that fails one rule
 -- is not valid.
@@ -6,8 +6,8 @@
 --
 -- Two terms in this file.
 -- A known party is a person with identity "signed-in", a program, or an agent.
--- A line names a thing when the NAME of the thing stands in an effect, in a path, or alone on the right
--- side of a condition.
+-- A line names a thing when the NAME of the thing stands as the thing-ref of an effect, as the thing-ref
+-- of a path, or alone as the right side of a condition. A member in a changes line names no thing.
 
 
 -- NAMES
@@ -86,17 +86,18 @@ R15  A requires line names only things that an effect of the same step or of an 
 
 R16  After a step removes a thing, no later step and no end line of the flow names it.
 
-R17  The left side of an ensures line is a path of a thing that the same step creates, or a member that
-     a changes line of the same step lists for that thing.
+R17  The left side of an ensures line is a path of a thing that the same step creates, or a path whose
+     member a changes line of the same step lists for that thing.
 
 R18  Each member in a changes line is a field or a link of the thing, or "state" when the thing has
      states. No member stands twice in one line.
 
 R19  An ensures line whose left side is the state of a thing uses "=".
      When the step creates the thing, the state on the right is the start state.
-     When a changes line lists "state": the step has exactly one ensures line and exactly one requires
-     line whose left side is the state of that thing. Both use "=". The thing has a change from the
-     state in the requires line to the state in the ensures line.
+     When a changes line lists "state": the step has exactly one ensures line whose left side is the
+     state of that thing, and exactly one requires line whose left side is the state of that thing. Both
+     use "=". The thing has a change from the state in the requires line to the state in the ensures
+     line.
 
 R20  A step with "once" has exactly one effect that is "changes" or "removes".
 
