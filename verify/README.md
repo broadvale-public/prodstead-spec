@@ -80,5 +80,7 @@ like a step, and says also `who` asked and what was `asked`.
 
 - It does not look at the marks of `once`, the minute of a clock, or the first store of a build (M5).
 - `today` is the day in UTC.
+- Two moments that are less than two seconds apart count as the same.
+- An adapter asks through one platform. The `uses` lines of the other platforms stay NOT CHECKED.
 - It makes one request at a time. Faults that need two at the same moment stay hidden.
 - It does not make a long example shorter.

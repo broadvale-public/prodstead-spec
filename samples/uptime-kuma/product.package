@@ -152,16 +152,24 @@ flow add-a-channel
     creates channel
   end done
 
--- A push monitor gets its first check one interval later, not at once.
 flow add-a-monitor
   starter admin
   step add
     creates monitor
+    ensures monitor.kind != "push"
     ensures monitor.next-check = now
   end monitor.state = active
 
+-- A push monitor waits for its reporter first.
+flow add-a-push-monitor
+  starter admin
+  step add
+    creates monitor
+    ensures monitor.kind = "push"
+    ensures monitor.next-check = now + monitor.interval
+  end monitor.state = active
+
 -- Also sends the messages to the channels of the monitor. See the two statements at the end.
--- A push monitor stores no beat here when its last push was good and came in time.
 flow check-a-monitor
   starter check-due
   step check
@@ -170,6 +178,16 @@ flow check-a-monitor
     requires monitor.state = active
     ensures beat.about = monitor
     ensures beat.at <= now
+    ensures monitor.next-check > now
+  end done
+
+-- The last push was good and came in time, so there is nothing to store.
+flow wait-for-the-next-push
+  starter check-due
+  step wait
+    changes monitor next-check
+    requires monitor.state = active
+    requires monitor.kind = "push"
     ensures monitor.next-check > now
   end done
 
@@ -199,11 +217,22 @@ flow resume-a-monitor
   step resume
     changes monitor state next-check
     requires monitor.state = paused
+    requires monitor.kind != "push"
     ensures monitor.state = active
     ensures monitor.next-check = now
   end monitor.state = active
 
--- The children of a group stay and lose their parent. The admin can also choose to delete them too.
+flow resume-a-push-monitor
+  starter admin
+  step resume
+    changes monitor state next-check
+    requires monitor.state = paused
+    requires monitor.kind = "push"
+    ensures monitor.state = active
+    ensures monitor.next-check = now + monitor.interval
+  end monitor.state = active
+
+-- The children of a group stay and lose their parent.
 flow delete-a-monitor
   starter admin
   step delete
@@ -215,6 +244,24 @@ flow delete-a-monitor
     changes-each monitor as child parent
       where child.parent = monitor
       ensures child.parent = nothing
+    changes-each window as w covers
+  end done
+
+-- The code also deletes what is in a group in this group, at any depth.
+flow delete-a-group-with-its-monitors
+  starter admin
+  step delete
+    removes monitor
+    removes-each monitor as child
+      where child.parent = monitor
+    removes-each beat as b
+      where b.about = monitor
+    removes-each beat as child-beat
+      where child-beat.about.parent = monitor
+    removes-each placement as spot
+      where spot.shows = monitor
+    removes-each placement as child-spot
+      where child-spot.shows.parent = monitor
     changes-each window as w covers
   end done
 
@@ -252,6 +299,7 @@ flow see-a-page
     reads-each incident as i
       where i.on = page
   step look-at-one-monitor
+    finds page
     finds placement
     requires placement.in.on = page
     reads-each beat as b outcome at ping

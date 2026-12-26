@@ -33,11 +33,15 @@ Code: [`server/heartbeat-emit.ts:4`](https://github.com/louislam/uptime-kuma/blo
 | --- | --- | --- | --- |
 | `add-a-channel` | Admin | Settings or the monitor form | There is a new place to send messages to |
 | `add-a-monitor` | Admin | "Add New Monitor" | The monitor is stored, and its checks start |
+| `add-a-push-monitor` | Admin | "Add New Monitor" | The monitor is stored, and waits one interval for its first push |
 | `check-a-monitor` | Timer | When the interval is over | There is a new beat, and maybe a message |
+| `wait-for-the-next-push` | Timer | When the interval of a push monitor is over | Nothing, because the last push was in time |
 | `push-a-result` | Reporter | The push address | There is a new beat, and maybe a message |
 | `pause-a-monitor` | Admin | The page of the monitor | Its checks stop |
 | `resume-a-monitor` | Admin | The page of the monitor | Its checks go on |
+| `resume-a-push-monitor` | Admin | The page of the monitor | It waits one interval for the next push |
 | `delete-a-monitor` | Admin | The page of the monitor | The monitor and its beats are gone |
+| `delete-a-group-with-its-monitors` | Admin | The page of the group | The group and all monitors in it are gone |
 | `make-a-page` | Admin | "New Status Page" | An empty status page has an address |
 | `arrange-a-page` | Admin | The page itself, in edit mode | Its groups, monitors and texts are new |
 | `see-a-page` | Visitor | The address of the page | Nothing |

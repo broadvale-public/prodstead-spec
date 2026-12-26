@@ -30,12 +30,17 @@ a limit for each minute, only with a setting of the product, and write that down
    API may hide something. Read all of it in one transaction. When the product keeps a value only after the first change, give the
    start value.
 2. **People.** Make at least three persons of each known party, so that one can touch what belongs to another. A person who can
-   also act as another party stands under both.
+   also act as another party stands under both. When the product has only one user, say that nobody could touch what belongs to another.
 3. **Steps.** Ask through the same way in that the package means: the API, the page or the command. Send what was asked and picked, also
    when you know that it must be refused. **Never check in the adapter what the build must check.**
 4. **Gave.** Take it from the reply. Do not fill in from the database what the reply did not say.
 5. **Others.** Look into `evidence.md` for ways in that have no flow, and that touch the data of the package. These find the most.
-6. **Statements.** Write one check for each statement that a program can try. For the others, `refuted` is `null`.
+6. **What starts by itself.** A clock or a timer must not run between two requests, or its change is blamed on the wrong step. Stop
+   it, hold it back, or let it run only when `verify` asks for that step. Only when nothing else works, load a small file into the
+   process of the product that lets a timer run out early. It must change no code.
+7. **What cannot be sent.** When the product cannot be asked for a pick, answer `skip`. When one request does the work of two flows, ask
+   for the one whose conditions are true, and skip the other.
+8. **Statements.** Write one check for each statement that a program can try. For the others, `refuted` is `null`.
 
 Keep the adapter small, and use only what comes with the language when you can.
 
@@ -63,7 +68,8 @@ Never make a package weaker only so that nothing is refuted. An access line with
 
 A verifier that finds nothing can be blind. Copy the source, and plant one small fault in each of three copies: a check of rights
 that is gone, a value that is stored wrongly, something that stays after a removal. Run each one. Each must be refuted. When one
-is not, find out why: the product may check twice, or your adapter never comes there.
+is not, find out why: the product may check twice, or your adapter never comes there. First look if the step that the fault touches
+was asked for at all, with the values that show the fault.
 
 ## Your answer
 

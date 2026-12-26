@@ -46,8 +46,8 @@ flowchart TD
 | [User flows](docs/user-flows.md) | Product owner, designer, new person | When you get a message, and when it stays quiet |
 | [High-level design](docs/hld.md) | Architect, head of technology | What happens inside, in order, when a website goes down |
 | [Low-level design](docs/lld.md) | The engineer who changes the code next week | The files to touch for a new monitor, provider or switch |
-| [product.package](product.package) | Anyone who wants the product on one page | 15 flows in a small language that a program can check |
-| [Questions](questions.md) | The people who make Uptime Kuma | Six places where two parts do not say the same |
+| [product.package](product.package) | Anyone who wants the product on one page | 19 flows in a small language that a program can check |
+| [Questions](questions.md) | The people who make Uptime Kuma | Nine places where two parts do not say the same, or where the result may surprise |
 | [Evidence](evidence.md) | Anyone who doubts a sentence | The file, the line and the words behind each fact |
 
 ## What it covers
@@ -58,12 +58,13 @@ maintenance windows. That is 23 of the 123 ways into the server, and the ones wi
 **Not read, or only in part:** sign-in and setup, settings, tags, proxies, Docker hosts, remote browsers, API keys, the API
 for programs, badges, the Cloudflare tunnel, and the details of each monitor type and each provider.
 
-Everything here comes from reading the code. Nobody ran the product for it.
+The documents come from reading the code. The package was also compared with a running Uptime Kuma, and corrected in three
+places after that. [evidence.md](evidence.md) says what was compared.
 
 ## About this sample
 
 - **How it was made:** an AI agent used the two skills of [prodstead-spec](../../README.md) on the code. It read the code and
-  did not run it. A script checked that each place in the code exists. Then the agent opened the most important places a
+  did not run it. Later, a program [compared the package with the running product](verify/README.md). A script checked that each place in the code exists. Then the agent opened the most important places a
   second time. There can still be mistakes: when you find one, please open an issue.
 - **Version:** [`90ad84f78c9f`](https://github.com/louislam/uptime-kuma/tree/90ad84f78c9f4ae9a00b0dc38cc90496694e6b73) of 2026-12-24. The product has changed since then.
 - **No security document:** the skills can write one. We left it out on purpose. It says what to test first and where a check

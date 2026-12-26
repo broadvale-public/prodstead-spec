@@ -307,8 +307,9 @@ impl<'p> Session<'p> {
         Err(nearest.1)
     }
 
-    fn giving(&mut self, label: &str, who: Option<&str>, before: &Store, after: &Store, answer: &Answer, now: f64) {
-        let nothing = BTreeMap::new();
+    /// `asked` is the move of the request: what was asked, what was picked, by whom and when.
+    fn giving(&mut self, label: &str, asked: &Move, answer: &Answer) {
+        let (who, before, after) = (asked.who, asked.before, asked.after);
         for (thing, id, holds) in &answer.gave {
             let claim = format!("giving {thing}");
             let instance = |store: &Store| store[thing].get(id).cloned();
@@ -317,12 +318,16 @@ impl<'p> Session<'p> {
                 continue;
             };
             let place = if before[thing].contains_key(id) { before } else { after };
-            let m = Move { before: place, after: place, bind: Bind::new(), asked: &nothing, who, now };
+            // A step may name what an earlier step picked. The reply may also belong to another step, with other picks.
+            let picked = Move { before: place, after: place, ..asked.clone() };
+            let open = Move { bind: Bind::new(), ..picked.clone() };
             let (mut allowed, mut why) = (BTreeSet::new(), None);
             for party in self.parties(who) {
-                let (more, reason) = self.judge.may_give(&party, thing, id, &m);
-                allowed.extend(more);
-                why = why.or(reason);
+                for m in [&picked, &open] {
+                    let (more, reason) = self.judge.may_give(&party, thing, id, m);
+                    allowed.extend(more);
+                    why = why.or(reason);
+                }
             }
             let example = |what: &str| format!("{what}, it holds {}", show(&stored));
             if let Some(member) = holds.keys().find(|member| !allowed.contains(*member)) {
@@ -514,7 +519,7 @@ impl<'p> Session<'p> {
                 faults.clear();
             }
         }
-        self.giving(&place, who, &before, &after, &answer, from.floor());
+        self.giving(&place, &m, &answer);
         for each in step.each.iter().filter(|e| e.action == Action::Reads) {
             let gave = |id: &String| answer.gave.iter().any(|(thing, x, _)| *thing == each.thing && x == id);
             if let Some(id) = self.judge.covered(each, step, &m).iter().find(|id| !gave(id)) {
@@ -579,9 +584,12 @@ impl<'p> Session<'p> {
         let after = self.read_store()?;
         let before = std::mem::replace(&mut self.store, after.clone());
         let label = format!("\"{name}\"");
-        self.giving(&label, who, &before, &after, &answer, from.floor());
+        let m = Move { before: &before, after: &after, bind: Bind::new(), asked: &asked, who, now: from.floor() };
+        self.giving(&label, &m, &answer);
         if before != after {
-            let m = Move { before: &before, after: &after, bind: Bind::new(), asked: &asked, who, now: from.floor() };
+            if *reply.get("done") == Json::Bool(false) {
+                self.note(format!("{label}: the build refused, and the store changed"));
+            }
             if let Err(nearest) = self.explained(&self.parties(who), &m, to) {
                 let changed = |t: &&Thing| before[&t.name] != after[&t.name];
                 let thing = self.judge.package.things.iter().find(changed).map_or("", |t| t.name.as_str()).to_string();

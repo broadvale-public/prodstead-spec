@@ -61,7 +61,8 @@ Found: 123. In the package: 23. The groups that are not in it are under "Left ou
 ## Flows
 
 - A new monitor starts at once | [`server/server.js:484-485`](https://github.com/louislam/uptime-kuma/blob/90ad84f78c9f4ae9a00b0dc38cc90496694e6b73/server/server.js#L484-L485) | `await startMonitor(socket.userID, bean.id);`
-- A push monitor waits one interval first | [`server/model/monitor.js:1194-1198`](https://github.com/louislam/uptime-kuma/blob/90ad84f78c9f4ae9a00b0dc38cc90496694e6b73/server/model/monitor.js#L1194-L1198) | `// Delay Push Type`
+- A push monitor waits one interval first, when it is added and when it is resumed | [`server/model/monitor.js:1194-1198`](https://github.com/louislam/uptime-kuma/blob/90ad84f78c9f4ae9a00b0dc38cc90496694e6b73/server/model/monitor.js#L1194-L1198) | `// Delay Push Type`
+- A push monitor that was in time stores no beat | [`server/model/monitor.js:821`](https://github.com/louislam/uptime-kuma/blob/90ad84f78c9f4ae9a00b0dc38cc90496694e6b73/server/model/monitor.js#L821) | `// No need to insert successful heartbeat for push type, so end here`
 - A running window comes before the check | [`server/model/monitor.js:552-554`](https://github.com/louislam/uptime-kuma/blob/90ad84f78c9f4ae9a00b0dc38cc90496694e6b73/server/model/monitor.js#L552-L554) | `bean.msg = "Monitor under maintenance";`
 - A failed check with retries left is pending | [`server/model/monitor.js:1024-1026`](https://github.com/louislam/uptime-kuma/blob/90ad84f78c9f4ae9a00b0dc38cc90496694e6b73/server/model/monitor.js#L1024-L1026) | `if (this.maxretries > 0 && retries < this.maxretries) {`
 - While it is pending, the retry interval counts | [`server/model/monitor.js:1112-1113`](https://github.com/louislam/uptime-kuma/blob/90ad84f78c9f4ae9a00b0dc38cc90496694e6b73/server/model/monitor.js#L1112-L1113) | `beatInterval = this.retryInterval;`
@@ -75,6 +76,7 @@ Found: 123. In the package: 23. The groups that are not in it are under "Left ou
 - A push in the same interval is not stored | [`server/routers/api-router.js:441`](https://github.com/louislam/uptime-kuma/blob/90ad84f78c9f4ae9a00b0dc38cc90496694e6b73/server/routers/api-router.js#L441) | `msg: "ping was not saved",`
 - Pause writes the column and stops the timer | [`server/server.js:1628-1631`](https://github.com/louislam/uptime-kuma/blob/90ad84f78c9f4ae9a00b0dc38cc90496694e6b73/server/server.js#L1628-L1631) | `UPDATE monitor SET active = 0 WHERE id = ?`
 - A group reads the last beats of its children | [`server/monitor-types/group.js:33`](https://github.com/louislam/uptime-kuma/blob/90ad84f78c9f4ae9a00b0dc38cc90496694e6b73/server/monitor-types/group.js#L33) | `const lastBeat = await Monitor.getPreviousHeartbeat(child.id);`
+- With the choice to delete them, the monitors in a group go with it | [`server/server.js:874`](https://github.com/louislam/uptime-kuma/blob/90ad84f78c9f4ae9a00b0dc38cc90496694e6b73/server/server.js#L874) | `await Monitor.deleteMonitorRecursively(child.id);`
 - Without the choice to delete them, the children lose their parent | [`server/server.js:880`](https://github.com/louislam/uptime-kuma/blob/90ad84f78c9f4ae9a00b0dc38cc90496694e6b73/server/server.js#L880) | `await Monitor.unlinkAllChildren(monitorID);`
 - A save of a page writes the placements again | [`server/socket-handlers/status-page-socket-handler.js:377`](https://github.com/louislam/uptime-kuma/blob/90ad84f78c9f4ae9a00b0dc38cc90496694e6b73/server/socket-handlers/status-page-socket-handler.js#L377) | `DELETE FROM monitor_group WHERE group_id = ?`
 - A page shows the pinned incidents that are open on top | [`server/model/status_page.js:325`](https://github.com/louislam/uptime-kuma/blob/90ad84f78c9f4ae9a00b0dc38cc90496694e6b73/server/model/status_page.js#L325) | `pin = 1 AND active = 1 AND status_page_id = ?`
@@ -100,7 +102,9 @@ Found: 123. In the package: 23. The groups that are not in it are under "Left ou
 
 ## Nearly exact
 
-- A push monitor that was in time stores no beat in `check-a-monitor` | [`server/model/monitor.js:821`](https://github.com/louislam/uptime-kuma/blob/90ad84f78c9f4ae9a00b0dc38cc90496694e6b73/server/model/monitor.js#L821) | `// No need to insert successful heartbeat for push type, so end here`
+- `delete-a-group-with-its-monitors` names one level, and the code goes down to any depth | [`server/model/monitor.js:2209`](https://github.com/louislam/uptime-kuma/blob/90ad84f78c9f4ae9a00b0dc38cc90496694e6b73/server/model/monitor.js#L2209) | `await Monitor.deleteMonitorRecursively(child.id);`
+- The server also resumes a monitor that is active, and then checks it at once. The screen has no button for it | [`server/server.js:1597`](https://github.com/louislam/uptime-kuma/blob/90ad84f78c9f4ae9a00b0dc38cc90496694e6b73/server/server.js#L1597) | `UPDATE monitor SET active = 1 WHERE id = ?`
+- `see-a-page` can give a copy that is up to 5 minutes old | [`server/routers/status-page-router.js:39`](https://github.com/louislam/uptime-kuma/blob/90ad84f78c9f4ae9a00b0dc38cc90496694e6b73/server/routers/status-page-router.js#L39) | `cache("5 minutes")`
 - A monitor can be added while it is paused | [`server/server.js:484`](https://github.com/louislam/uptime-kuma/blob/90ad84f78c9f4ae9a00b0dc38cc90496694e6b73/server/server.js#L484) | `if (monitor.active !== false) {`
 - `night` is 03:14 in the time zone of the server, not in UTC | [`server/jobs.js:26`](https://github.com/louislam/uptime-kuma/blob/90ad84f78c9f4ae9a00b0dc38cc90496694e6b73/server/jobs.js#L26) | `const timezone = await UptimeKumaServer.getInstance().getTimezone();`
 - The nightly job also keeps the last 100 beats | [`server/database.js:1089`](https://github.com/louislam/uptime-kuma/blob/90ad84f78c9f4ae9a00b0dc38cc90496694e6b73/server/database.js#L1089) | `[monitor.id, -24, monitor.id, 100]`
@@ -108,6 +112,24 @@ Found: 123. In the package: 23. The groups that are not in it are under "Left ou
 - A page keeps the row of a group that was there before | [`server/socket-handlers/status-page-socket-handler.js:361-362`](https://github.com/louislam/uptime-kuma/blob/90ad84f78c9f4ae9a00b0dc38cc90496694e6b73/server/socket-handlers/status-page-socket-handler.js#L361-L362) | `if (group.id) {`
 - `see-a-page` gives the last 100 beats of each monitor, not all | [`server/routers/status-page-router.js:91`](https://github.com/louislam/uptime-kuma/blob/90ad84f78c9f4ae9a00b0dc38cc90496694e6b73/server/routers/status-page-router.js#L91) | `LIMIT 100`
 - `see-a-page` has no line for the windows that run now | [`server/routers/status-page-router.js:53`](https://github.com/louislam/uptime-kuma/blob/90ad84f78c9f4ae9a00b0dc38cc90496694e6b73/server/routers/status-page-router.js#L53) | `await StatusPage.getStatusPageData(statusPage);`
+
+## Compared with the running product
+
+A program made 4,500 random requests to a running Uptime Kuma with SQLite, in a closed network. It asked as the admin, as a
+reporter, as a visitor, as the timer of a monitor and as the nightly clock. The websites that were checked, and the channel, were small
+servers of the test. After each request it compared the change of the data, or the answer, with the package.
+
+**The package was corrected in three places.** A push monitor gets its first check one interval later, so adding it and resuming it are
+flows of their own now. A push monitor that was in time stores no beat, and this is a flow too. The admin can delete a group
+together with its monitors, and this had no flow.
+
+**What is left out in this run:** the lines under "Nearly exact" that say what the language cannot say, and questions 4, 7, 8 and 9. Without them, the
+program found no change and no answer that the package does not allow, and no fault in the two statements. When they are put
+back, the program finds the kept rows of a group, the last 100 beats, a resume of an active monitor, and questions 7 and 8.
+
+**Not compared:** the web app, all kinds of monitors but HTTP, push and group, all channels but the webhook, MariaDB, the start
+and end of planned windows, and the minute in which the nightly job starts. The names and texts that the admin types were not
+compared, because the package says nothing about them. Uptime Kuma has one user, so nobody could touch what belongs to another.
 
 ## Left out
 
