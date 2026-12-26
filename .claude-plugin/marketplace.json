@@ -1,0 +1,11 @@
+{
+  "name": "prodstead-spec",
+  "owner": { "name": "Broadvale AI" },
+  "plugins": [
+    {
+      "name": "prodstead-spec",
+      "source": "./",
+      "description": "Reads an existing repo and writes its documents: user flows, high-level design, low-level design and security, with diagrams."
+    }
+  ]
+}

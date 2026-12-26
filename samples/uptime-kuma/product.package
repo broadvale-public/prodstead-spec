@@ -1,0 +1,321 @@
+-- Uptime Kuma: the part that checks things and tells people about it.
+-- Written from the code. evidence.md has the file and the line of each part. A comment here says where
+-- the code differs a little from the line beside it.
+
+idea "A self-hosted server checks your websites and services again and again, and tells you when one goes down."
+  who "People who run websites, servers or devices, and the visitors of their status pages."
+  outcome "The right person hears about a failure soon, and visitors can see the status themselves."
+
+platform dashboard
+  form website
+
+platform status-site
+  form website
+
+platform push-address
+  form service-with-no-screens
+
+list result
+  item down
+  item up
+  item pending "A check failed, and there are still retries. Or the check itself says it is waiting."
+  item under-maintenance
+
+list plan
+  item manual "Runs as long as it is switched on."
+  item single "One time, from a start to an end."
+  item cron "At the times of a cron pattern, for a number of minutes."
+  item every-few-days
+  item days-of-the-week
+  item days-of-the-month
+
+person admin
+  identity known
+  uses dashboard
+
+person visitor
+  identity not-known
+  uses status-site
+
+-- A script or a cron job of the admin that calls the push address of a monitor.
+program reporter
+  uses push-address
+
+-- In the code this is a timer for each monitor, in the memory of the server.
+watch check-due
+  when monitor.state = active
+  when monitor.next-check <= now
+
+-- The code uses the time zone of the server, not always UTC.
+clock night
+  at 03:14 UTC
+
+-- The code calls it a notification: one place to send messages to, such as a Telegram chat.
+thing channel
+  field name text
+  field service text
+  field settings text
+  field on-by-default yes-or-no
+
+thing monitor
+  field name text
+  field kind text
+  field interval span
+  field retry-interval span
+  field max-retries number
+  field resend-after number
+  field upside-down yes-or-no
+  field push-key text optional
+  field next-check moment optional
+  link parent to monitor one-or-none
+  link tells to channel many
+  state active start
+  state paused
+  change active to paused
+  change paused to active
+  always monitor.interval >= 1 seconds
+  always monitor.retry-interval >= 1 seconds
+
+-- The code calls it a heartbeat: the result of one check.
+thing beat
+  field at moment
+  field outcome one-of result
+  field words text optional
+  field ping number optional
+  field retries number
+  field important yes-or-no
+  link about to monitor one
+
+thing page
+  field slug text
+  field title text
+  unique slug
+
+thing page-group
+  field name text
+  field position number
+  link on to page one
+
+-- One monitor in one group of a page. The table is monitor_group.
+thing placement
+  field position number
+  link in to page-group one
+  link shows to monitor one
+
+thing incident
+  field title text
+  field words text
+  field colour text
+  field posted-at moment
+  field pinned yes-or-no
+  link on to page one
+  state open start
+  state resolved
+  change open to resolved
+
+-- The code calls it a maintenance.
+thing window
+  field title text
+  field words text
+  field timing one-of plan
+  field switched-on yes-or-no
+  link covers to monitor many
+  link shown-on to page many
+
+-- There is one dashboard. Each signed-in person works with the same monitors, pages and windows.
+access admin creates channel
+access admin creates monitor
+access admin reads monitor
+access admin changes monitor
+access admin removes monitor
+access admin removes beat
+access admin creates page
+access admin changes page
+access admin creates page-group
+access admin removes page-group
+access admin creates placement
+access admin removes placement
+access admin creates incident
+access admin changes incident
+access admin creates window
+access admin changes window
+access reporter creates beat
+access visitor reads page
+access visitor reads page-group
+access visitor reads placement
+access visitor reads beat
+access visitor reads incident
+
+flow add-a-channel
+  starter admin
+  step add
+    creates channel
+  end done
+
+-- A push monitor gets its first check one interval later, not at once.
+flow add-a-monitor
+  starter admin
+  step add
+    creates monitor
+    ensures monitor.next-check = now
+  end monitor.state = active
+
+-- Also sends the messages to the channels of the monitor. See the two statements at the end.
+-- A push monitor stores no beat here when its last push was good and came in time.
+flow check-a-monitor
+  starter check-due
+  step check
+    changes monitor next-check
+    creates beat
+    requires monitor.state = active
+    ensures beat.about = monitor
+    ensures beat.at <= now
+    ensures monitor.next-check > now
+  end done
+
+-- A second push with the same result in the same interval is answered, and not stored.
+flow push-a-result
+  starter reporter
+  step push
+    asks key text
+    finds monitor
+    creates beat
+    requires monitor.push-key = asked.key
+    requires monitor.state = active
+    ensures beat.about = monitor
+    ensures beat.at = now
+  end done
+
+flow pause-a-monitor
+  starter admin
+  step pause
+    changes monitor state
+    requires monitor.state = active
+    ensures monitor.state = paused
+  end monitor.state = paused
+
+flow resume-a-monitor
+  starter admin
+  step resume
+    changes monitor state next-check
+    requires monitor.state = paused
+    ensures monitor.state = active
+    ensures monitor.next-check = now
+  end monitor.state = active
+
+-- The children of a group stay and lose their parent. The admin can also choose to delete them too.
+flow delete-a-monitor
+  starter admin
+  step delete
+    removes monitor
+    removes-each beat as b
+      where b.about = monitor
+    removes-each placement as spot
+      where spot.shows = monitor
+    changes-each monitor as child parent
+      where child.parent = monitor
+      ensures child.parent = nothing
+    changes-each window as w covers
+  end done
+
+flow make-a-page
+  starter admin
+  step make
+    creates page
+  end done
+
+-- The code keeps the row of a group that was there before, and writes its placements again.
+flow arrange-a-page
+  starter admin
+  step save
+    changes page slug title
+    removes-each placement as old-spot
+      where old-spot.in.on = page
+    removes-each page-group as old-group
+      where old-group.on = page
+    creates-each page-group as new-group
+      ensures new-group.on = page
+    creates-each placement as new-spot
+  end done
+
+-- The page also shows the windows that run now. The language has no line for "this page is one of many".
+flow see-a-page
+  starter visitor
+  step open
+    asks address text
+    reads page slug title
+    requires page.slug = asked.address
+    reads-each page-group as g name position
+      where g.on = page
+    reads-each placement as spot
+      where spot.in.on = page
+    reads-each incident as i
+      where i.on = page
+  step look-at-one-monitor
+    finds placement
+    requires placement.in.on = page
+    reads-each beat as b outcome at ping
+      where b.about = placement.shows
+  end done
+
+flow post-an-incident
+  starter admin
+  step post
+    finds page
+    creates incident
+    ensures incident.on = page
+    ensures incident.posted-at = now
+    ensures incident.pinned = yes
+  end incident.state = open
+
+flow resolve-an-incident
+  starter admin
+  step resolve
+    changes incident state pinned
+    requires incident.state = open
+    ensures incident.state = resolved
+    ensures incident.pinned = no
+  end incident.state = resolved
+
+-- One press on Save makes these three calls, one after the other.
+flow plan-a-window
+  starter admin
+  step plan
+    creates window
+  step choose-monitors
+    changes window covers
+  step choose-pages
+    changes window shown-on
+  end done
+
+flow switch-a-window
+  starter admin
+  step switch
+    asks on yes-or-no
+    changes window switched-on
+    ensures window.switched-on = asked.on
+  end done
+
+-- The code also keeps the last 100 beats of each monitor. One year is the default of a setting.
+flow clear-old-beats
+  starter night
+  step drop-ordinary-beats
+    removes-each beat as b
+      where b.important = no
+      where b.at < now - 24 hours
+  step drop-very-old-beats
+    removes-each beat as b
+      where b.at < now - 365 days
+  end done
+
+statement retries-come-first about check-a-monitor
+  given "An http monitor with 2 retries and one channel. Its last check was good."
+  do "The website stops answering, and three checks go by."
+  refuted-when "The first or the second failed check is stored as down, or a message goes out before the third."
+  checked-by verifier
+
+statement maintenance-is-quiet about check-a-monitor
+  given "A monitor with one channel. It is up, and a window that covers it is running."
+  do "The website stops answering while the window runs."
+  refuted-when "A check is stored as down, or a message goes to the channel while the window runs."
+  checked-by verifier

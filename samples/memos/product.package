@@ -1,0 +1,345 @@
+-- Memos as its code works today. This package was read out of the code. It is not the plan of its makers.
+-- It covers memos, files, comments, reactions, accounts, preferences and webhooks.
+-- evidence.md has the place in the code for each part, and names the parts that are left out.
+
+idea "A person writes short notes in Markdown on a server that they run themselves, and finds them again."
+  who "People who want quick notes on their own server, alone or as a small group."
+  outcome "A note is saved in a few seconds, and only the chosen readers can read it."
+
+platform web
+  form installable-web-app
+
+-- The same functions are open to scripts at /api, and to AI tools at /mcp.
+platform api
+  form service-with-no-screens
+
+-- The code has a fourth audience, SPACE, for the members of a space. Spaces are left out here.
+list audience
+  item private "Only the creator can read the memo"
+  item protected "Everybody who is signed in can read it"
+  item public "Visitors can read it too, when the instance allows visitors"
+
+list role
+  item user "A person with an account"
+  item admin "A person who also runs the instance"
+
+person member
+  identity known
+  uses web
+  uses api
+
+-- An admin is a member whose account has the role admin. An admin can do all that a member can do.
+person admin
+  identity known
+  uses web
+  uses api
+
+person visitor
+  identity not-known
+  uses web
+  uses api
+
+-- The settings of the whole installation. Only the two that these flows need are here.
+thing instance
+  field visitors-allowed yes-or-no
+  field registration-open yes-or-no
+
+thing account
+  field username text
+  field email text optional
+  field role one-of role
+  state active start
+  state archived
+  change active to archived
+  change archived to active
+  unique username
+
+-- The tags of a memo are not a field here. The server reads them from the content on each save.
+thing memo
+  field content text
+  field audience one-of audience
+  field pinned yes-or-no
+  field written-on moment
+  field changed-on moment
+  link creator to member one
+  -- A comment is a memo with a parent. The parent never changes.
+  link parent to memo one-or-none
+  state active start
+  state archived
+  change active to archived
+  change archived to active
+
+thing attachment
+  field filename text
+  field content file
+  link owner to member one
+  link of-memo to memo one-or-none
+
+thing reaction
+  field kind text
+  link by to member one
+  link on-memo to memo one
+  unique by on-memo kind
+
+thing preferences
+  field first-audience one-of audience
+  field language text optional
+  field theme text optional
+  link owner to member one
+  unique owner
+
+thing webhook
+  field title text optional
+  field address text
+  field signing-secret text
+  link owner to member one
+
+access visitor creates account
+access admin changes account
+access member creates memo
+  when memo.creator = starter
+access member reads memo
+  when memo.creator = starter
+access member reads memo
+  when memo.state = active
+  when memo.audience = protected
+access member reads memo
+  when memo.state = active
+  when memo.audience = public
+access member changes memo
+  when memo.creator = starter
+access member removes memo
+  when memo.creator = starter
+-- An admin opens, changes and removes a memo by its name. The lists of an admin follow the audience.
+access admin reads memo
+access admin changes memo
+access admin removes memo
+access visitor reads memo
+  when memo.state = active
+  when memo.audience = public
+access member creates attachment
+  when attachment.owner = starter
+access member changes attachment
+  when attachment.owner = starter
+access member removes attachment
+access member creates reaction
+  when reaction.by = starter
+access member removes reaction
+access member changes preferences
+  when preferences.owner = starter
+access member creates webhook
+  when webhook.owner = starter
+
+-- The very first account gets the role admin, and needs no open registration.
+flow register
+  starter visitor
+  step sign-up
+    asks username text
+    asks email text optional
+    finds instance
+    creates account
+    requires instance.registration-open = yes
+    ensures account.username = asked.username
+    ensures account.email = asked.email
+    ensures account.role = user
+  end account.state = active
+
+flow archive-an-account
+  starter admin
+  step archive
+    changes account state
+    requires account.state = active
+    ensures account.state = archived
+  end account.state = archived
+
+-- The web app keeps the new memo in the browser first, and sends it to the server from there.
+flow write-a-memo
+  starter member
+  step save
+    asks content text
+    asks audience one-of audience
+    creates memo
+    ensures memo.creator = starter
+    ensures memo.content = asked.content
+    ensures memo.audience = asked.audience
+    ensures memo.pinned = no
+    ensures memo.parent = nothing
+    ensures memo.written-on = now
+    ensures memo.changed-on = now
+  end memo.state = active
+
+-- A pin, and a change of only the audience, keep the time of the last change.
+flow edit-a-memo
+  starter member
+  step open
+    reads memo
+  step save
+    asks content text
+    asks audience one-of audience
+    changes memo content audience changed-on
+    requires memo.creator = starter
+    ensures memo.content = asked.content
+    ensures memo.audience = asked.audience
+    ensures memo.changed-on = now
+  end done
+
+flow archive-a-memo
+  starter member
+  step archive
+    changes memo state
+    requires memo.creator = starter
+    requires memo.state = active
+    ensures memo.state = archived
+  end memo.state = archived
+
+flow bring-back-a-memo
+  starter member
+  step restore
+    changes memo state
+    requires memo.creator = starter
+    requires memo.state = archived
+    ensures memo.state = active
+  end memo.state = active
+
+-- Replies to comments go too, at any depth. The lines here can say it for one level.
+flow remove-a-memo
+  starter member
+  step remove
+    removes memo
+    removes-each memo as c
+      where c.parent = memo
+    removes-each attachment as a
+      where a.of-memo = memo
+    removes-each attachment as b
+      where b.of-memo.parent = memo
+    removes-each reaction as r
+      where r.on-memo = memo
+    removes-each reaction as s
+      where s.on-memo.parent = memo
+    requires memo.creator = starter
+  end done
+
+-- The home page shows the own memos. A filter can test the content, the tags, the times and more.
+flow browse-my-memos
+  starter member
+  step look
+    reads-each memo as m
+      where m.creator = starter
+      where m.state = active
+      where m.parent = nothing
+  end done
+
+flow read-public-memos
+  starter visitor
+  step look
+    finds instance
+    reads-each memo as m
+      where m.state = active
+      where m.audience = public
+      where m.parent = nothing
+    requires instance.visitors-allowed = yes
+  end done
+
+flow add-a-file
+  starter member
+  step upload
+    asks filename text
+    asks content file
+    creates attachment
+    ensures attachment.owner = starter
+    ensures attachment.filename = asked.filename
+    ensures attachment.of-memo = nothing
+  step save-the-memo
+    changes memo changed-on
+    changes attachment of-memo
+    requires memo.creator = starter
+    ensures memo.changed-on = now
+    ensures attachment.of-memo = memo
+  end attachment.of-memo = memo
+
+-- One run makes one comment. The new comment has its own audience.
+flow comment
+  starter member
+  step open
+    reads memo
+  step send
+    asks content text
+    asks audience one-of audience
+    creates-each memo as c
+      ensures c.parent = memo
+      ensures c.creator = starter
+      ensures c.content = asked.content
+      ensures c.audience = asked.audience
+      ensures c.pinned = no
+      ensures c.written-on = now
+      ensures c.changed-on = now
+    requires memo.state = active
+  end done
+
+flow react
+  starter member
+  step open
+    reads memo
+  step react
+    asks kind text
+    creates reaction
+    requires memo.state = active
+    ensures reaction.kind = asked.kind
+    ensures reaction.by = starter
+    ensures reaction.on-memo = memo
+  end done
+
+flow take-back-a-reaction
+  starter member
+  step take-back
+    removes reaction
+    requires reaction.by = starter
+  end done
+
+flow set-preferences
+  starter member
+  step save
+    asks audience one-of audience
+    asks language text optional
+    asks theme text optional
+    changes preferences first-audience language theme
+    ensures preferences.first-audience = asked.audience
+    ensures preferences.language = asked.language
+    ensures preferences.theme = asked.theme
+  end done
+
+-- The server makes the signing secret when the member gives none.
+flow add-a-webhook
+  starter member
+  step add
+    asks title text optional
+    asks address text
+    creates webhook
+    ensures webhook.owner = starter
+    ensures webhook.title = asked.title
+    ensures webhook.address = asked.address
+  end done
+
+statement tags-follow-the-text about edit-a-memo
+  given "A member has a memo with the tag #work/plan in its text."
+  do "The member filters by the tag work, then changes the tag in the text to #home, saves, and filters by work again."
+  refuted-when "The first filter does not show the memo, or the second one still shows it."
+  checked-by build
+
+statement comments-go-with-the-memo about remove-a-memo
+  given "A memo has a comment, and the comment has a reply. Two other members wrote them."
+  do "The creator of the memo removes it, and each member looks for their own text."
+  refuted-when "The comment or the reply can still be opened."
+  checked-by build
+
+statement a-webhook-hears-about-changes about add-a-webhook
+  given "A member has a webhook to a server that answers with status 200."
+  do "The member writes a memo, changes it and removes it."
+  refuted-when "The server gets no signed request for one of the three events."
+  checked-by build
+
+statement the-same-reaction-counts-once about react
+  given "A member has reacted to a memo with one emoji."
+  do "The member sends the same reaction to the same memo again."
+  refuted-when "The memo shows the reaction of this member two times, or the second request fails."
+  checked-by build

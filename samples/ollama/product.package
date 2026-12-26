@@ -1,0 +1,285 @@
+-- Ollama, the part that this package covers: the model store, the loaded models, and a chat on this computer.
+-- Written from the code of the repo by reading. The places are in evidence.md, and so is what is left out.
+--
+-- The command line is a client of the HTTP API. So almost every flow below can be started from both.
+-- Each flow names the starter that is most usual.
+
+idea "Run an AI model on your own computer with one command, and let other programs use it over HTTP."
+  who "People who want to chat with an open model on their own machine, and developers who build on one."
+  outcome "A model is downloaded once, is started when somebody needs it, and gives its memory back when nobody does."
+  will-not-do "The server does not remember a conversation. The client sends all messages each time."
+  will-not-do "Creating a model does not change the precision of a GGUF model."
+
+platform command-line
+  form command-line-tool
+
+platform local-server
+  form service-with-no-screens
+
+list weights-format
+  item gguf "One file, or a few, run by llama-server"
+  item safetensors "Many tensor files, run by the MLX runner"
+
+-- The one who types commands. No account is needed for models on this computer.
+person user
+  identity not-known
+  uses command-line
+
+-- An editor, a script or a chat screen that calls the HTTP API.
+program app
+  uses local-server
+
+watch idle-model
+  when loaded-model.state = ready
+  when loaded-model.busy = 0
+  when loaded-model.unload-at <= now
+
+-- One file in the folder "blobs". Its file name is the hash of what is in it.
+thing layer
+  field digest text
+  field size number
+  field written-at moment
+  -- Whether a manifest on this disk names the layer. It is not stored: the server reads the manifests to know it.
+  field in-use yes-or-no
+  unique digest
+
+-- A name that points at a manifest. The manifest lists the layers.
+thing model
+  field name text-any-case
+  -- What is loaded into memory for this model. Two names with the same weights file have the same value.
+  field weights text
+  field format one-of weights-format
+  field system-message text optional
+  link layers to layer many
+  unique name
+
+-- A model in memory. It is a separate process. It is not on the disk and is gone when the server stops.
+thing loaded-model
+  field weights text
+  field context-length number
+  field keep-alive span
+  -- The number of requests that use it now.
+  field busy number
+  field unload-at moment optional
+  state loading start
+  state ready
+  change loading to ready
+  unique weights
+
+access user creates layer
+access user reads layer
+access user removes layer
+access user creates model
+access user reads model
+access user changes model
+access user removes model
+access user reads loaded-model
+access user changes loaded-model
+access app reads model
+access app creates loaded-model
+access app reads loaded-model
+access app changes loaded-model
+access app removes loaded-model
+
+-- THE STORE
+
+flow pull-model
+  starter user
+  step download
+    -- One for each layer that is not on the disk yet.
+    creates-each layer as l
+      ensures l.written-at = now
+  step write-manifest
+    asks name text-any-case
+    creates model
+    ensures model.name = asked.name
+  end done
+
+-- The same command for a name that is there already.
+flow pull-model-again
+  starter user
+  step download
+    creates-each layer as l
+      ensures l.written-at = now
+  step write-manifest
+    asks name text-any-case
+    changes model weights system-message layers
+    -- Of the layers that this name had before, the ones that no name uses now. Not for a safetensors model.
+    removes-each layer as old
+      where old.in-use = no
+    requires model.name = asked.name
+  end done
+
+flow create-model
+  starter user
+  step add-layers
+    -- The weights that are new, and small layers for the system message, the parameters and the template.
+    creates-each layer as l
+      ensures l.written-at = now
+  step write-manifest
+    asks name text-any-case
+    asks from text-any-case optional
+    asks system-message text optional
+    reads-each model as base layers
+      where base.name = asked.from
+    creates model
+    ensures model.name = asked.name
+  end done
+
+flow copy-model
+  starter user
+  step copy
+    asks from text-any-case
+    asks to text-any-case
+    -- No layer is copied. The new name points at the same layers.
+    reads-each model as source layers
+      where source.name = asked.from
+    creates model
+    ensures model.name = asked.to
+  end done
+
+flow list-models
+  starter user
+  step look
+    reads-each model as m name weights format
+  end done
+
+flow show-model
+  starter user
+  step look
+    asks name text-any-case
+    reads model
+    requires model.name = asked.name
+  end done
+
+-- Sends the layers and the manifest to the registry. Nothing changes on this computer.
+flow push-model
+  starter user
+  step send
+    asks name text-any-case
+    reads model
+    reads-each layer as l
+    requires model.name = asked.name
+  end done
+
+flow remove-model
+  starter user
+  step remove
+    asks name text-any-case
+    removes model
+    -- Of the layers of this name, the ones that no other name uses.
+    removes-each layer as l
+      where l.in-use = no
+    requires model.name = asked.name
+  end done
+
+flow start-server
+  starter user
+  step clean-up
+    removes-each layer as l
+      where l.in-use = no
+      where l.written-at < now - 1 hours
+  end done
+
+-- MEMORY
+
+flow load-model
+  starter app
+  step start
+    asks name text-any-case
+    asks keep-alive span optional
+    reads model
+    creates loaded-model
+    requires model.name = asked.name
+    ensures loaded-model.weights = model.weights
+    ensures loaded-model.busy = 0
+  step wait-until-ready
+    changes loaded-model state busy
+    requires loaded-model.state = loading
+    ensures loaded-model.state = ready
+    ensures loaded-model.busy = 1
+  end loaded-model.state = ready
+
+-- The new model does not fit beside the others, or too many are loaded.
+flow make-room-and-load
+  starter app
+  step make-room
+    -- One at a time, until the new one fits. Idle models go first, and of these the shortest keep-alive.
+    -- When none is idle, the product takes a busy one and waits until its requests end.
+    removes-each loaded-model as old
+      where old.busy = 0
+  step start
+    asks name text-any-case
+    reads model
+    creates loaded-model
+    requires model.name = asked.name
+    ensures loaded-model.weights = model.weights
+  end done
+
+-- The model is in memory already.
+flow chat
+  starter app
+  step take-the-model
+    -- A keep-alive in the request replaces the one of the loaded model. Without one, the old value stays.
+    asks messages text
+    asks keep-alive span optional
+    reads model
+    changes loaded-model busy
+    requires loaded-model.weights = model.weights
+    requires loaded-model.state = ready
+    ensures loaded-model.busy = before loaded-model.busy + 1
+  step answer
+    -- The answer goes to the client piece by piece. It is not stored.
+    -- The clock for unload-at starts when the last request that uses the model has ended.
+    changes loaded-model busy unload-at
+    ensures loaded-model.busy = before loaded-model.busy - 1
+    ensures loaded-model.unload-at = now + loaded-model.keep-alive
+  end done
+
+flow stop-model
+  starter user
+  step ask
+    asks name text-any-case
+    reads model
+    changes loaded-model keep-alive unload-at
+    requires model.name = asked.name
+    requires loaded-model.weights = model.weights
+    ensures loaded-model.keep-alive = 0 seconds
+    ensures loaded-model.unload-at = now
+  end done
+
+flow see-loaded-models
+  starter user
+  step look
+    reads-each loaded-model as l weights context-length unload-at
+  end done
+
+flow unload-idle-model
+  starter idle-model
+  step unload
+    removes loaded-model
+  end done
+
+statement a-shared-layer-stays about remove-model
+  given "Two names use the same layers, because one was copied from the other."
+  do "Remove one of the two names."
+  refuted-when "The other name cannot be used any more, or its layers are gone from the disk."
+  checked-by build
+
+statement a-stopped-pull-goes-on-later about pull-model
+  given "A pull of a large GGUF model was stopped in the middle, less than one hour ago."
+  do "Pull the same name again."
+  refuted-when "The parts that were on the disk already are downloaded again."
+  checked-by verifier
+
+statement a-busy-model-ends-its-answer about stop-model
+  given "A loaded model is writing a long answer."
+  do "Stop the model from a second terminal."
+  refuted-when "The answer breaks off, or the model is still loaded some seconds after the answer ended."
+  checked-by verifier
+
+statement no-conversation-is-kept about chat
+  given "A client told the model a name in one request."
+  do "Ask for the name in a second request that does not contain the first message."
+  refuted-when "The server adds the first message to the second request by itself."
+  checked-by verifier

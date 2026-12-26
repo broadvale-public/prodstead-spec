@@ -1,17 +1,71 @@
 # prodstead-spec
 
-A language for writing what a software product is, before any code exists.
+Two things that work together:
+
+1. **Skills that read a repo and write its documents**: user flows, high-level design, low-level design, and security with
+   a list of what to test. With diagrams, and with the file and line for each fact.
+2. **A language for writing what a software product is**, exactly enough that a check can say "this build breaks it".
 
 **Status: version 1, draft 7. Not published.** New here? Read this page, and then
 [chapter 1 of the book](book/1-a-package.md).
 
-## Who it is for
+## See it first
+
+We used the skills on five famous open source products. Open one, no install needed:
+
+| Sample | What it is | A question it answers | Documents |
+| --- | --- | --- | --- |
+| **[Excalidraw](samples/excalidraw/README.md)** | A drawing board for several people | When two people change one shape at the same moment, who wins? | [flows](samples/excalidraw/docs/user-flows.md) · [HLD](samples/excalidraw/docs/hld.md) · [LLD](samples/excalidraw/docs/lld.md) · [questions](samples/excalidraw/questions.md) |
+| **[Uptime Kuma](samples/uptime-kuma/README.md)** | Checks your websites and tells you when one is down | When do you get a message, and when does it stay quiet? | [flows](samples/uptime-kuma/docs/user-flows.md) · [HLD](samples/uptime-kuma/docs/hld.md) · [LLD](samples/uptime-kuma/docs/lld.md) · [questions](samples/uptime-kuma/questions.md) |
+| **[Ollama](samples/ollama/README.md)** | Runs AI models on your own computer | When the memory is full, which model leaves first? | [flows](samples/ollama/docs/user-flows.md) · [HLD](samples/ollama/docs/hld.md) · [LLD](samples/ollama/docs/lld.md) · [questions](samples/ollama/questions.md) |
+| **[Umami](samples/umami/README.md)** | Counts the visits of a website, without a cookie | How does it know the same visitor again? | [flows](samples/umami/docs/user-flows.md) · [HLD](samples/umami/docs/hld.md) · [LLD](samples/umami/docs/lld.md) · [questions](samples/umami/questions.md) |
+| **[Memos](samples/memos/README.md)** | Short notes on your own server | What happens to a note that you write without a network? | [flows](samples/memos/docs/user-flows.md) · [HLD](samples/memos/docs/hld.md) · [LLD](samples/memos/docs/lld.md) · [questions](samples/memos/questions.md) |
+
+Each fact has a link to the line of code on GitHub. HLD is the high-level design, LLD the low-level design.
+
+There is no security document in the samples. It says what to test first, so it could help an attacker. Make it for your own
+product, and keep it private.
+
+## Get documents for a repo that you have
+
+In Claude Code:
+
+```
+/plugin install prodstead-spec --marketplace broadvale-public/prodstead-spec
+```
+
+Then open your repo and ask: "Read this repo and write its documents."
+
+With another coding agent, clone this repo, and tell the agent to follow `skills/read-repo/SKILL.md` and then
+`skills/write-docs/SKILL.md`. You need Python 3, and Rust (`cargo`) to check the package.
+
+You get a folder `.prodstead/` in your repo. It is not in git until you decide it.
+
+| File | For | What it answers |
+| --- | --- | --- |
+| `docs/user-flows.md` | Product owner, UX designer | What can each user do, and what happens then? |
+| `docs/hld.md` | Architect, head of technology | What are the big parts, and what is hard to change? |
+| `docs/lld.md` | Staff engineers | Where do I make a change, and what will it break? |
+| `docs/security.md` | Security staff, testers | What must be protected, who can reach it, what do I test first? |
+| `questions.md` | You | Where does the product disagree with itself? |
+| `product.package` | You and your agents | What is this product, exactly? |
+
+- The skills only read. They do not run your product.
+- A small script checks that each file and line exists, and that the words quoted as evidence stand there. It cannot know
+  if a sentence is true. Read a document before you trust it.
+- The security document says what to test. It does not say that the product is secure, and it does not look for known
+  holes in libraries. Your security tools do that.
+- To get a document for another reader, add one outline to `skills/write-docs/documents/`.
+
+The rest of this page is about the language.
+
+## Who the language is for
 
 You build a product with AI coding agents, alone or in a small team. The agents write more code than you can read.
 You need to say exactly what must be true about the product, and later ask: **does this build break anything I
 said?**
 
-## Why use it
+## Why use the language
 
 Take one sentence: "A room is never booked twice for the same time." In prose, each agent reads it in its own way, and
 an example covers only one case. In this language it is one line with three conditions. It is about every booking, from
@@ -38,8 +92,8 @@ change things.
 
 Do not use it when:
 
-- **You want a way of working for your coding agent today.** This is only a language and a checker. It has no commands
-  for planning, no tasks and no form for a change of a package.
+- **You want a way of working for your coding agent today.** The language and the skills describe a
+  product. They have no commands for planning, no tasks and no form for a change of a package.
 - **You want a tool that tests your build.** `check` reads only the package. There is no tool here yet that compares a
   package with a build.
 - **The hard part of the product is not in its data and flows**, such as a game, a video tool, or a page where only the
@@ -97,6 +151,8 @@ through a flow of the package.
 | `grammar/proposed-vocabulary.txt` | Word lists for the proposed parts |
 | `book/` | Teaches the language, in nine short chapters |
 | `check/` | The tool that reads a package and says if it is valid |
+| `skills/` | `read-repo` writes a package from a repo. `write-docs` writes the documents. |
+| `samples/` | What the skills wrote for five open source products |
 | `examples/right/` | Valid packages |
 | `examples/wrong/` | Packages that are not valid. The first line of each names what it fails. |
 
@@ -146,10 +202,7 @@ code is 0 when all packages are valid, 1 when one or more are not, and 2 when a 
 
 `check` reads only the package. It never looks at a build.
 
-## What is not here
-
-Skills, files for coding agents and other tools are not part of this repo. The people who use the
-language make them.
+The language does not depend on the skills. You can use it alone, and write your own skills for it.
 
 ## Licence
 

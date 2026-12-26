@@ -1,4 +1,4 @@
-//! Every file in examples/right is valid. Every file in examples/wrong fails only what its name says.
+//! Every file in examples/right and every package in samples is valid. Every file in examples/wrong fails only what its name says.
 
 use std::collections::BTreeSet;
 use std::path::PathBuf;
@@ -19,6 +19,19 @@ fn right_examples_are_valid() {
     for (name, bytes) in packages("right") {
         assert_eq!(prodstead_check::check(&bytes), [], "{name}");
     }
+}
+
+#[test]
+fn samples_are_valid() {
+    let folder = PathBuf::from(env!("CARGO_MANIFEST_DIR")).join("../samples");
+    let mut count = 0;
+    for entry in std::fs::read_dir(folder).unwrap() {
+        let file = entry.unwrap().path().join("product.package");
+        let bytes = std::fs::read(&file).unwrap();
+        assert_eq!(prodstead_check::check(&bytes), [], "{}", file.display());
+        count += 1;
+    }
+    assert!(count > 0);
 }
 
 #[test]

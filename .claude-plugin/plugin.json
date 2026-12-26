@@ -1,0 +1,7 @@
+{
+  "name": "prodstead-spec",
+  "version": "0.1.0",
+  "description": "Reads an existing repo and writes its documents: user flows, high-level design, low-level design and security, with diagrams.",
+  "author": { "name": "Broadvale AI" },
+  "license": "MIT"
+}

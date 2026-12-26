@@ -1,0 +1,512 @@
+-- Umami, web analytics. Written from the code, not from the documentation.
+-- Covers the tracker script, collecting page views and events, visitors and visits, websites and teams, the overview,
+-- saved goals and funnels, and sharing a page. evidence.md says what is left out.
+-- An administrator of the installation may do everything a member does, on every website. It is not repeated below.
+-- An account can have the role "view-only". Then it changes nothing, also when a team gives it a higher role.
+
+idea "Umami counts the visits of a website and shows them in simple reports, without a cookie."
+  who "People who run a website and want to know what visitors do there."
+  outcome "The owner sees how many people came, from where, and what they looked at."
+
+platform web-app
+  form website
+platform collect-api
+  form service-with-no-screens
+
+list team-roles
+  item owner "Changes and deletes the team, and moves websites in and out of it."
+  item manager "Changes the team and its members, and moves an own website into it."
+  item helper "Creates, changes and deletes websites of the team. The code calls it team-member."
+  item view-only "Only looks."
+list report-kinds
+  item goal "How many visitors reached one page or did one event."
+  item funnel "How many visitors did two to eight steps in order."
+list event-kinds
+  item page-view "A page was opened."
+  item custom "The website sent an event with a name."
+
+-- Somebody with an account in this installation.
+person member
+  identity known
+  uses web-app
+-- Somebody who has the address of a shared page. No account is needed.
+person guest
+  identity not-known
+  uses web-app
+-- The tracker script inside a web page that is measured. A program can send the same request itself.
+program tracked-page
+  uses collect-api
+
+thing team
+  field name text
+  field access-code text optional
+  unique access-code
+
+thing team-member
+  field role one-of team-roles
+  link team to team one
+  link member to member one
+
+thing website
+  field name text
+  field domain text optional
+  field reset-at moment optional
+  link owner to member one-or-none
+  link team to team one-or-none
+
+-- One visitor of one website in one month. With ClickHouse there is no such row: it is read from the events.
+thing session
+  -- Computed from the website, the IP address, the browser text, the month and the visitor id, if there is one.
+  field code text
+  field browser text optional
+  field system text optional
+  field device text optional
+  field country text optional
+  field visitor-id text optional
+  link website to website one
+  unique code
+
+thing event
+  field kind one-of event-kinds
+  field name text optional
+  field path text
+  field referrer-domain text optional
+  -- The code that keeps the events of one visit together.
+  field visit text
+  field at moment
+  link website to website one
+  link session to session one
+
+thing event-property
+  field key text
+  field value text optional
+  link event to event one
+
+thing session-link
+  field visitor-id text
+  link website to website one
+  link session to session one
+  unique website visitor-id session
+
+thing session-property
+  field key text
+  field value text optional
+  link session to session one
+  unique session key
+
+thing saved-report
+  field name text
+  field kind one-of report-kinds
+  link website to website one
+  link creator to member one
+
+-- One address that shows a part of the reports of one website.
+thing share
+  field name text
+  field slug text
+  -- Two of the fourteen sections. The other twelve work in the same way.
+  field show-overview yes-or-no optional
+  field show-events yes-or-no optional
+  link website to website one
+  unique slug
+
+access member creates team
+access member creates team-member
+  when team-member.member = starter
+access member reads team
+  when count team-member as m >= 1
+    where m.team = team
+    where m.member = starter
+access member creates website
+  when website.owner = starter
+access member reads website
+  when website.owner = starter
+access member reads website
+  when count team-member as m >= 1
+    where m.team = website.team
+    where m.member = starter
+access member changes website
+  when website.owner = starter
+access member changes website
+  when count team-member as m >= 1
+    where m.team = website.team
+    where m.member = starter
+    where m.role != view-only
+access member removes website
+  when website.owner = starter
+access member removes website
+  when count team-member as m >= 1
+    where m.team = website.team
+    where m.member = starter
+    where m.role != view-only
+access member removes session
+  when session.website.owner = starter
+access member removes session
+  when count team-member as m >= 1
+    where m.team = session.website.team
+    where m.member = starter
+    where m.role != view-only
+access member removes event
+  when event.website.owner = starter
+access member removes event
+  when count team-member as m >= 1
+    where m.team = event.website.team
+    where m.member = starter
+    where m.role != view-only
+access member removes event-property
+  when event-property.event.website.owner = starter
+access member removes event-property
+  when count team-member as m >= 1
+    where m.team = event-property.event.website.team
+    where m.member = starter
+    where m.role != view-only
+access member removes session-link
+  when session-link.website.owner = starter
+access member removes session-link
+  when count team-member as m >= 1
+    where m.team = session-link.website.team
+    where m.member = starter
+    where m.role != view-only
+access member removes session-property
+  when session-property.session.website.owner = starter
+access member removes session-property
+  when count team-member as m >= 1
+    where m.team = session-property.session.website.team
+    where m.member = starter
+    where m.role != view-only
+access member creates saved-report
+  when saved-report.website.owner = starter
+access member creates saved-report
+  when count team-member as m >= 1
+    where m.team = saved-report.website.team
+    where m.member = starter
+    where m.role != view-only
+access member removes saved-report
+  when saved-report.website.owner = starter
+access member removes saved-report
+  when count team-member as m >= 1
+    where m.team = saved-report.website.team
+    where m.member = starter
+    where m.role != view-only
+access member creates share
+  when share.website.owner = starter
+access member creates share
+  when count team-member as m >= 1
+    where m.team = share.website.team
+    where m.member = starter
+    where m.role != view-only
+access member reads share
+  when share.website.owner = starter
+access member reads share
+  when count team-member as m >= 1
+    where m.team = share.website.team
+    where m.member = starter
+    where m.role != view-only
+access member changes share
+  when share.website.owner = starter
+access member changes share
+  when count team-member as m >= 1
+    where m.team = share.website.team
+    where m.member = starter
+    where m.role != view-only
+access member removes share
+  when share.website.owner = starter
+access member removes share
+  when count team-member as m >= 1
+    where m.team = share.website.team
+    where m.member = starter
+    where m.role != view-only
+access member reads session
+  when session.website.owner = starter
+access member reads session
+  when count team-member as m >= 1
+    where m.team = session.website.team
+    where m.member = starter
+access member reads event
+  when event.website.owner = starter
+access member reads event
+  when count team-member as m >= 1
+    where m.team = event.website.team
+    where m.member = starter
+access tracked-page creates session
+access tracked-page reads session
+access tracked-page changes session
+access tracked-page creates event
+access tracked-page creates event-property
+access tracked-page creates session-link
+access tracked-page creates session-property
+access guest reads share
+access guest reads website
+  when count share as s >= 1
+    where s.website = website
+    where s.show-overview = yes
+access guest reads session
+  when count share as s >= 1
+    where s.website = session.website
+    where s.show-overview = yes
+access guest reads event
+  when count share as s >= 1
+    where s.website = event.website
+    where s.show-overview = yes
+
+-- A website can also be made for a team at once. Then the team has it, and nobody is its own owner.
+flow add-website
+  starter member
+  step save
+    asks name text
+    asks domain text optional
+    creates website
+    ensures website.name = asked.name
+    ensures website.domain = asked.domain
+    ensures website.owner = starter
+    ensures website.team = nothing
+  end done
+
+flow start-team
+  starter member
+  step save
+    asks name text
+    creates team
+    creates team-member
+    ensures team.name = asked.name
+    ensures team-member.team = team
+    ensures team-member.member = starter
+    ensures team-member.role = owner
+  end done
+
+flow join-team
+  starter member
+  step give-code
+    asks code text
+    finds team
+    creates team-member
+    requires team.access-code = asked.code
+    requires count team-member as m = 0
+      where m.team = team
+      where m.member = starter
+    ensures team-member.team = team
+    ensures team-member.member = starter
+    ensures team-member.role = helper
+  end done
+
+flow move-website-to-team
+  starter member
+  step move
+    finds team
+    changes website owner team
+    requires website.owner = starter
+    requires count team-member as m >= 1
+      where m.team = team
+      where m.member = starter
+      where m.role != helper
+      where m.role != view-only
+    ensures website.owner = nothing
+    ensures website.team = team
+  end done
+
+-- The server knows no session with this code yet. The session and the event are two writes, one after the other.
+flow record-first-event
+  starter tracked-page
+  step send
+    asks path text
+    asks event-name text optional
+    finds website
+    creates session
+    creates event
+    creates-each event-property as p
+      ensures p.event = event
+    ensures session.website = website
+    ensures event.website = website
+    ensures event.session = session
+    ensures event.path = asked.path
+    ensures event.name = asked.event-name
+    ensures event.at = now
+  end done
+
+flow record-next-event
+  starter tracked-page
+  step send
+    asks path text
+    asks event-name text optional
+    finds website
+    reads session
+    creates event
+    creates-each event-property as p
+      ensures p.event = event
+    requires session.website = website
+    ensures event.website = website
+    ensures event.session = session
+    ensures event.path = asked.path
+    ensures event.name = asked.event-name
+    ensures event.at = now
+  end done
+
+flow identify-visitor
+  starter tracked-page
+  step send
+    asks visitor-id text
+    finds website
+    -- Only an empty visitor-id is filled. A session that has one keeps it.
+    changes session visitor-id
+    creates session-link
+    -- A key that the session already has gets the new value.
+    creates-each session-property as q
+      ensures q.session = session
+    requires session.website = website
+    ensures session.visitor-id = asked.visitor-id
+    ensures session-link.website = website
+    ensures session-link.session = session
+    ensures session-link.visitor-id = asked.visitor-id
+  end done
+
+flow see-overview
+  starter member
+  step look
+    asks from moment
+    asks until moment
+    reads website
+    reads-each event as e
+      where e.website = website
+      where e.at >= asked.from
+      where e.at <= asked.until
+    reads-each session as v
+      where v.website = website
+  end done
+
+flow save-report
+  starter member
+  step save
+    asks name text
+    asks kind one-of report-kinds
+    finds website
+    creates saved-report
+    ensures saved-report.website = website
+    ensures saved-report.creator = starter
+    ensures saved-report.name = asked.name
+    ensures saved-report.kind = asked.kind
+  end done
+
+-- With PostgreSQL the rows are deleted. With ClickHouse they stay, and the reports begin after reset-at.
+flow reset-website
+  starter member
+  step reset
+    changes website reset-at
+    removes-each event-property as p
+      where p.event.website = website
+    removes-each event as e
+      where e.website = website
+    removes-each session-property as q
+      where q.session.website = website
+    removes-each session-link as k
+      where k.website = website
+    removes-each session as v
+      where v.website = website
+    ensures website.reset-at = now
+  end done
+
+flow delete-website
+  starter member
+  step delete
+    removes website
+    removes-each event-property as p
+      where p.event.website = website
+    removes-each event as e
+      where e.website = website
+    removes-each session-property as q
+      where q.session.website = website
+    removes-each session-link as k
+      where k.website = website
+    removes-each session as v
+      where v.website = website
+    removes-each saved-report as r
+      where r.website = website
+    removes-each share as s
+      where s.website = website
+  end done
+
+flow share-website
+  starter member
+  step save
+    asks name text
+    asks overview yes-or-no
+    asks events yes-or-no
+    finds website
+    creates share
+    ensures share.website = website
+    ensures share.name = asked.name
+    ensures share.show-overview = asked.overview
+    ensures share.show-events = asked.events
+  end done
+
+flow change-share
+  starter member
+  step save
+    asks name text
+    asks slug text
+    asks overview yes-or-no
+    asks events yes-or-no
+    changes share name slug show-overview show-events
+    ensures share.name = asked.name
+    ensures share.slug = asked.slug
+    ensures share.show-overview = asked.overview
+    ensures share.show-events = asked.events
+  end done
+
+flow stop-sharing
+  starter member
+  step delete
+    removes share
+  end done
+
+-- A share that names no section at all shows every section.
+flow open-shared-page
+  starter guest
+  step open
+    asks slug text
+    reads share
+    requires share.slug = asked.slug
+  step look
+    reads website
+    reads-each event as e
+      where e.website = website
+    reads-each session as v
+      where v.website = website
+    requires share.website = website
+    requires share.show-overview = yes
+  end done
+
+statement no-cookie about tracked-page
+  given "A page with the tracker script and its standard settings, in a clean browser."
+  do "Open the page, go to a second page, and look at the cookies and the local storage."
+  refuted-when "The script wrote a cookie or a local storage entry."
+  checked-by verifier
+
+statement new-visitor-each-month about session
+  given "The standard settings, no visitor id, and the same browser and IP address."
+  do "Send a page view in the last minute of a month and one in the first minute of the next month."
+  refuted-when "Both have the same session."
+  checked-by build
+
+statement visit-is-a-clock-hour about event
+  given "A visitor who opens pages with a full page load each time, so no token is sent."
+  do "Open two pages in the same clock hour and a third one in the next clock hour."
+  refuted-when "The first two are in different visits, or the third is in the same visit."
+  checked-by build
+
+statement robots-are-not-counted about record-first-event
+  given "The robot check is on, as it is by default."
+  do "Send a page view with the browser text of a known search robot."
+  refuted-when "The website has a new event."
+  checked-by build
+
+statement bounce about see-overview
+  given "One visit with one page view and no event, and one visit with one page view and one event."
+  do "Open the overview."
+  refuted-when "The number of bounces is not 1."
+  checked-by build
+
+statement goals-and-funnels-are-definitions about saved-report
+  given "A saved goal."
+  do "Record a new event that reaches the goal, and open the goal again with the same dates."
+  refuted-when "The result does not count the new event."
+  checked-by build

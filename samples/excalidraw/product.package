@@ -1,0 +1,306 @@
+-- Excalidraw, a drawing board in the browser. This file covers the part without which the product has no use:
+-- drawing and editing, saving and opening, live collaboration, sharing by link, and export.
+-- The places in the code for each part are in evidence.md. Where this file is not fully exact, evidence.md says so
+-- under "Nearly exact".
+
+idea "A person draws shapes with a hand-drawn look in the browser, alone or together with others, without an account."
+  who "Anybody who wants to sketch an idea, and developers who want a drawing board inside their own product."
+  outcome "The drawing stays in the browser, and leaves it as a file, a picture, a link or a live room."
+  will-not-do "It does not ask for an account."
+  will-not-do "It does not change a drawing that was already shared by link."
+
+platform drawing-board
+  form installable-web-app
+
+-- The npm package @excalidraw/excalidraw, a React component.
+platform npm-package
+  form library
+
+list shape-kinds
+  item rectangle
+  item diamond
+  item ellipse
+  item arrow
+  item line
+  item freedraw
+  item text
+  item image
+  item frame
+  item sticky-note
+  item web-embed
+
+list picture-forms
+  item png "A picture made of pixels."
+  item svg "A picture made of lines."
+
+-- The app has no sign-in. A drawer is a browser. In a room, a name that the person types stands beside the pointer.
+person drawer
+  identity not-known
+  uses drawing-board
+
+-- Another product that shows the drawing board inside its own page.
+program host-app
+  uses npm-package
+
+-- One drawing for each browser. All tabs of the browser share it.
+thing drawing
+  field background text
+
+-- The bytes of a picture. They are stored apart from the drawing.
+thing picture
+  field bytes file
+  field mime-type text
+  field last-used moment
+
+-- The code calls a shape an "element".
+thing shape
+  link drawing to drawing one
+  link picture to picture one-or-none
+  field kind one-of shape-kinds
+  field stroke-colour text
+  -- One more after each change.
+  field version number
+  -- A new random number after each change. It decides when two versions are equal.
+  field nonce number
+  -- The place in the stack, as text. A new text fits between any two others.
+  field order-key text
+  -- A random number that keeps the hand-drawn lines the same each time.
+  field seed number
+  state live start
+  state deleted
+  change live to deleted
+  change deleted to live
+
+-- A copy of a drawing at one moment, encrypted in the browser before it is sent.
+thing shared-copy
+  field code text
+  field content file
+  unique code
+
+thing room
+  link drawing to drawing one
+  field code text
+  unique code
+
+thing member
+  link room to room one
+  field name text
+
+access drawer reads drawing
+access drawer creates picture
+access drawer creates shape
+access drawer reads shape
+access drawer changes shape
+access drawer removes shape
+access drawer creates shared-copy
+access drawer reads shared-copy
+access drawer creates room
+access drawer reads room
+access drawer creates member
+access drawer removes member
+
+access host-app reads drawing
+access host-app creates shape
+access host-app reads shape
+access host-app removes shape
+
+
+-- DRAWING
+
+flow draw-a-shape
+  starter drawer
+  step draw
+    asks kind one-of shape-kinds
+    asks stroke-colour text
+    finds drawing
+    creates shape
+    ensures shape.drawing = drawing
+    ensures shape.kind = asked.kind
+    ensures shape.stroke-colour = asked.stroke-colour
+    ensures shape.state = live
+  end done
+
+flow place-a-picture
+  starter drawer
+  step place
+    asks bytes file
+    finds drawing
+    creates picture
+    creates shape
+    ensures picture.bytes = asked.bytes
+    ensures shape.drawing = drawing
+    ensures shape.picture = picture
+    ensures shape.kind = image
+    ensures shape.state = live
+  end done
+
+-- The colour stands for all that a person can change: place, size, angle, words, order and more.
+flow change-a-shape
+  starter drawer
+  step change
+    asks stroke-colour text
+    changes shape stroke-colour version nonce
+    requires shape.state = live
+    ensures shape.stroke-colour = asked.stroke-colour
+    ensures shape.version > before shape.version
+  end done
+
+-- The shape stays in memory with a mark, so that undo and the other members of a room can know of it.
+flow delete-a-shape
+  starter drawer
+  step delete
+    changes shape state version nonce
+    requires shape.state = live
+    ensures shape.state = deleted
+    ensures shape.version > before shape.version
+  end done
+
+-- Undo of a delete. The shape gets a higher version, not its old one.
+flow undo-a-delete
+  starter drawer
+  step undo
+    changes shape state version nonce
+    requires shape.state = deleted
+    ensures shape.state = live
+    ensures shape.version > before shape.version
+  end done
+
+
+-- FILES AND PICTURES
+
+flow save-to-a-file
+  starter drawer
+  step save
+    reads drawing
+    reads-each shape as s
+      where s.drawing = drawing
+  end done
+
+-- A .excalidraw file, or a PNG or SVG that holds the drawing.
+flow open-a-file
+  starter drawer
+  step replace
+    asks document file
+    finds drawing
+    removes-each shape as old
+      where old.drawing = drawing
+    creates-each shape as new
+      ensures new.drawing = drawing
+  end done
+
+flow export-a-picture
+  starter drawer
+  step export
+    asks form one-of picture-forms
+    asks with-drawing-inside yes-or-no
+    reads drawing
+    reads-each shape as s
+      where s.drawing = drawing
+      where s.state = live
+  end done
+
+
+-- SHARING BY LINK
+
+flow share-by-link
+  starter drawer
+  step send
+    reads drawing
+    reads-each shape as s
+      where s.drawing = drawing
+      where s.state = live
+    creates shared-copy
+  end done
+
+flow open-a-shared-link
+  starter drawer
+  step replace
+    asks code text
+    finds drawing
+    reads shared-copy content
+    removes-each shape as old
+      where old.drawing = drawing
+    creates-each shape as new
+      ensures new.drawing = drawing
+    requires shared-copy.code = asked.code
+  end done
+
+
+-- LIVE COLLABORATION
+
+flow start-a-room
+  starter drawer
+  step open
+    asks name text
+    reads drawing
+    creates room
+    creates member
+    ensures room.drawing = drawing
+    ensures member.room = room
+    ensures member.name = asked.name
+  end done
+
+flow join-a-room
+  starter drawer
+  step join
+    asks code text
+    asks name text
+    reads room
+    reads-each shape as s
+      where s.drawing = room.drawing
+    creates member
+    requires room.code = asked.code
+    ensures member.room = room
+    ensures member.name = asked.name
+  end done
+
+-- The person keeps the drawing as it is now. The room goes on for the others.
+flow leave-a-room
+  starter drawer
+  step leave
+    removes member
+  end done
+
+
+-- THE NPM PACKAGE
+
+-- The function updateScene. The host gives the whole new list of shapes.
+flow set-the-scene
+  starter host-app
+  step replace
+    finds drawing
+    removes-each shape as old
+      where old.drawing = drawing
+    creates-each shape as new
+      ensures new.drawing = drawing
+  end done
+
+-- The property onChange and the functions getSceneElements and serializeAsJSON.
+flow read-the-scene
+  starter host-app
+  step read
+    reads drawing
+    reads-each shape as s
+      where s.drawing = drawing
+  end done
+
+
+-- WHAT THE PARTS ABOVE CANNOT SAY
+
+statement two-edits-give-one-result about change-a-shape
+  given "Two members of one room have the same shape in the same version, and no connection."
+  do "Each changes the colour once. Then both connect again."
+  refuted-when "After one minute the two see different colours, or the shape does not have the change with the lower random number."
+  checked-by verifier
+
+statement the-picture-opens-again about export-a-picture
+  given "A drawing with ten shapes."
+  do "The checker exports it once in each form, with the drawing inside, and opens each picture as a file."
+  refuted-when "One of the ten shapes is missing, or cannot be edited."
+  checked-by verifier
+
+statement a-remote-change-is-not-in-undo about undo-a-delete
+  given "Two members are in one room. The first deletes a shape, and then the second draws a new one."
+  do "The first uses undo once."
+  refuted-when "The new shape of the second member disappears, or the deleted shape does not come back."
+  checked-by verifier
