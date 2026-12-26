@@ -108,11 +108,11 @@ They are good, and one of them may fit you better.
 | Project | What it is | Use it, and not this, when |
 | --- | --- | --- |
 | [OpenSpec](https://github.com/Fission-AI/OpenSpec) | Requirements and scenarios in Markdown, and a way to propose, make and archive each change | You have a code base and want your agent to agree with you on each change before it writes code |
-| [Spec Kit](https://github.com/github/spec-kit) | Steps for a coding agent: from a spec to a plan, to tasks, to code | You want a guided way from an idea to code, and prose is exact enough |
-| [Kiro](https://kiro.dev) | A code editor that makes requirements, a design and tasks before the code | You want all of this inside one editor |
-| [Allium](https://github.com/juxt/allium) | A language for behaviour, with a checker, and skills that make tests from a spec. **The nearest to this one.** | You want your agent to write tests from your spec |
+| [Spec Kit](https://github.com/github/spec-kit) | Ready processes for a coding agent: from a spec to a plan, to tasks, to code, and others for bugs and ideas | You want a guided way from an idea to code, and prose is exact enough |
+| [Kiro](https://kiro.dev) | A coding agent, in an editor, a terminal and the web. It makes requirements, a design and tasks before the code, and can turn requirements into tests with random inputs | You want all of this in one product, and the tests made for you |
+| [Allium](https://github.com/juxt/allium) | A language for behaviour, with a checker, and skills that write a spec from code, make tests from it, and find where the two differ. **The nearest to this one.** | You want your agent to write tests from your spec |
 | [Gherkin](https://cucumber.io/docs/gherkin/) | Examples as given, when, then, which Cucumber runs as tests | A set of examples says enough, and you want to run them |
-| [Quint](https://github.com/quint-co/quint), [TLA+](https://lamport.azurewebsites.net/tla/tla.html), [Alloy](https://alloytools.org) | Languages with tools that search a design for a state that breaks a rule | The hard part is the design itself, such as many machines that must agree |
+| [Quint](https://github.com/quint-co/quint), [TLA+](https://lamport.azurewebsites.net/tla/tla.html), [Alloy](https://alloytools.org) | Languages with tools that search a design for a state that breaks a rule. Quint can also test the code against the design. | The hard part is the design itself, such as many machines that must agree |
 
 You can use two together. For example, keep a package as the description of the product, and use OpenSpec or Spec Kit to
 plan the work.
