@@ -31,7 +31,7 @@ a limit for each minute, only with a setting of the product, and write that down
    start value.
 2. **People.** Make at least three persons of each known party, so that one can touch what belongs to another. A person who can
    also act as another party stands under both. When the product has only one user, say that nobody could touch what belongs to another.
-3. **Steps.** Ask through the same way in that the package means: the API, the page or the command. Send what was asked and picked, also
+3. **Steps.** When a page gives no reply, `done` means that the page did not refuse and showed no error. Ask through the same way in that the package means: the API, the page or the command. Send what was asked and picked, also
    when you know that it must be refused. **Never check in the adapter what the build must check.**
 4. **Gave.** Take it from the reply. Do not fill in from the database what the reply did not say.
 5. **Others.** Look into `evidence.md` for ways in that have no flow, and that touch the data of the package. These find the most.

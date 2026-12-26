@@ -1,7 +1,7 @@
 # Questions about Excalidraw
 
-These came up while we read the code. We may have missed a reason that the team knows. None of them stops the
-product from working.
+These came up while we read the code. We may have missed a reason that the team knows. Only the fifth
+one can lose work.
 
 ## 1. Which export function should the two package readmes show?
 
@@ -49,4 +49,18 @@ product from working.
 - **Seen by:** reading. Nobody ran it.
 - **Question:** the comment beside the second limit says that the two should be aligned. Is it meant for the file, or
   for the text?
+- **Answer:**
+
+## 5. Should a link that cannot be read empty the canvas?
+
+- **What happens:** a person has a drawing and opens the link of a shared copy. The app asks if the link may replace the
+  drawing, and the person says yes. Then the copy cannot be read, for example because it is not there. The person sees
+  "Importing from backend failed.", and the canvas is empty. When the link was opened in the same tab, undo brings the
+  drawing back. When it was opened as a new page, undo does nothing, and the copy in the browser is empty too. So the
+  drawing is lost.
+- **Why:** when the import fails, the function gives an empty object back, and the app uses its missing shapes as the new
+  drawing.
+- **Where:** [`excalidraw-app/data/index.ts:223-226`](https://github.com/excalidraw/excalidraw/blob/c2afe49b0c37eef1983e65fc6a4a15d873a1fd0c/excalidraw-app/data/index.ts#L223-L226), [`excalidraw-app/App.tsx:263-281`](https://github.com/excalidraw/excalidraw/blob/c2afe49b0c37eef1983e65fc6a4a15d873a1fd0c/excalidraw-app/App.tsx#L263-L281)
+- **Seen by:** a run, with a link to a copy that is not there. Both ways to open it were tried.
+- **Question:** should the old drawing stay when the import fails, as it does when a file cannot be read?
 - **Answer:**

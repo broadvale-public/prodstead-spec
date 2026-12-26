@@ -41,8 +41,8 @@ The places in the code are in `docs/hld.md`, section 4.
 | [User flows](docs/user-flows.md) | Product people, designers, testers | What happens to your own drawing when you join a room |
 | [High-level design](docs/hld.md) | Architects | Why the servers never merge anything |
 | [Low-level design](docs/lld.md) | Engineers who will change the code | One rectangle, from the pointer to the other members |
-| [product.package](product.package) | People and AI agents who want the product as an exact text | 15 flows in one file, with three statements to test |
-| [Questions](questions.md) | The people who work on Excalidraw | Four small points, such as a missing space in a class name |
+| [product.package](product.package) | People and AI agents who want the product as an exact text | 22 flows in one file, with four statements to test |
+| [Questions](questions.md) | The people who work on Excalidraw | Five points, such as a broken link that empties the canvas |
 | [Evidence](evidence.md) | Everybody who wants to check us | A line of code for each fact in the package |
 
 ## What it covers
@@ -53,12 +53,13 @@ export to PNG and SVG, and the main functions of the npm package.
 Not read, or only named: the shape library, charts and Mermaid import, AI features, flowchart keys, search, fonts,
 phone layout, most of the 104 actions, the code of the collaboration server (it is another repo), and Excalidraw+.
 
-We only read the code. We did not run the product.
+We read the code. Later, the package was compared with a running Excalidraw, without the
+live rooms, and corrected. [evidence.md](evidence.md) says what was compared.
 
 ## About this sample
 
 - **How it was made:** an AI agent used the two skills of [prodstead-spec](../../README.md) on the code. It read the code and
-  did not run it. A script checked that each place in the code exists. Then the agent opened the most important places a
+  did not run it. Later, a program [compared the package with the running product](verify/README.md). A script checked that each place in the code exists. Then the agent opened the most important places a
   second time. There can still be mistakes: when you find one, please open an issue.
 - **Version:** [`c2afe49b0c37`](https://github.com/excalidraw/excalidraw/tree/c2afe49b0c37eef1983e65fc6a4a15d873a1fd0c) of 2026-12-22. The product has changed since then.
 - **No security document:** the skills can write one. We left it out on purpose. It says what to test first and where a check

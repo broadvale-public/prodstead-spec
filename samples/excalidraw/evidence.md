@@ -7,7 +7,7 @@ Part covered: drawing and editing, saving and opening, live collaboration, shari
 
 Counted: 342. That is 104 named actions, 19 tools, 105 exported names of the npm package (types not counted), 56
 properties of the component, 37 members of its API object, 7 socket events that the browser listens to, 8 kinds of
-message inside them, 5 kinds of address and 1 file handler. 28 of them start a flow of the package. The socket events
+message inside them, 5 kinds of address and 1 file handler. 31 of them start a flow of the package. The socket events
 are described in `docs/hld.md`.
 
 - The named actions: menu items, buttons and shortcuts | [`packages/excalidraw/actions/types.ts:46`](https://github.com/excalidraw/excalidraw/blob/c2afe49b0c37eef1983e65fc6a4a15d873a1fd0c/packages/excalidraw/actions/types.ts#L46) | `export type ActionName =`
@@ -41,6 +41,7 @@ are described in `docs/hld.md`.
 - drawing: the shapes, as JSON in the browser | [`excalidraw-app/app_constants.ts:51`](https://github.com/excalidraw/excalidraw/blob/c2afe49b0c37eef1983e65fc6a4a15d873a1fd0c/excalidraw-app/app_constants.ts#L51) | `LOCAL_STORAGE_ELEMENTS: "excalidraw"`
 - drawing.background is one of the settings that go into a file | [`packages/excalidraw/appState.ts:338`](https://github.com/excalidraw/excalidraw/blob/c2afe49b0c37eef1983e65fc6a4a15d873a1fd0c/packages/excalidraw/appState.ts#L338) | `viewBackgroundColor: { browser: true, export: true, server: true }`
 - picture: the bytes are in another browser store | [`excalidraw-app/data/LocalData.ts:49`](https://github.com/excalidraw/excalidraw/blob/c2afe49b0c37eef1983e65fc6a4a15d873a1fd0c/excalidraw-app/data/LocalData.ts#L49) | `const filesStore = createStore("files-db", "files-store");`
+- shape.holder: the box or the note that words are in | [`packages/element/src/types.ts:312`](https://github.com/excalidraw/excalidraw/blob/c2afe49b0c37eef1983e65fc6a4a15d873a1fd0c/packages/element/src/types.ts#L312) | `containerId: ExcalidrawTextContainer["id"] | null;`
 - picture.last-used decides when an unused one is removed | [`excalidraw-app/data/LocalData.ts:63`](https://github.com/excalidraw/excalidraw/blob/c2afe49b0c37eef1983e65fc6a4a15d873a1fd0c/excalidraw-app/data/LocalData.ts#L63) | `Date.now() - imageData.lastRetrieved > 24 * 3600 * 1000) &&`
 - room: the saved drawing of a room | [`excalidraw-app/data/firebase.ts:207`](https://github.com/excalidraw/excalidraw/blob/c2afe49b0c37eef1983e65fc6a4a15d873a1fd0c/excalidraw-app/data/firebase.ts#L207) | `const docRef = doc(firestore, "scenes", roomId);`
 - room.code comes from random bytes | [`excalidraw-app/app_constants.ts:48`](https://github.com/excalidraw/excalidraw/blob/c2afe49b0c37eef1983e65fc6a4a15d873a1fd0c/excalidraw-app/app_constants.ts#L48) | `export const ROOM_ID_BYTES = 10;`
@@ -56,14 +57,27 @@ are described in `docs/hld.md`.
 ## Flows
 
 - draw-a-shape: a box, diamond, ellipse or note | [`packages/excalidraw/components/App.tsx:8051`](https://github.com/excalidraw/excalidraw/blob/c2afe49b0c37eef1983e65fc6a4a15d873a1fd0c/packages/excalidraw/components/App.tsx#L8051) | `this.createGenericElementOnPointerDown(`
+- draw-a-shape: the colour comes from the panel, and pictures and frames have none | [`packages/element/src/comparisons.ts:18`](https://github.com/excalidraw/excalidraw/blob/c2afe49b0c37eef1983e65fc6a4a15d873a1fd0c/packages/element/src/comparisons.ts#L18) | `export const hasStrokeColor = (type: ElementOrToolType) =>`
+- draw-a-frame | [`packages/excalidraw/components/App.tsx:8024`](https://github.com/excalidraw/excalidraw/blob/c2afe49b0c37eef1983e65fc6a4a15d873a1fd0c/packages/excalidraw/components/App.tsx#L8024) | `this.createFrameElementOnPointerDown(`
+- place-the-same-picture-again: the name of a picture is made from its bytes | [`packages/excalidraw/components/App.tsx:10577`](https://github.com/excalidraw/excalidraw/blob/c2afe49b0c37eef1983e65fc6a4a15d873a1fd0c/packages/excalidraw/components/App.tsx#L10577) | `const existingFileData = this.files[fileId];`
+- place-the-same-picture-again: last-used can change | [`packages/excalidraw/components/App.tsx:10618`](https://github.com/excalidraw/excalidraw/blob/c2afe49b0c37eef1983e65fc6a4a15d873a1fd0c/packages/excalidraw/components/App.tsx#L10618) | `lastRetrieved: Date.now(),`
 - place-a-picture: the picture is made smaller first | [`packages/excalidraw/components/App.tsx:10582`](https://github.com/excalidraw/excalidraw/blob/c2afe49b0c37eef1983e65fc6a4a15d873a1fd0c/packages/excalidraw/components/App.tsx#L10582) | `imageFile = await resizeImageFile(imageFile, {`
 - change-a-shape: the version goes up by one | [`packages/element/src/mutateElement.ts:145`](https://github.com/excalidraw/excalidraw/blob/c2afe49b0c37eef1983e65fc6a4a15d873a1fd0c/packages/element/src/mutateElement.ts#L145) | `element.version = updates.version ?? element.version + 1;`
 - delete-a-shape: the shape gets a mark | [`packages/excalidraw/actions/actionDeleteSelected.tsx:80`](https://github.com/excalidraw/excalidraw/blob/c2afe49b0c37eef1983e65fc6a4a15d873a1fd0c/packages/excalidraw/actions/actionDeleteSelected.tsx#L80) | `return newElementWith(el, { isDeleted: true });`
+- delete-a-shape: the words inside it go too | [`packages/excalidraw/actions/actionDeleteSelected.tsx:64`](https://github.com/excalidraw/excalidraw/blob/c2afe49b0c37eef1983e65fc6a4a15d873a1fd0c/packages/excalidraw/actions/actionDeleteSelected.tsx#L64) | `if (shouldDelete(el) || (container && shouldDelete(container))) {`
+- delete-all-shapes: select all, then delete | [`packages/excalidraw/actions/actionDeleteSelected.tsx:80`](https://github.com/excalidraw/excalidraw/blob/c2afe49b0c37eef1983e65fc6a4a15d873a1fd0c/packages/excalidraw/actions/actionDeleteSelected.tsx#L80) | `return newElementWith(el, { isDeleted: true });`
+- clear-the-canvas: every shape gets the mark | [`packages/excalidraw/actions/actionCanvas.tsx:100`](https://github.com/excalidraw/excalidraw/blob/c2afe49b0c37eef1983e65fc6a4a15d873a1fd0c/packages/excalidraw/actions/actionCanvas.tsx#L100) | `newElementWith(element, { isDeleted: true }),`
+- change-the-background | [`packages/excalidraw/actions/actionCanvas.tsx:48`](https://github.com/excalidraw/excalidraw/blob/c2afe49b0c37eef1983e65fc6a4a15d873a1fd0c/packages/excalidraw/actions/actionCanvas.tsx#L48) | `name: "changeViewBackgroundColor",`
+- load-the-app-again: the copy in the browser has no deleted shapes | [`excalidraw-app/data/LocalData.ts:92`](https://github.com/excalidraw/excalidraw/blob/c2afe49b0c37eef1983e65fc6a4a15d873a1fd0c/excalidraw-app/data/LocalData.ts#L92) | `JSON.stringify(getNonDeletedElements(elements)),`
+- load-the-app-again: the pictures that it uses get a new last-used | [`excalidraw-app/data/LocalData.ts:191`](https://github.com/excalidraw/excalidraw/blob/c2afe49b0c37eef1983e65fc6a4a15d873a1fd0c/excalidraw-app/data/LocalData.ts#L191) | `lastRetrieved: Date.now(),`
 - undo-a-delete: undo makes a new version | [`packages/history/src/history.ts:33`](https://github.com/excalidraw/excalidraw/blob/c2afe49b0c37eef1983e65fc6a4a15d873a1fd0c/packages/history/src/history.ts#L33) | `excludedProperties: new Set(["version", "versionNonce"]),`
 - save-to-a-file: JSON with pictures inside | [`packages/excalidraw/data/json.ts:82`](https://github.com/excalidraw/excalidraw/blob/c2afe49b0c37eef1983e65fc6a4a15d873a1fd0c/packages/excalidraw/data/json.ts#L82) | `serializeAsJSON(elements, appState, files, "local");`
 - open-a-file: asks first when the canvas is not empty | [`packages/excalidraw/actions/actionExport.tsx:435`](https://github.com/excalidraw/excalidraw/blob/c2afe49b0c37eef1983e65fc6a4a15d873a1fd0c/packages/excalidraw/actions/actionExport.tsx#L435) | `the file replaces the scene, so ask first unless the canvas is empty`
 - open-a-file: undo brings the old drawing back | [`packages/excalidraw/actions/actionExport.tsx:474`](https://github.com/excalidraw/excalidraw/blob/c2afe49b0c37eef1983e65fc6a4a15d873a1fd0c/packages/excalidraw/actions/actionExport.tsx#L474) | `captureUpdate: CaptureUpdateAction.IMMEDIATELY,`
+- open-a-file: pictures come with the file | [`packages/excalidraw/data/blob.ts:185`](https://github.com/excalidraw/excalidraw/blob/c2afe49b0c37eef1983e65fc6a4a15d873a1fd0c/packages/excalidraw/data/blob.ts#L185) | `files: data.files || {},`
+- export-a-picture: not when the canvas is empty | [`packages/excalidraw/data/index.ts:144`](https://github.com/excalidraw/excalidraw/blob/c2afe49b0c37eef1983e65fc6a4a15d873a1fd0c/packages/excalidraw/data/index.ts#L144) | `throw new Error(t("alerts.cannotExportEmptyCanvas"));`
 - export-a-picture: the drawing goes into the PNG | [`packages/excalidraw/data/index.ts:278`](https://github.com/excalidraw/excalidraw/blob/c2afe49b0c37eef1983e65fc6a4a15d873a1fd0c/packages/excalidraw/data/index.ts#L278) | `return encodePngMetadata({`
+- share-by-link: not when the canvas is empty | [`excalidraw-app/App.tsx:785`](https://github.com/excalidraw/excalidraw/blob/c2afe49b0c37eef1983e65fc6a4a15d873a1fd0c/excalidraw-app/App.tsx#L785) | `throw new Error(t("alerts.cannotExportEmptyCanvas"));`
 - share-by-link: encrypted before it is sent | [`excalidraw-app/data/index.ts:269`](https://github.com/excalidraw/excalidraw/blob/c2afe49b0c37eef1983e65fc6a4a15d873a1fd0c/excalidraw-app/data/index.ts#L269) | `const payload = await compressData(`
 - share-by-link: the key stays behind the # sign | [`excalidraw-app/data/index.ts:299`](https://github.com/excalidraw/excalidraw/blob/c2afe49b0c37eef1983e65fc6a4a15d873a1fd0c/excalidraw-app/data/index.ts#L299) | `url.hash = `json=${json.id},${encryptionKey}`;`
 - open-a-shared-link: asks first when the canvas is not empty | [`excalidraw-app/App.tsx:260`](https://github.com/excalidraw/excalidraw/blob/c2afe49b0c37eef1983e65fc6a4a15d873a1fd0c/excalidraw-app/App.tsx#L260) | `(await openConfirmModal(shareableLinkConfirmDialog))`
@@ -71,6 +85,8 @@ are described in `docs/hld.md`.
 - join-a-room: the canvas is emptied first | [`excalidraw-app/collab/Collab.tsx:695`](https://github.com/excalidraw/excalidraw/blob/c2afe49b0c37eef1983e65fc6a4a15d873a1fd0c/excalidraw-app/collab/Collab.tsx#L695) | `when joining existing room, don't merge it with current scene data`
 - leave-a-room: asks before the local drawing is replaced | [`excalidraw-app/collab/Collab.tsx:433`](https://github.com/excalidraw/excalidraw/blob/c2afe49b0c37eef1983e65fc6a4a15d873a1fd0c/excalidraw-app/collab/Collab.tsx#L433) | `window.confirm(t("alerts.collabStopOverridePrompt"))`
 - set-the-scene: the whole list is replaced | [`packages/excalidraw/components/App.tsx:5042`](https://github.com/excalidraw/excalidraw/blob/c2afe49b0c37eef1983e65fc6a4a15d873a1fd0c/packages/excalidraw/components/App.tsx#L5042) | `this.scene.replaceAllElements(elements);`
+- read-the-scene: all shapes | [`packages/excalidraw/components/App.tsx:2729`](https://github.com/excalidraw/excalidraw/blob/c2afe49b0c37eef1983e65fc6a4a15d873a1fd0c/packages/excalidraw/components/App.tsx#L2729) | `public getSceneElementsIncludingDeleted = () => {`
+- read-the-live-shapes | [`packages/excalidraw/components/App.tsx:2737`](https://github.com/excalidraw/excalidraw/blob/c2afe49b0c37eef1983e65fc6a4a15d873a1fd0c/packages/excalidraw/components/App.tsx#L2737) | `public getSceneElements = () => {`
 - read-the-scene: not while the drawing still loads | [`packages/excalidraw/components/App.tsx:4537`](https://github.com/excalidraw/excalidraw/blob/c2afe49b0c37eef1983e65fc6a4a15d873a1fd0c/packages/excalidraw/components/App.tsx#L4537) | `if (!this.state.isLoading) {`
 - two-edits-give-one-result: the higher version wins | [`packages/excalidraw/data/reconcile.ts:37`](https://github.com/excalidraw/excalidraw/blob/c2afe49b0c37eef1983e65fc6a4a15d873a1fd0c/packages/excalidraw/data/reconcile.ts#L37) | `local.version > remote.version ||`
 - two-edits-give-one-result: then the lower random number | [`packages/excalidraw/data/reconcile.ts:41`](https://github.com/excalidraw/excalidraw/blob/c2afe49b0c37eef1983e65fc6a4a15d873a1fd0c/packages/excalidraw/data/reconcile.ts#L41) | `local.versionNonce <= remote.versionNonce))`
@@ -97,14 +113,41 @@ The values are not copied here.
 - "One drawing" for a room: each member holds a full copy, and the store has one more | [`excalidraw-app/collab/Collab.tsx:1012`](https://github.com/excalidraw/excalidraw/blob/c2afe49b0c37eef1983e65fc6a4a15d873a1fd0c/excalidraw-app/collab/Collab.tsx#L1012) | `source of truth for the scene: collaborators only relay changes as they`
 - "shape.kind" has names for people. The code says stickynote and embeddable | [`packages/common/src/constants.ts:695`](https://github.com/excalidraw/excalidraw/blob/c2afe49b0c37eef1983e65fc6a4a15d873a1fd0c/packages/common/src/constants.ts#L695) | `stickynote: "stickynote",`
 - "removes-each" at open and set: the old shapes leave the list. Undo can bring them back | [`packages/excalidraw/components/App.tsx:3143`](https://github.com/excalidraw/excalidraw/blob/c2afe49b0c37eef1983e65fc6a4a15d873a1fd0c/packages/excalidraw/components/App.tsx#L3143) | `this.scene.replaceAllElements(actionResult.elements);`
+- "removes-each" and "creates-each" at open and set: a shape that is in the old list and in the new one keeps its id. So it stays, and may change | [`packages/excalidraw/components/App.tsx:5042`](https://github.com/excalidraw/excalidraw/blob/c2afe49b0c37eef1983e65fc6a4a15d873a1fd0c/packages/excalidraw/components/App.tsx#L5042) | `this.scene.replaceAllElements(elements);`
+- "place-a-picture" does not say that the bytes stay the same. An SVG is written again in a normal form, and a large picture is made smaller. The statement a-small-png-keeps-its-bytes says the part that is true | [`packages/excalidraw/components/App.tsx:10555`](https://github.com/excalidraw/excalidraw/blob/c2afe49b0c37eef1983e65fc6a4a15d873a1fd0c/packages/excalidraw/components/App.tsx#L10555) | `normalizeSVG(await imageFile.text()),`
+- "open-a-shared-link" does not say that the pictures come from Firebase Storage later | [`excalidraw-app/App.tsx:517`](https://github.com/excalidraw/excalidraw/blob/c2afe49b0c37eef1983e65fc6a4a15d873a1fd0c/excalidraw-app/App.tsx#L517) | `loadFilesFromFirebase(`
+- "save-to-a-file" does not say that the file also holds the pictures of the live shapes | [`packages/excalidraw/data/json.ts:64`](https://github.com/excalidraw/excalidraw/blob/c2afe49b0c37eef1983e65fc6a4a15d873a1fd0c/packages/excalidraw/data/json.ts#L64) | `? filterOutDeletedFiles(elements, files)`
+- "draw-a-shape" with a note: the words of a note are never transparent, so that colour becomes the normal one | [`packages/element/src/newElement.ts:196`](https://github.com/excalidraw/excalidraw/blob/c2afe49b0c37eef1983e65fc6a4a15d873a1fd0c/packages/element/src/newElement.ts#L196) | `Style invariants of a sticky note: never-transparent colors, solid fill.`
+- "undo-a-delete" brings back the words of a shape. Words that were deleted earlier, before their shape, stay deleted | [`packages/history/src/history.ts:140`](https://github.com/excalidraw/excalidraw/blob/c2afe49b0c37eef1983e65fc6a4a15d873a1fd0c/packages/history/src/history.ts#L140) | `public undo<TAppState extends HistoryAppState>(`
+- "change-a-shape": when the shape is the words of a note, the note gets the colour too. The package finds the note by its place in the stack | [`packages/excalidraw/actions/actionProperties.tsx:420`](https://github.com/excalidraw/excalidraw/blob/c2afe49b0c37eef1983e65fc6a4a15d873a1fd0c/packages/excalidraw/actions/actionProperties.tsx#L420) | `// a note has no stroke: its "stroke" is the ink of its text and footer`
 - "with the lower random number": not while a person is still drawing or resizing that shape | [`packages/excalidraw/data/reconcile.ts:34`](https://github.com/excalidraw/excalidraw/blob/c2afe49b0c37eef1983e65fc6a4a15d873a1fd0c/packages/excalidraw/data/reconcile.ts#L34) | `(local.id === localAppState.resizingElement?.id ||`
 - "creates-each" at open: old files are repaired first | [`packages/excalidraw/data/blob.ts:166`](https://github.com/excalidraw/excalidraw/blob/c2afe49b0c37eef1983e65fc6a4a15d873a1fd0c/packages/excalidraw/data/blob.ts#L166) | `const elements = restoreElements(data.elements, localElements, {`
 - "Undo" stands for all changes, not only for a delete | [`packages/history/src/history.ts:140`](https://github.com/excalidraw/excalidraw/blob/c2afe49b0c37eef1983e65fc6a4a15d873a1fd0c/packages/history/src/history.ts#L140) | `public undo<TAppState extends HistoryAppState>(`
 - A shape gets its first versions while the pointer still moves, so a finished shape is not at version 1 | [`packages/element/src/newElement.ts:165`](https://github.com/excalidraw/excalidraw/blob/c2afe49b0c37eef1983e65fc6a4a15d873a1fd0c/packages/element/src/newElement.ts#L165) | `version: rest.version || 1,`
 
+## Compared with the running product
+
+A program made 3,300 random requests to the app in three browsers, and to a page that uses the npm package, in a closed
+network. After each one it compared the change of the shapes, the pictures and the background, or the answer, with the
+package.
+
+Of 91 claims, 69 were not refuted, 1 was refuted and 21 were not checked.
+
+**Refuted:** a link that cannot be read empties the canvas. We think that this is a fault of the app. See question 5.
+
+**Corrected in the package after the run:** the words inside a shape go and come back with it, and get its colour. A
+new arrow or frame changes the version of other shapes. A frame and a picture have no colour to pick. The same picture
+is stored once. A file or a link also brings its background, and a file its pictures. Seven flows were missing, such as
+`load-the-app-again` and `clear-the-canvas`.
+
+**Not checked:** the live rooms, and the two statements about them, because they need two other products. Also what a picture
+shows when the drawing is not inside it, and the pictures inside a saved file.
+
+The adapter leaves out what stands under "Nearly exact". With `ALL=1` it asks for some of that too, and then more is refuted.
+
 ## Left out
 
-- 96 of the 104 actions: redo, copy and paste, alignment, grouping, order, fonts, zoom, grid, themes and the like.
+- 94 of the 104 actions: redo, copy and paste, alignment, grouping, order, fonts, zoom, grid, themes and the like.
 - 8 tools: selection, lasso, eraser, hand, laser, bucket fill, automatic shapes, AI frame.
 - The shape library, search, charts and Mermaid import, AI features, the command palette.
 - Most properties and functions of the npm package, and `@excalidraw/utils`.

@@ -26,20 +26,27 @@ once in 20 seconds. [`excalidraw-app/app_constants.ts:2`](https://github.com/exc
 | Flow | Who | Where it starts | What is different after it |
 |---|---|---|---|
 | `draw-a-shape` | drawer | A tool, then the canvas | One more shape |
+| `draw-a-frame` | drawer | Frame tool, then the canvas | One more frame. The shapes inside it belong to it |
 | `place-a-picture` | drawer | Picture tool, or drop a file | One more shape, and the picture is stored |
+| `place-the-same-picture-again` | drawer | The same | One more shape. The picture is not stored again |
 | `change-a-shape` | drawer | Drag, or the side panel | The shape has a higher version |
-| `delete-a-shape` | drawer | Delete key | The shape is marked as deleted |
+| `delete-a-shape` | drawer | Delete key | The shape is marked as deleted, and the words inside it too |
+| `delete-all-shapes` | drawer | Ctrl or Cmd+A, then the Delete key | All shapes are marked as deleted |
+| `clear-the-canvas` | drawer | Main menu | The same, and the background is white again |
+| `change-the-background` | drawer | Main menu | The canvas has another colour |
 | `undo-a-delete` | drawer | Ctrl or Cmd+Z | The shape is back |
+| `load-the-app-again` | drawer | The page loads | Deleted shapes are gone for good |
 | `save-to-a-file` | drawer | Ctrl or Cmd+S, or the menu | A `.excalidraw` file |
-| `open-a-file` | drawer | Ctrl or Cmd+O, or drop a file | The file replaces the drawing |
+| `open-a-file` | drawer | Ctrl or Cmd+O, or drop a file | The file replaces the drawing and the background |
 | `export-a-picture` | drawer | Export dialog | A PNG or SVG, or a picture in the clipboard |
 | `share-by-link` | drawer | Share dialog | A link to a copy |
-| `open-a-shared-link` | drawer | An address with `#json=` | The copy replaces the drawing |
+| `open-a-shared-link` | drawer | An address with `#json=` | The copy replaces the drawing and the background |
 | `start-a-room` | drawer | Share dialog | A live room with a link |
 | `join-a-room` | drawer | An address with `#room=` | The person sees the drawing of the room |
 | `leave-a-room` | drawer | Share dialog, "Stop session" | The person works alone on the drawing |
 | `set-the-scene` | host-app | The function `updateScene` | The board shows the new list of shapes |
-| `read-the-scene` | host-app | `onChange`, `getSceneElements` | Nothing |
+| `read-the-scene` | host-app | `onChange`, `getSceneElementsIncludingDeleted` | Nothing |
+| `read-the-live-shapes` | host-app | `getSceneElements` | Nothing |
 
 The places are in `.prodstead/evidence.md`, under "Ways in" and "Flows".
 
@@ -115,7 +122,8 @@ flowchart TD
 - The link shows the drawing as it was at that moment. Later changes, on both sides, do not reach the other person.
   The dialog calls it a "read-only link".
 - The second person can say no. Then their own drawing stays.
-- When the copy cannot be read, the person sees "Importing from backend failed."
+- When the copy cannot be read, the person sees "Importing from backend failed." The canvas is empty then, also when
+  it had a drawing. See question 5.
 
 [`excalidraw-app/App.tsx:784-786`](https://github.com/excalidraw/excalidraw/blob/c2afe49b0c37eef1983e65fc6a4a15d873a1fd0c/excalidraw-app/App.tsx#L784-L786), [`excalidraw-app/data/index.ts:262-321`](https://github.com/excalidraw/excalidraw/blob/c2afe49b0c37eef1983e65fc6a4a15d873a1fd0c/excalidraw-app/data/index.ts#L262-L321), [`excalidraw-app/App.tsx:253-304`](https://github.com/excalidraw/excalidraw/blob/c2afe49b0c37eef1983e65fc6a4a15d873a1fd0c/excalidraw-app/App.tsx#L253-L304),
 [`excalidraw-app/data/index.ts:223-226`](https://github.com/excalidraw/excalidraw/blob/c2afe49b0c37eef1983e65fc6a4a15d873a1fd0c/excalidraw-app/data/index.ts#L223-L226), [`packages/excalidraw/locales/en.json:468`](https://github.com/excalidraw/excalidraw/blob/c2afe49b0c37eef1983e65fc6a4a15d873a1fd0c/packages/excalidraw/locales/en.json#L468)
@@ -177,7 +185,7 @@ may take this change back.
 
 ## 5. The life of things
 
-A shape is never taken out at once. Undo needs it, and the other members of a room must hear that it is gone.
+A shape is never taken out at once. It leaves when the page loads again, or when another drawing takes its place. Undo needs it, and the other members of a room must hear that it is gone.
 
 ```mermaid
 stateDiagram-v2
@@ -185,6 +193,7 @@ stateDiagram-v2
   live --> live: change
   live --> deleted: delete
   deleted --> live: undo
+  deleted --> [*]: load the page again
 ```
 
 [`packages/excalidraw/actions/actionDeleteSelected.tsx:80`](https://github.com/excalidraw/excalidraw/blob/c2afe49b0c37eef1983e65fc6a4a15d873a1fd0c/packages/excalidraw/actions/actionDeleteSelected.tsx#L80), [`packages/element/src/types.ts:86`](https://github.com/excalidraw/excalidraw/blob/c2afe49b0c37eef1983e65fc6a4a15d873a1fd0c/packages/element/src/types.ts#L86)

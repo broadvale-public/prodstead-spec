@@ -46,8 +46,9 @@ program host-app
 thing drawing
   field background text
 
--- The bytes of a picture. They are stored apart from the drawing.
+-- The bytes of a picture. They are stored apart from the drawing, once in each browser.
 thing picture
+  link drawing to drawing one
   field bytes file
   field mime-type text
   field last-used moment
@@ -56,6 +57,8 @@ thing picture
 thing shape
   link drawing to drawing one
   link picture to picture one-or-none
+  -- For words inside another shape, such as a box or a note: that shape.
+  link holder to shape one-or-none
   field kind one-of shape-kinds
   field stroke-colour text
   -- One more after each change.
@@ -87,7 +90,9 @@ thing member
   field name text
 
 access drawer reads drawing
+access drawer changes drawing
 access drawer creates picture
+access drawer changes picture
 access drawer creates shape
 access drawer reads shape
 access drawer changes shape
@@ -107,6 +112,7 @@ access host-app removes shape
 
 -- DRAWING
 
+-- A frame and a picture have no colour of their own to pick, so they have other flows.
 flow draw-a-shape
   starter drawer
   step draw
@@ -114,9 +120,31 @@ flow draw-a-shape
     asks stroke-colour text
     finds drawing
     creates shape
+    -- The words that the person types into a new note.
+    creates-each shape as words
+      ensures words.drawing = drawing
+      ensures words.kind = text
+    -- A line or an arrow that ends on another shape, a frame around it, or words in it: the other shape gets a new version.
+    changes-each shape as other version nonce
+      where other.drawing = drawing
+    requires asked.kind != image
+    requires asked.kind != frame
     ensures shape.drawing = drawing
     ensures shape.kind = asked.kind
     ensures shape.stroke-colour = asked.stroke-colour
+    ensures shape.state = live
+  end done
+
+flow draw-a-frame
+  starter drawer
+  step draw
+    finds drawing
+    creates shape
+    -- The shapes that are inside the new frame get a new version.
+    changes-each shape as other version nonce
+      where other.drawing = drawing
+    ensures shape.drawing = drawing
+    ensures shape.kind = frame
     ensures shape.state = live
   end done
 
@@ -127,7 +155,21 @@ flow place-a-picture
     finds drawing
     creates picture
     creates shape
-    ensures picture.bytes = asked.bytes
+    ensures picture.drawing = drawing
+    ensures shape.drawing = drawing
+    ensures shape.picture = picture
+    ensures shape.kind = image
+    ensures shape.state = live
+  end done
+
+-- The bytes are there already, so only a shape is new.
+flow place-the-same-picture-again
+  starter drawer
+  step place
+    finds drawing
+    changes picture last-used
+    creates shape
+    requires picture.drawing = drawing
     ensures shape.drawing = drawing
     ensures shape.picture = picture
     ensures shape.kind = image
@@ -140,7 +182,19 @@ flow change-a-shape
   step change
     asks stroke-colour text
     changes shape stroke-colour version nonce
+    -- The words inside the shape can get the colour too.
+    changes-each shape as words stroke-colour version nonce
+      where words.holder = shape
+      where words.state = live
+    -- A note and its words have one colour. So when the shape is the words of a note, the note changes too.
+    -- No line can name the holder itself, so its place in the stack stands for it.
+    changes-each shape as note stroke-colour version nonce
+      where note.drawing = shape.drawing
+      where note.kind = sticky-note
+      where note.order-key = shape.holder.order-key
     requires shape.state = live
+    requires shape.kind != image
+    requires shape.kind != frame
     ensures shape.stroke-colour = asked.stroke-colour
     ensures shape.version > before shape.version
   end done
@@ -150,19 +204,87 @@ flow delete-a-shape
   starter drawer
   step delete
     changes shape state version nonce
+    -- The words inside it go too.
+    changes-each shape as words state version nonce
+      where words.holder = shape
+      where words.state = live
+      ensures words.state = deleted
+    -- What was tied to it, such as an arrow, gets a new version.
+    changes-each shape as other version nonce
+      where other.drawing = shape.drawing
+      where other.holder != shape
     requires shape.state = live
     ensures shape.state = deleted
     ensures shape.version > before shape.version
   end done
 
--- Undo of a delete. The shape gets a higher version, not its old one.
+flow delete-all-shapes
+  starter drawer
+  step delete
+    finds drawing
+    changes-each shape as s state version nonce
+      where s.drawing = drawing
+      where s.state = live
+      ensures s.state = deleted
+  end done
+
+-- Also sets the background and the other settings back to their first values.
+flow clear-the-canvas
+  starter drawer
+  step clear
+    changes drawing background
+    changes-each shape as s state version nonce
+      where s.drawing = drawing
+      where s.state = live
+      ensures s.state = deleted
+  end done
+
+flow change-the-background
+  starter drawer
+  step change
+    asks background text
+    changes drawing background
+    ensures drawing.background = asked.background
+  end done
+
+-- Undo of a delete, right after it. The shape gets a higher version, not its old one.
 flow undo-a-delete
   starter drawer
+  step delete
+    changes shape state version nonce
+    changes-each shape as words state version nonce
+      where words.holder = shape
+      where words.state = live
+      ensures words.state = deleted
+    changes-each shape as other version nonce
+      where other.drawing = shape.drawing
+      where other.holder != shape
+    requires shape.state = live
+    ensures shape.state = deleted
   step undo
     changes shape state version nonce
+    changes-each shape as words state version nonce
+      where words.holder = shape
+      where words.state = deleted
+      ensures words.state = live
+    changes-each shape as other version nonce
+      where other.drawing = shape.drawing
+      where other.holder != shape
     requires shape.state = deleted
     ensures shape.state = live
     ensures shape.version > before shape.version
+  end done
+
+-- The page starts again from the copy in the browser. That copy has no deleted shapes, so an undo can no longer bring them back.
+flow load-the-app-again
+  starter drawer
+  step load
+    finds drawing
+    removes-each shape as gone
+      where gone.drawing = drawing
+      where gone.state = deleted
+    changes-each picture as p last-used
+      where p.drawing = drawing
   end done
 
 
@@ -181,11 +303,13 @@ flow open-a-file
   starter drawer
   step replace
     asks document file
-    finds drawing
+    changes drawing background
     removes-each shape as old
       where old.drawing = drawing
     creates-each shape as new
       ensures new.drawing = drawing
+    creates-each picture as p
+      ensures p.drawing = drawing
   end done
 
 flow export-a-picture
@@ -197,6 +321,9 @@ flow export-a-picture
     reads-each shape as s
       where s.drawing = drawing
       where s.state = live
+    requires count shape as any > 0
+      where any.drawing = drawing
+      where any.state = live
   end done
 
 
@@ -210,13 +337,16 @@ flow share-by-link
       where s.drawing = drawing
       where s.state = live
     creates shared-copy
+    requires count shape as any > 0
+      where any.drawing = drawing
+      where any.state = live
   end done
 
 flow open-a-shared-link
   starter drawer
   step replace
     asks code text
-    finds drawing
+    changes drawing background
     reads shared-copy content
     removes-each shape as old
       where old.drawing = drawing
@@ -275,13 +405,23 @@ flow set-the-scene
       ensures new.drawing = drawing
   end done
 
--- The property onChange and the functions getSceneElements and serializeAsJSON.
+-- The property onChange and the function getSceneElementsIncludingDeleted.
 flow read-the-scene
   starter host-app
   step read
     reads drawing
     reads-each shape as s
       where s.drawing = drawing
+  end done
+
+-- The function getSceneElements. Most hosts give its result to serializeAsJSON.
+flow read-the-live-shapes
+  starter host-app
+  step read-live
+    reads drawing
+    reads-each shape as s
+      where s.drawing = drawing
+      where s.state = live
   end done
 
 
@@ -291,6 +431,12 @@ statement two-edits-give-one-result about change-a-shape
   given "Two members of one room have the same shape in the same version, and no connection."
   do "Each changes the colour once. Then both connect again."
   refuted-when "After one minute the two see different colours, or the shape does not have the change with the lower random number."
+  checked-by verifier
+
+statement a-small-png-keeps-its-bytes about place-a-picture
+  given "A PNG with no side above 1440 pixels."
+  do "The checker places it."
+  refuted-when "The stored bytes are not the bytes of the PNG."
   checked-by verifier
 
 statement the-picture-opens-again about export-a-picture
