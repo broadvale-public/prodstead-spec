@@ -1,4 +1,4 @@
--- Wrong. Fails rule R19: the step moves a note from draft to gone, and the thing has no such change.
+-- Wrong. Fails rule R20: the step moves a note from draft to gone, and the thing has no such change.
 
 idea "A person keeps one note."
 
@@ -6,7 +6,7 @@ platform web
   form website
 
 person writer
-  identity not-signed-in
+  identity not-known
   uses web
 
 thing note

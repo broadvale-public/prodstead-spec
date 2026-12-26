@@ -1,4 +1,4 @@
--- Wrong. Fails rule R8: the link points at a person who is not signed in.
+-- Wrong. Fails rule R8: the link points at a person whose identity is "not-known".
 
 idea "A person keeps one note."
 
@@ -6,7 +6,7 @@ platform web
   form website
 
 person writer
-  identity not-signed-in
+  identity not-known
   uses web
 
 thing note

@@ -6,7 +6,7 @@ platform web
   form website
 
 person writer
-  identity not-signed-in
+  identity not-known
   uses web
 
 thing note

@@ -1,0 +1,22 @@
+-- Wrong. Fails rule R11: "nothing" stands on the right, and the field is not optional.
+
+idea "A person keeps one note."
+
+platform web
+  form website
+
+person writer
+  identity not-known
+  uses web
+
+thing note
+  field body text
+
+access writer removes note
+
+flow write
+  starter writer
+  step save
+    removes note
+    requires note.body = nothing
+  end done

@@ -67,7 +67,7 @@ Each basic value is one piece.
            Examples: Asia/Kolkata, UTC, America/Argentina/Buenos_Aires.
            This is only the form of a ZONE. meaning.txt says how a build reads it.
 
-Reserved words: state, starter, done, product, yes, no.
+Reserved words: state, starter, done, product, yes, no, nothing, asked, before, now, today.
 
 
 3. THE PRODUCTIONS
@@ -92,10 +92,12 @@ three kinds.
   A choice    The production stands for one of the lines that it names. The choices are: actor, party,
               trigger, effect.
   A group     The production stands for one or more pieces inside a line. The groups are: value-kind,
-              target, condition, operand, member.
+              target, test, condition, count-of, sum-of, operand, term,
+              member.
   A line      Every other production. Its right side starts with a quoted word, the key word. The
               production stands for one whole line: the key word, then the other pieces. When the
               production has braces, the line has a block. When it has no braces, the line has no block.
+              A line that ends with a "test" has the block of that test, when the test has one.
 
 A production in vocabulary.txt stands for one piece: one of its words.
 
@@ -115,8 +117,15 @@ the NAME points at a part of the right kind. So a package can have the right for
   actor-ref         The NAME of a person, a program, an agent, a clock or a watch that the package
                     defines.
   party-ref         The NAME of a person, a program or an agent that the package defines.
-  path              One piece: a thing-ref, a point, and a member, with no space. Example: meal.state
-                    The member is the NAME of a field or of a link of that thing, or the word "state".
+  path              One piece: a first part, and one or more members, with a point before each member and
+                    no space. Examples: meal.state, share.expense.group, asked.code
+                    The first part is a thing-ref, or an alias: the NAME after "as" in an each-line, a
+                    count or a sum. The line that uses the alias is in the block of that line. A member
+                    is the NAME of a field or of a link of that thing, or
+                    the word "state". After a link to a thing, the next member is one of the thing that
+                    the link points at.
+                    The first part can also be the word "asked". Then there is one member: the NAME of an
+                    asks line of the same step.
   state-ref         The NAME of a state. In a change line it is a state of the thing that holds the
                     line. In a condition it is a state of the thing on the left side.
   item-ref          The NAME of an item. It is an item of the list of the field on the left side of the
@@ -126,5 +135,5 @@ A NAME on the right side of a condition is read by the left side alone:
 
   The left side is "state" of a thing         The NAME is a state-ref.
   The left side is a field "one-of" a list    The NAME is an item-ref.
-  The left side is a link to a thing          The NAME is a thing-ref.
+  The left side is a link to a thing          The NAME is a thing-ref or an alias.
   Any other left side                         The condition fails rule R11.

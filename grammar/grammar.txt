@@ -1,4 +1,4 @@
--- prodstead-spec, version 1, draft 6.
+-- prodstead-spec, version 1, draft 7.
 -- The productions. Read notation.txt first.
 -- A comment here says where a part belongs. What a part claims about a build is only in meaning.txt.
 
@@ -29,12 +29,13 @@ item ::= "item" NAME TEXT?
 
 -- THING. What the product stores.
 
-thing  ::= "thing" NAME { field* link* state* change* always* }
-field  ::= "field" NAME value-kind
+thing  ::= "thing" NAME { field* link* state* change* unique* always* }
+field  ::= "field" NAME value-kind "optional"?
 link   ::= "link" NAME "to" ( thing-ref | party-ref ) count
 state  ::= "state" NAME "start"?
 change ::= "change" state-ref "to" state-ref
-always ::= "always" condition
+unique ::= "unique" member+
+always ::= "always" test
 
 value-kind ::= simple-kind | "one-of" list-ref
 
@@ -58,7 +59,7 @@ identity  ::= "identity" identity-word
 uses      ::= "uses" platform-ref
 judged-by ::= "judged-by" statement-ref
 at        ::= "at" TIME ZONE
-when      ::= "when" condition
+when      ::= "when" test
 
 
 -- ACCESS. Which party may do what with which thing.
@@ -70,17 +71,27 @@ access ::= "access" party-ref action thing-ref { when* }
 
 flow     ::= "flow" NAME { starter step+ ( end-done | end+ ) }
 starter  ::= "starter" actor-ref
-step     ::= "step" NAME { effect+ once? requires* ensures* }
-effect   ::= creates | reads | changes | removes
-creates  ::= "creates" thing-ref
-reads    ::= "reads" thing-ref
-changes  ::= "changes" thing-ref member+
-removes  ::= "removes" thing-ref
+step     ::= "step" NAME { asks* finds* effect+ once? requires* ensures* }
+asks     ::= "asks" NAME value-kind "optional"?
+finds    ::= "finds" thing-ref               -- The step tests this thing, and gives nothing of it.
 once     ::= "once"
-requires ::= "requires" condition
-ensures  ::= "ensures" condition
+requires ::= "requires" test
+ensures  ::= "ensures" test
 end-done ::= "end" "done"
-end      ::= "end" condition
+end      ::= "end" test
+
+-- An effect on one instance, or on every instance that the where lines choose.
+
+effect  ::= creates | reads | changes | removes | creates-each | reads-each | changes-each | removes-each
+creates ::= "creates" thing-ref
+reads   ::= "reads" thing-ref member*
+changes ::= "changes" thing-ref member+
+removes ::= "removes" thing-ref
+
+creates-each ::= "creates-each" thing-ref "as" NAME { ensures* }
+reads-each   ::= "reads-each" thing-ref "as" NAME member* { where* }
+changes-each ::= "changes-each" thing-ref "as" NAME member+ { where* ensures* }
+removes-each ::= "removes-each" thing-ref "as" NAME { where* }
 
 member ::= NAME | "state"
 
@@ -96,8 +107,15 @@ refuted-when ::= "refuted-when" TEXT
 checked-by   ::= "checked-by" checker
 
 
--- CONDITION. One comparison.
--- "path" is in notation.txt, part 4.
+-- TEST. One comparison. The left side is a path, a count of instances, or a sum over instances.
+-- "path" is in notation.txt, part 4. Only a line with a count or a sum has a block, with where lines.
 
+test      ::= condition | count-of | sum-of
 condition ::= path compare operand
-operand   ::= path | NUMBER | TEXT | "yes" | "no" | "starter" | state-ref | item-ref | thing-ref
+count-of  ::= ( "count" | "count-other" ) thing-ref "as" NAME compare operand { where* }
+sum-of    ::= "sum" thing-ref "as" NAME "of" member compare operand { where* }
+where     ::= "where" condition
+
+operand ::= term ( sign term )? | TEXT | "yes" | "no" | "nothing" | "starter"
+          | state-ref | item-ref | thing-ref
+term    ::= path | "before" path | NUMBER | NUMBER unit | "now" | "today"

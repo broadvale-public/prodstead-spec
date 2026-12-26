@@ -1,4 +1,4 @@
--- Wrong. Fails rule R15: an ensures line names the note, and the same step removes the note.
+-- Wrong. Fails rule R16: an ensures line names the note, and the same step removes the note.
 
 idea "A person keeps one note."
 
@@ -6,7 +6,7 @@ platform web
   form website
 
 person writer
-  identity not-signed-in
+  identity not-known
   uses web
 
 thing note

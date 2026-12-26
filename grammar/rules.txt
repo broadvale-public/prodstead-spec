@@ -1,34 +1,43 @@
--- prodstead-spec, version 1, draft 6.
+-- prodstead-spec, version 1, draft 7.
 -- The rules. Each rule is a test on a package that has the form in notation.txt and grammar.txt. The
 -- answer is yes or no. A program can find the answer from the text alone. A package that fails one rule
 -- is not valid.
 -- What a package says about a build is not here. It is in meaning.txt.
 --
--- Two terms in this file.
--- A known party is a person with identity "signed-in", a program, or an agent.
--- A line names a thing when the NAME of the thing stands as the thing-ref of an effect, as the thing-ref
--- of a path, or alone as the right side of a condition when notation.txt, part 4, reads it as a
--- thing-ref. The NAME of a member, a state or an item names no thing.
+-- Four terms in this file.
+-- A known party is a person with identity "known", a program, or an agent.
+-- An each-line is a creates-each, reads-each, changes-each or removes-each line.
+-- An alias is the NAME after "as" in an each-line, a count or a sum. It stands for one instance of the
+-- thing in that line. It can be used only in the block of that line.
+-- A line names a thing when the NAME of the thing stands as the thing-ref of a finds, creates, reads,
+-- changes or removes line, as the first part of a path, or alone as the right side of a condition when
+-- notation.txt,
+-- part 4, reads it as a thing-ref. A count-other line names its thing. A line with a block also names what
+-- the lines in its block name. An alias, the thing of an each-line, of a count or of a sum, "asked", a
+-- member, a state and an item name no thing.
 
 
 -- NAMES
 
-R1   No two of these have the same NAME: platforms, lists, actors, things, flows, statements.
+R1   No two of these have the same NAME: platforms, lists, actors, things, flows, statements. An alias
+     does not have the NAME of one of these. Inside one step, no two each-lines have the same alias, and
+     a count or a sum in the block of an each-line does not have the alias of that line.
 
 R2   Inside one thing, no two of its fields, links and states have the same NAME.
      Inside one flow, no two steps have the same NAME.
      Inside one list, no two items have the same NAME.
+     Inside one step, no two asks lines have the same NAME.
 
 R3   Every ref points at a part of the right kind that the package defines: platform-ref, list-ref,
-     actor-ref, party-ref, thing-ref, flow-ref, statement-ref, state-ref, item-ref, and the thing-ref and
-     the member of a path.
+     actor-ref, party-ref, thing-ref, flow-ref, statement-ref, state-ref, item-ref, and every part of a
+     path. "asked" and a NAME point at an asks line of the same step.
 
 
 -- ACTORS
 
 R4   Every actor is the starter of at least one flow.
 
-R5   All when lines of one watch name one thing, and no other thing. This is the thing of the watch.
+R5   The when lines of one watch name exactly one thing. This is the thing of the watch.
 
 
 -- THINGS
@@ -40,81 +49,117 @@ R7   A change names two different states.
 
 R8   A link points at a thing or at a known party.
 
-R9   An always line names only the thing that holds it.
+R9   An always line names no thing but the one that holds it.
 
 
--- CONDITIONS
+-- TESTS
 
-R10  A path names a field of its thing, a link of its thing with count "one", or "state" for a thing
-     that has states.
+R10  In a path, each member but the last is a link to a thing with count "one" or "one-or-none". The last
+     one is a field, a link with count "one" or "one-or-none", or "state" for a thing that has states.
 
-R11  The two sides of a condition are of the same kind. This table gives what may stand on the right,
-     and which comparisons are allowed.
+R11  The two sides of a test are of the same kind. A count is of kind number. A sum is of the kind of its
+     member, which is number, money or span. This table gives what may stand on the right, and which
+     comparisons are allowed.
 
        Left side           Right side                                 Comparisons
-       number              a NUMBER, or a path of kind number         all six
-       money               a NUMBER, or a path of kind money          all six
-       text                a TEXT, or a path of kind text             =  !=
-       yes-or-no           "yes", "no", or a path of kind yes-or-no   =  !=
-       date                a path of kind date                        all six
+       number              a term or two terms of kind number         all six
+       money               a term or two terms of kind money          all six
+       span                a term or two terms of kind span           all six
+       moment              a term or two terms of kind moment         all six
+       date                a term or two terms of kind date           all six
        time                a path of kind time                        all six
+       text or             a TEXT, or a path of kind text or          =  !=
+       text-any-case       text-any-case
+       yes-or-no           "yes", "no", or a path of kind yes-or-no   =  !=
        file                a path of kind file                        =  !=
        one-of a list       the NAME of an item of that list, or a     =  !=
                            path of kind one-of the same list
-       state               the NAME of a state of that thing          =  !=
-       link to a party     "starter", or a path that is a link with   =  !=
-                           count "one" to the same party
-       link to a thing     the NAME of that thing, or a path that is  =  !=
-                           a link with count "one" to the same thing
+       state               the NAME of a state of that thing, or a    =  !=
+                           path that is a state of the same thing
+       link to a party     "starter", or a path that is a link to     =  !=
+                           the same party
+       link to a thing     the NAME of that thing, an alias of that   =  !=
+                           thing, or a path that is a link to it
 
-R12  "starter" stands only in a requires, ensures or end line of a flow, or in a when line of an access
-     rule, and only when the starter of that flow, or the party of that rule, is a known party. It is
-     compared only with a link that points at that party.
+     In this table, a path can have "before" in front of it, where R13 allows that.
+     A NUMBER alone is of kind number and of kind money. A NUMBER with a unit is of kind span. "now" is of
+     kind moment. "today" is of kind date.
+     Two terms with a sign between them give:
+       number and number     number                span and span         span
+       money and money       money                 moment and span       moment
+       date and span         date                  moment "-" moment     span
+     "nothing" may stand on the right, with "=" and "!=", when the last member of the left side is an
+     optional field or a link with count "one-or-none", or when the left side is an optional asks line.
+
+R12  "starter" stands only in a flow or in the block of an access rule, and only when the starter of that
+     flow, or the party of that rule, is a known party. It is compared only with a link that points at
+     that party.
+
+R13  "before" stands only in an ensures line, and not in a where line. Its path starts with a thing that
+     the step does not create, or with the alias of a changes-each line.
+     "now" and "today" do not stand in an always line or in its where lines.
+     An asks line stands only in a flow whose starter is a party.
 
 
 -- FLOWS
 
-R13  In one step, each thing is named by at most one effect.
+R14  In one step, one thing is in at most one line that is a creates, changes or removes line, and in at
+     most one reads line. A thing in a finds line is in no other finds line, and in no creates, reads,
+     changes or removes line, of the same step. Here an each-line is none of these lines. One thing can
+     be in any number of each-lines.
 
-R14  In one flow, at most one step creates a given thing, and no earlier step names that thing. A flow
-     that a watch starts does not create the thing of the watch.
+R15  In one flow, at most one step has a creates line for a given thing, and no earlier step names that
+     thing. A flow that a watch starts has no creates line for the thing of the watch.
 
-R15  A requires line names only things that an effect of the same step or of an earlier step names, and
-     no thing that the same step creates.
-     An ensures line names only things that an effect of the same step or of an earlier step names, and
-     no thing that the same step removes.
-     An end line names only things that an effect of a step of the flow names.
+R16  A requires line, and a where line of an each-line, names only things that a finds, creates, reads,
+     changes or removes line of the same step or of an earlier step names, or the thing of the watch that starts
+     the flow. It names no thing that the same step creates.
+     An ensures line names only such things, also those that the same step creates. It names a thing that
+     the same step removes only after "before".
+     An end line names only things that a finds, creates, reads, changes or removes line of the flow names, or
+     the thing of the watch.
 
-R16  After a step removes a thing, no later step and no end line of the flow names it.
+R17  After a step removes a thing, no later step and no end line of the flow names it.
 
-R17  The left side of an ensures line is a path of a thing that the same step creates, or a path whose
-     member a changes line of the same step lists for that thing.
+R18  The left side of an ensures line is a count, a sum, or a path with one member. The path starts with a
+     thing that the same step creates, with a thing for which a changes line of the same step lists that
+     member, with the alias of the creates-each line that holds the ensures line, or with the alias of the
+     changes-each line that holds it and lists that member.
 
-R18  Each member in a changes line is a field or a link of the thing, or "state" when the thing has
-     states. No member stands twice in one line.
+R19  Each member in a reads, reads-each, changes or changes-each line is a field or a link of the thing,
+     or "state" when the
+     thing has states. No member stands twice in one line.
 
-R19  An ensures line whose left side is the state of a thing uses "=".
-     When the step creates the thing, the state on the right is the start state.
+R20  An ensures line whose left side is a state uses "=".
+     For a creates or creates-each line, the state on the right is the start state.
      When a changes line lists "state": the step has exactly one ensures line whose left side is the
      state of that thing, and exactly one requires line whose left side is the state of that thing. Both
-     use "=". The thing has a change from the state in the requires line to the state in the ensures
-     line.
+     use "=" and have the NAME of a state on the right. The thing has a change from the state in the
+     requires line to the state in the ensures
+     line. For a changes-each line, the same is true of the ensures line and the where line in its block.
 
-R20  A step with "once" has exactly one effect that is "changes" or "removes".
+R21  A step with "once" has exactly one changes or removes line, and no changes-each or removes-each line.
 
 
 -- ACCESS
 
-R21  The when lines of an access rule name only the thing of the rule.
+R22  The when lines of an access rule name no thing but the thing of the rule.
 
-R22  For each flow whose starter is a party, and for each effect in it: the package has an access rule
-     of that party, with the word of the effect, for the thing of the effect.
+R23  For each flow whose starter is a party, and for each effect in it: the package has an access rule of
+     that party for the thing of the effect, with the word of the effect. The word of an each-line is the
+     part before "-each".
 
 
 -- STATEMENTS
 
-R23  In an over line, "pass" is a whole NUMBER. It is at least 1 and at most the number of items of the
+R24  In an over line, "pass" is a whole NUMBER. It is at least 1 and at most the number of items of the
      list. Every item of that list has a TEXT.
 
-R24  Every judged-by of an agent names a statement that has an over line, and that is about that agent
+R25  Every judged-by of an agent names a statement that has an over line, and that is about that agent
      or about a flow that the agent starts.
+
+
+-- UNIQUE
+
+R26  Each member in a unique line is a field, a link with count "one" or "one-or-none", or "state" when
+     the thing has states. No member stands twice in one line.

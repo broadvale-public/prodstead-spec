@@ -1,12 +1,13 @@
--- prodstead-spec, version 1, draft 6.
+-- prodstead-spec, version 1, draft 7.
 -- The vocabulary: the productions whose right side is only words. Read notation.txt first.
 -- A word names a kind. It never names a product or a provider.
 -- A comment here says what a word names. What a word claims about a build is in meaning.txt. For the
 -- platform forms, a checker judges the sentence beside the word (M13).
 
 identity-word ::=
-    "signed-in"                   -- The product can tell the persons apart. See M4.
-  | "not-signed-in"               -- The product cannot tell the persons apart. See M4.
+    "known"                       -- The product can tell the persons apart, by a sign-in, by their
+                                  -- device or in another way. See M4.
+  | "not-known"                   -- The product cannot tell the persons apart. See M4.
 
 platform-form ::=
     "website"                     -- Pages that a browser opens.
@@ -23,19 +24,23 @@ platform-form ::=
 
 simple-kind ::=
     "text"                        -- Characters.
+  | "text-any-case"               -- Characters. Capital and small letters count as the same.
   | "number"                      -- A number, as a NUMBER is written.
   | "money"                       -- An amount, as a number. All money in one package is in one
                                   -- currency. The package does not name the currency.
   | "yes-or-no"                   -- One of the two values "yes" and "no".
   | "date"                        -- A day of the calendar.
   | "time"                        -- A time of the day.
+  | "moment"                      -- A day and a time, to the second.
+  | "span"                        -- A length of time, such as 30 minutes.
   | "file"                        -- A file that the product keeps.
 
--- Version 1 has no way to write a date, a time or a file as a value. A condition compares them only
--- with a path of the same kind (R11).
+-- Version 1 has no way to write one fixed date, time, moment or file as a value. "now" and "today" are
+-- the present moment and day.
 
 count ::=
     "one"                         -- The link holds exactly one target. See M2.
+  | "one-or-none"                 -- The link holds one target or nothing. See M2.
   | "many"                        -- The link holds any number of targets. See M2.
 
 action ::=
@@ -44,7 +49,7 @@ action ::=
   | "changes"                     -- See M11.
   | "removes"                     -- See M11.
 
--- The four action words are also the key words of the four effect lines in grammar.txt.
+-- The four action words are also key words of effect lines in grammar.txt, alone and with "-each".
 
 compare ::=
     "="
@@ -53,6 +58,16 @@ compare ::=
   | "<="
   | ">"
   | ">="
+
+sign ::=
+    "+"
+  | "-"
+
+unit ::=
+    "seconds"
+  | "minutes"
+  | "hours"
+  | "days"
 
 checker ::=
     "verifier"                    -- An agent that uses the running build through its platforms and

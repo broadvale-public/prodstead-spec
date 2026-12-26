@@ -1,4 +1,4 @@
--- prodstead-spec, version 1, draft 6.
+-- prodstead-spec, version 1, draft 7.
 -- Proposed parts. They are NOT part of the language. A package that uses one is not valid.
 -- Each part says what it would add, and what it still needs before it can come in.
 -- A part comes in only with: its productions, its rules as yes-or-no tests, and its meaning.
@@ -6,13 +6,13 @@
 
 -- MORE EXACT FLOWS AND CONDITIONS
 
-P1   Richer conditions. "and", "or" and "not" in one line. The value of a member before the step. A count
-     of instances. "No value" for a field or a link. Sums. A date, a time or a file written as a value.
+P1   Richer conditions. "or" in one line. Multiply, divide, and how a result is rounded. The number of
+     characters of a text, and joining two texts. One fixed date, time, moment or file written as a value.
      A link with count "many" in a condition.
      Needs: the form of an expression, with no loops and no assignments; the kinds table in R11 for it.
 
-P2   A flow that must finish. "When this flow may start, a later store has it done." A flow that
-     handles every instance, such as a clock that closes every meal of the day.
+P2   A flow that must finish. "When this flow may start, a later store has it done." Today a clock can
+     close every meal in one step (changes-each), and nothing says that the clock starts.
      Needs: a sentence in meaning.txt that says when a move that is allowed must happen (M22).
 
 P3   A failure path. A run that stops at a step for a stated reason, and what the product does then:
@@ -22,14 +22,16 @@ P3   A failure path. A run that stops at a step for a stated reason, and what th
 
 P4   A step where the actor stays and watches a thing, with how fresh it must be.
      Needs: at most one watch in a flow, on a thing with states; the flow ends in a state that no change
-     leaves; time in the meaning (M23).
+     leaves; a claim about how much time passes (M22, M23).
 
 P5   A message from the product to a party, and the claim that it arrives.
      Needs: what "arrives" means. Today a message is a thing that the party may see.
 
-P6   A time after or before an event, such as "not paid in 15 minutes". A clock that runs more or less
-     often than once a day.
-     Needs: time in the meaning (M23); a form for a length of time.
+P6   A clock that runs more or less often than once a day. A span of calendar months or years. The day of
+     a moment in a stated time zone.
+     The weekday and the time of day of a moment. A number that is read as a span, such as a setting "days
+     ahead".
+     Needs: the form of the at line; what "one month after 31 January" is.
 
 P7   A proof from the text alone. Each end line follows from the ensures lines of the last step. Each
      always line follows from the lines of every step that creates the thing or changes a member of the
@@ -50,7 +52,8 @@ P10  The contract of a program as a file: its errors, the rule for changing it, 
      the flows it starts.
 
 P11  Limits of an actor: how often and how much it may do. The cost and time limit of an agent.
-     Needs: a form for a number with its unit; time in the meaning (M23).
+     A count of stored instances with "now" can state some limits today.
+     Needs: a form for the cost; what the product does when the limit is reached.
 
 P12  An agent outside the product that acts for a person. What an agent may only propose.
      Today such an agent is a program, and "propose" is a state of a thing that a person's flow changes.
@@ -68,7 +71,8 @@ P15  Markers on things and on words, with rules about the markers. "Moves money"
 
 P16  How data is kept: how long, in which country, what stays on the device, the outcome when two actors
      change one instance at the same moment on two devices, backup.
-     Needs: time and devices in the meaning. Today M7 says moves happen one at a time.
+     Needs: devices in the meaning, and a claim that something happens in time (M22). Today M7 says moves
+     happen one at a time.
 
 P17  What happens to stored data when a thing gets a new shape. This belongs to a change of a package,
      and a change of a package has no form yet.
@@ -77,7 +81,7 @@ P17  What happens to stored data when a thing gets a new shape. This belongs to 
 -- THE WIDE PARTS
 
 P18  Numbers under load: how fast, with how many actors at once. A check in live use ("probe").
-     Needs: a form for a number with its unit; when the check stops.
+     Needs: the form of the numbers and their units; when the check stops.
 
 P19  Platform details: devices, the smallest screen, the oldest system, a flow or a step that only one
      platform offers, work with no network, where a platform runs. Today M13 offers every flow of an
@@ -106,11 +110,37 @@ P25  A package in more than one file. A TEXT of more than one line.
 
 -- ADDED IN DRAFT 3
 
-P26  A line that says which instance a step takes, when "any instance for which the requires lines are
-     true" (M9, M10) is not enough.
-     Two instances of one thing in one step. Today a thing stands for one instance in a step, so no
-     line can say that a link from a thing to itself holds another instance.
+P26  Two picked instances of one thing in one step, such as money that moves from one account to another.
+     Today a thing stands for one instance in a step. An each-line covers more, and nobody picks them.
      Needs: its form, and a rule that makes it agree with the binding of the run.
 
 P27  A list of the time zone names that a package may use, with its date.
      Today a ZONE is only a form, and the build reads it (M8).
+
+
+-- ADDED IN DRAFT 7
+
+-- These came from writing packages for real products. They could not be said there.
+
+P28  A store that does not start empty, or that changes outside the product. Examples: a text file that
+     the user also opens in an editor; a product that starts with one owner account.
+     Needs: a change in M5 and in the claim "thing" of M16.
+
+P29  An order. The order of the instances in a list that an actor reads, and the first ten of them.
+     Needs: a sort line in a reads-each line, and what M12 gives then.
+
+P30  Something that the product must never get, such as a password that stays on the device of the person.
+     Needs: a claim about the inputs of a move. Today M2 only says what is stored.
+
+P31  A setting of the one who runs the product, such as "sign-up is open". Today it is a thing with one
+     instance and a unique line, or a choice of the one who makes the build.
+
+P32  A value that is worked out when it is read, and not stored, such as a balance or the free times of a
+     day. Today a sum can stand in a condition, and a reads line gives only what is stored.
+     Needs: its form in a reads line, and what access it needs.
+
+P33  Something that the product must show or must not say, such as a warning before a removal, or a reply
+     that does not tell if a page exists. Today it is a statement in prose.
+
+P34  A list or a set of instances as an asks line, such as "the members who share this cost".
+     Needs: the form of a condition with "many".

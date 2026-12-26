@@ -1,0 +1,24 @@
+-- Wrong. Fails rule R14: one step changes a note and also removes it.
+
+idea "A person keeps one note."
+
+platform web
+  form website
+
+person writer
+  identity not-known
+  uses web
+
+thing note
+  field body text
+  field kept number
+
+access writer changes note
+access writer removes note
+
+flow write
+  starter writer
+  step save
+    changes note kept
+    removes note
+  end done

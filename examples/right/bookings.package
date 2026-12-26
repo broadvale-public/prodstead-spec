@@ -1,0 +1,92 @@
+-- A person books a room for some time. Two bookings of one room never overlap.
+
+idea "People of an office book a room, and no room is booked twice for the same time."
+
+platform web
+  form website
+
+person member
+  identity known
+  uses web
+
+person keeper
+  identity known
+  uses web
+
+thing room
+  field title text-any-case
+  field open yes-or-no
+  unique title
+
+thing booking
+  field from moment
+  field until moment
+  field note text optional
+  link room-booked to room one
+  link by to member one
+  always booking.from < booking.until
+  always booking.until <= booking.from + 4 hours
+  -- Two bookings overlap when each one starts before the other ends.
+  always count-other booking as b = 0
+    where b.room-booked = booking.room-booked
+    where b.from < booking.until
+    where b.until > booking.from
+
+access keeper creates room
+access keeper removes room
+access keeper reads booking
+access keeper removes booking
+access member reads room
+access member creates booking
+  when booking.by = starter
+access member reads booking
+access member removes booking
+  when booking.by = starter
+
+flow add-a-room
+  starter keeper
+  step add
+    creates room
+    ensures room.open = yes
+  end done
+
+flow book
+  starter member
+  step choose
+    reads room
+    reads-each booking as b
+      where b.room-booked = room
+      where b.until > now
+  step confirm
+    asks start moment
+    asks length span
+    creates booking
+    requires room.open = yes
+    requires asked.start > now
+    requires asked.start <= now + 30 days
+    -- A member has at most three bookings that are not over.
+    requires count booking as mine < 3
+      where mine.by = starter
+      where mine.until > now
+    ensures booking.by = starter
+    ensures booking.room-booked = room
+    ensures booking.from = asked.start
+    ensures booking.until = asked.start + asked.length
+  end booking.room-booked = room
+
+flow cancel
+  starter member
+  step cancel
+    removes booking
+    requires booking.from > now + 1 hours
+  end done
+
+flow close-a-room
+  starter keeper
+  step close
+    asks sure yes-or-no
+    removes room
+    removes-each booking as b
+      where b.room-booked = room
+    requires asked.sure = yes
+  end done

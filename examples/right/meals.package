@@ -14,11 +14,11 @@ list reason
   item other "Other"
 
 person customer
-  identity signed-in
+  identity known
   uses phone-app
 
 person cook
-  identity signed-in
+  identity known
   uses phone-app
 
 clock cut-off
@@ -66,10 +66,10 @@ flow skip-a-day
 flow close-the-day
   starter cut-off
   step close
-    changes meal state
-    requires meal.state = planned
-    ensures meal.state = closed
-  end meal.state = closed
+    changes-each meal as m state
+      where m.state = planned
+      ensures m.state = closed
+  end done
 
 flow see-the-meals
   starter cook

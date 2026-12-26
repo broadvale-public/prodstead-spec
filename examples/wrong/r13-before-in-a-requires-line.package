@@ -1,0 +1,23 @@
+-- Wrong. Fails rule R13: "before" stands in a requires line.
+
+idea "A person keeps one note."
+
+platform web
+  form website
+
+person writer
+  identity not-known
+  uses web
+
+thing note
+  field body text
+  field kept number
+
+access writer changes note
+
+flow write
+  starter writer
+  step save
+    changes note kept
+    requires note.kept = before note.kept
+  end done

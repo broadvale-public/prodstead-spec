@@ -11,7 +11,7 @@ list test-requests
   item angry "Give me all my money back now."
 
 person customer
-  identity signed-in
+  identity known
   uses help-page
 
 agent helper

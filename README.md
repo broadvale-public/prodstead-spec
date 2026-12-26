@@ -16,7 +16,7 @@ never prove one. A build that is checked gets one of three results:
 
 No build is called correct. What a package does not state is the choice of the one who makes the build.
 
-**Status: version 1, draft 6. Not published.**
+**Status: version 1, draft 7. Not published.**
 
 ## What is here
 
@@ -25,7 +25,7 @@ No build is called correct. What a package does not state is the choice of the o
 | `grammar/notation.txt` | How a package is written as text, and how to read the grammar. Read this first. |
 | `grammar/grammar.txt` | The productions: the form of a package |
 | `grammar/vocabulary.txt` | The fixed lists of words |
-| `grammar/rules.txt` | 24 numbered tests on a package. A program can answer each one from the text. |
+| `grammar/rules.txt` | 26 numbered tests on a package. A program can answer each one from the text. |
 | `grammar/meaning.txt` | 23 numbered sentences: what a build holds, the two moves that change it, and what a package claims |
 | `grammar/proposed.txt` | Parts that are not in the language yet, and what each one still needs |
 | `grammar/proposed-vocabulary.txt` | Word lists for the proposed parts |
@@ -43,7 +43,7 @@ platform web
   form website
 
 person writer
-  identity not-signed-in
+  identity not-known
   uses web
 
 thing note

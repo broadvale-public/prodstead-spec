@@ -1,0 +1,96 @@
+-- Friends share costs. The shares of an expense always add up to its amount.
+
+idea "A group of friends writes down who paid, and what each one owes."
+
+platform phone-app
+  form installable-web-app
+
+person friend
+  identity known
+  uses phone-app
+
+thing trip
+  field title text
+  field spent money
+  link members to friend many
+  link owner to friend one
+
+thing expense
+  field amount money
+  link trip-of to trip one
+  link paid-by to friend one
+  always expense.amount > 0
+  always sum share as s of part = expense.amount
+    where s.expense-of = expense
+
+thing share
+  field part money
+  link expense-of to expense one
+  link owed-by to friend one
+  unique expense-of owed-by
+  always share.part >= 0
+
+access friend creates trip
+  when trip.owner = starter
+access friend reads trip
+access friend changes trip
+access friend removes trip
+  when trip.owner = starter
+access friend creates expense
+  when expense.paid-by = starter
+access friend reads expense
+access friend removes expense
+access friend creates share
+access friend reads share
+access friend removes share
+
+flow start-a-trip
+  starter friend
+  step start
+    creates trip
+    ensures trip.owner = starter
+    ensures trip.spent = 0
+  end done
+
+flow add-an-expense
+  starter friend
+  step add
+    changes trip spent
+    creates expense
+    creates-each share as s
+      ensures s.expense-of = expense
+    ensures expense.trip-of = trip
+    ensures expense.paid-by = starter
+    ensures trip.spent = before trip.spent + expense.amount
+  end done
+
+flow see-what-i-owe
+  starter friend
+  step look
+    reads trip
+    reads-each share as s
+      where s.owed-by = starter
+      where s.expense-of.trip-of = trip
+  end done
+
+flow take-back-an-expense
+  starter friend
+  step take-back
+    changes trip spent
+    removes expense
+    removes-each share as s
+      where s.expense-of = expense
+    requires expense.trip-of = trip
+    requires expense.paid-by = starter
+    ensures trip.spent = before trip.spent - before expense.amount
+  end done
+
+flow drop-a-trip
+  starter friend
+  step drop
+    removes trip
+    removes-each expense as e
+      where e.trip-of = trip
+    removes-each share as s
+      where s.expense-of.trip-of = trip
+  end done

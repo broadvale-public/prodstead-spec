@@ -1,4 +1,4 @@
--- Wrong. Fails rule R17: an ensures line is about "body", and the changes line lists only "title".
+-- Wrong. Fails rule R18: an ensures line is about "body", and the changes line lists only "title".
 
 idea "A person keeps one note."
 
@@ -6,7 +6,7 @@ platform web
   form website
 
 person writer
-  identity not-signed-in
+  identity not-known
   uses web
 
 thing note

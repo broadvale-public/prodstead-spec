@@ -22,9 +22,9 @@ thing item
 
 thing reorder
   link what to item one
-  state asked start
+  state ordered start
   state arrived
-  change asked to arrived
+  change ordered to arrived
 
 access shop-system creates item
   when item.shop = starter
@@ -56,14 +56,14 @@ flow ask-for-more
     requires item.on-order = no
     ensures item.on-order = yes
     ensures reorder.what = item
-  end reorder.state = asked
+  end reorder.state = ordered
 
 flow take-delivery
   starter shop-system
   step arrive
     changes reorder state
     changes item on-order
-    requires reorder.state = asked
+    requires reorder.state = ordered
     requires reorder.what = item
     ensures reorder.state = arrived
     ensures item.on-order = no

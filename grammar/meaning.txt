@@ -1,25 +1,35 @@
--- prodstead-spec, version 1, draft 6.
+-- prodstead-spec, version 1, draft 7.
 -- The meaning. What a valid package claims about a build. A build is one running product.
 -- No program can decide these sentences from the text of a package.
 --
--- Two words of this file. "The store" is everything that a build holds at one moment. A "move" is one
+-- Two words of this file. "The store" is all the data of a build that the package describes, at one
+-- moment. A "move" is one
 -- change of the store. Other books call them the state of the system and a step of the system. This
 -- file keeps "state" for the state of one instance, and "step" for a step of a flow.
--- "A line names a thing" and "a known party" mean here what rules.txt says.
+-- "A line names a thing", "a known party", "an each-line" and "an alias" mean here what rules.txt says.
 
 
 -- THE STORE
 
 M1   The store holds instances, runs and marks. It holds nothing else.
+     A build can also hold other data, which the package does not describe. Example: the package has no
+     word about colours, and the build keeps the colours that a person chose. That data is not in the
+     store, and the package says nothing about it. A copy of what an instance holds is not other data:
+     M12 is also about the copy.
 
 M2   An instance belongs to one thing. It holds:
        for each field                    one value of the kind of the field. For "one-of", one item of
-                                         the list.
+                                         the list. A field with "optional" holds one value or
+                                         nothing.
        for each link with count "one"    exactly one target.
+       for "one-or-none"                 one target or nothing.
        for each link with count "many"   a set of targets: any number, all different.
        when the thing has states         one of these states.
      The target of a link to a thing is an instance of that thing that is in the store. The target of a
      link to a party is an individual of that party (M4).
+     For each unique line of a thing: no two instances of the thing hold the same for every member of the
+     line. "The same" is "=" of M6. An instance that holds nothing for one of these members is the same
+     as no other.
 
 M3   A run belongs to one flow. It holds:
        its starter     An individual, when the starter of the flow is a known party. In every other
@@ -31,8 +41,9 @@ M3   A run belongs to one flow. It holds:
      instance.
 
 M4   An individual is one person, one program or one agent of a known party. The product can tell the
-     individuals of a known party apart. A person with identity "not-signed-in" has no individuals: the
-     product cannot tell apart the persons who use it as that actor.
+     individuals of a known party apart. The package does not say how: by a sign-in, by the device of
+     the person, or in another way. A person with identity "not-known" has no individuals: the product
+     cannot tell apart the persons who use it as that actor.
      Individuals are not in the store, and no move makes or removes one.
      Lists are not in the store. A list never changes.
 
@@ -41,23 +52,49 @@ M5   At the start the store is empty. It has no instance, no run and no mark.
 
 -- CONDITIONS
 
-M6   A condition is true or false in one store, when each thing that it names stands for one instance.
-     When one of these instances is not in the store, the condition is false, with any comparison, also
-     with "!=". The rest of M6 is only for instances that are in the store.
+M6   A condition is true or false in one store, when each thing and each alias in it stands for one
+     instance. When one of these instances is not in the store, the condition is false, with any
+     comparison, also with "!=". For "before", the store is the one before the move. The rest of M6 is
+     only for instances that are in the store.
      A requires, ensures or end line of a flow is read for one run. M9 and M11 say which instance each
      thing stands for.
-     A path is what that instance holds for the member: a value, a target, or a state.
+
+     A path is what the instance holds for the member: a value, a target, a state, or nothing. With more
+     than one member, each link leads to its target, and the next member is read there. When a link on
+     the way holds nothing, the path is nothing.
+     "asked" and a NAME is the value that the asker gave for that asks line in this move, or nothing.
+     "before" and a path is what the path was in the store before the move.
      On the right side, the NAME of an item is that item, the NAME of a state is that state, the NAME of
-     a thing is the instance that the thing stands for, and "starter" is the starter of the run.
+     a thing or an alias is the instance that it stands for, and "starter" is the starter of the run. In
+     an access rule, "starter" is the starter of the run that M10 or M11 reads the rule for.
+     "now" is the moment of the move, to the second. "today" is the day of that moment, in a time zone
+     that the build chooses.
+     A NUMBER with a unit is a length of time. One minute is 60 seconds, one hour is 60 minutes, one day
+     is 24 hours.
+     Two terms with a sign are the sum or the difference. A date and a span: the date that is so many
+     whole days later or earlier; a part of a day is dropped. When one of the terms is nothing, the
+     result is nothing.
+
      "=" is true when the two sides are the same:
        numbers and money    the same amount. So 2 and 2.0 are the same. All money in one package is in
                             one currency, which the package does not name.
-       text                 the same characters.
+       text                 the same characters. When one side is of kind text-any-case: the same
+                            characters after the default case folding of Unicode.
        file                 the same bytes.
        date, time           the same day of the Gregorian calendar, the same minute of the day.
+       moment, span         the same second, the same number of seconds.
+       nothing              both sides are nothing.
        the others           the same item, the same "yes" or "no", the same state, the same target.
-     "!=" is true when "=" is not. "<" orders numbers and money by amount, and dates and times from
-     early to late. ">" is "<" with the sides changed. "<=" is "<" or "=". ">=" is ">" or "=".
+     "!=" is true when "=" is not. "<" orders numbers and money by amount, spans from short to long, and
+     dates, times and moments from early to late. ">" is "<" with the sides changed. "<=" is "<" or "=".
+     ">=" is ">" or "=". These four are false when a side is nothing.
+
+     A count is the number of instances of its thing in the store for which every where line in its
+     block is true. The alias stands for each of these instances in turn. With no where line, it is the
+     number of all instances of the thing. A count-other does not count the instance that the thing
+     itself stands for.
+     A sum adds what the member holds, over the same instances as a count. Nothing adds 0. A sum over no
+     instance is 0.
 
 
 -- THE MOVES
@@ -66,13 +103,17 @@ M7   The store changes only by a move. There are two moves: Start and Step. Move
      over all runs together. A move happens whole or not at all. No one ever finds the store in the
      middle of a move.
      Every move has an asker. The starter line of the flow decides who it is:
-       a person with identity "signed-in", or a program    one individual of that party. For a Step, it
+       a person with identity "known", or a program        one individual of that party. For a Step, it
                                                            is the starter of the run.
-       a person with identity "not-signed-in"              any one person who uses the product as that
+       a person with identity "not-known"                  any one person who uses the product as that
                                                            actor. Each Step can have another one.
        an agent, a clock or a watch                        the build.
-     A move also has inputs. M8 names the inputs of a Start. The inputs of a Step are the asker, the
-     instances that M9 calls picked, and, when the asker is not the build, the platform.
+     A move also has inputs. The present moment is an input of every move. M8 names the other inputs of a
+     Start. The other inputs of a Step are the asker, the instances that M9 calls picked, one value for
+     each asks line of the step, and, when the asker is not the build, the platform. The value is of the
+     kind in the asks line. Only for an asks line with "optional" it can be nothing. When the asker is a
+     person or a program, the asker, the values and the platform are the ones of the real request. The
+     checker does not look for other ones that would make the move allowed.
      A change from one store to another is a Start when M8 is true of it for one choice of the inputs.
      It is a Step when, for one run and one choice of the inputs, M10 is true before it and M11 is true
      after it. A change that is neither is not a move, and a build that makes one breaks a claim (M16).
@@ -82,7 +123,7 @@ M8   Start adds one run to the store. The run is before the first step of its fl
        A person or a program   Allowed at any moment. The inputs are the asker, and the platform through
                                which the asker asks. A uses line of the actor names that platform. The
                                starter of the run is the asker. For a person with identity
-                               "not-signed-in" it is the actor itself. The binding is empty.
+                               "not-known" it is the actor itself. The binding is empty.
        An agent                Allowed at any moment. The input is one individual of the agent. The
                                starter of the run is that individual. The binding is empty.
        A clock                 Allowed each day, only in the minute that its TIME names, in its ZONE.
@@ -100,52 +141,68 @@ M9   Step moves one run over the step at its position. A step names every thing 
        a thing that the binding holds     that instance;
        a thing that the step creates      the new instance;
        any other thing                    one instance of the thing that is in the store, picked for
-                                          this move. The asker picks it.
+                                          this move. The asker picks it, or leaves it to the build.
+     An each-line picks nothing. A reads-each, changes-each or removes-each line covers every instance of
+     its thing in the store before the move for which every where line in its block is true. That can be
+     no instance. The where lines are read before the move. A creates-each line covers every instance
+     that it adds. In the block of an each-line, the alias stands for each covered instance in turn.
+     A creates-each, changes-each or removes-each line does not cover an instance that a creates, changes
+     or removes line of the same step names. That line alone says what happens with it.
 
 M10  Before the move, all of this is true.
        a. Every thing that the step names, and does not create, stands for an instance that is in the
           store.
        b. Every requires line of the step is true.
-       c. When the starter is a party: for each effect "reads", "changes" or "removes" of the step,
-          there is an access rule of that party, with that word, for that thing, and all its when lines
-          are true for the instance.
+       c. When the starter is a party: for each effect of the step that reads, changes or removes, there
+          is an access rule of that party, with that word, for that thing, and all its when lines are
+          true for the instance. For an each-line this holds for each covered instance. When it does not
+          hold for one of them, the step is not allowed. The build does not leave that one out.
        d. When the step has "once": the store has no mark for this step and the instance of the thing
           that the step changes or removes.
-       e. No link of another instance holds an instance that the step removes. This counts links with
-          count "one" and with count "many". It is read before the move, so the same step cannot
-          free the instance. Version 1 has no line that can state this in a package.
+       e. No instance is covered by two lines of the step that are changes-each or removes-each lines.
        f. When the starter is a person or a program: a uses line of that actor names the platform
           through which the asker asks.
 
 M11  After the move, all of this is true.
+       store      The store is as M2 says. So no link holds an instance that the step removed, and
+                  every unique line is true. A step that removes an instance also removes or changes, in
+                  the same step, the instances with a link to it. If it does not, it is not allowed.
        creates    One new instance of the thing is in the store. When the thing has states, it is in
-                  the start state. Its fields and links hold what M2 allows.
+                  the start state. For a creates-each line, any number of new instances, also none.
        changes    For each member that the changes line lists, the instance holds something that M2
-                  allows. For a field or a link it can be the same as before.
-       removes    The instance is not in the store.
-       ensures    Every ensures line of the step is true.
+                  allows. For a field or a link it can be the same as before. For a changes-each line,
+                  this is true of each covered instance.
+       removes    The instance is not in the store. For a removes-each line, no covered instance is.
+       ensures    Every ensures line of the step is true. In the block of an each-line, it is true for
+                  each covered instance.
        always     Every always line of every thing is true for every instance of that thing.
        access     When the starter is a party: for each effect "creates" of the step, there is an access
                   rule of that party, with "creates", for that thing, and all its when lines are true
-                  for the new instance.
+                  for the new instance. For a creates-each line, for each new instance.
        once       When the step has "once": the store has the mark of M10d.
-       binding    The binding is the binding before the move, and each instance that the step named,
-                  without each instance that the step removed.
+       binding    The binding is the binding before the move, and each instance that a thing stood for in
+                  this move (M9), without each instance that the step removed. The instances of an
+                  each-line do not come into the binding.
        position   The run is before the next step of the flow. After the last step the run is done, and
                   every end line of the flow that has a condition is true, read in the new binding.
        frame      Nothing else in the store is different: not the flow or the starter of this run, no
                   other run, no other mark, no other instance, and no member of an instance that was in
-                  the store before, when no changes line of the step lists that member.
+                  the store before, when no changes or changes-each line of the step lists that member
+                  for it.
 
 M12  A Step that reads an instance gives what the instance holds to one receiver: the value of each
-     field, the target or the set of targets of each link, and the state. It does not give what a target
-     instance holds. The receiver is:
+     field, the target or the set of targets of each link, and the state. When the line lists members, it
+     gives only these. It
+     gives what the instance held before the move, so a step can read an instance and remove it. Of an
+     instance that the same step creates, it gives what the instance holds after the move. A finds line
+     gives nothing, and needs no access rule. A reads-each line gives this for each
+     covered instance. It does not give what a target instance holds. The receiver is:
        the starter of the run          when it is an individual, also when that is an agent;
-       the person who asked            for a person with identity "not-signed-in". The build gives the
+       the person who asked            for a person with identity "not-known". The build gives the
                                        values in the reply to that request, and need not know who asked;
        no one                          when the starter is a clock or a watch.
      The receiver may keep the values. The build gives what an instance holds to a person, a program or
-     an agent in no other way.
+     an agent in no other way. When a step is not allowed, the build may say which line was not true.
 
 M13  The build has each platform, in the form that the package gives. The sentence beside the form word in
      vocabulary.txt says what that form is. It is prose. The checker looks at the platform and judges, as
@@ -166,8 +223,10 @@ These sentences add no claim. They follow from M5 to M11 and from the rules.
      removed, no step that names that thing is allowed again. When an end line names that thing, the
      last step is not allowed.
      The state of an instance changes only in a Step whose changes line lists "state", and only along a
-     change that the thing lists (R19).
-     Every always line is true for every instance in every store that the build reaches.
+     change that the thing lists (R20).
+     Every always line is true for every instance in every store that the build reaches. So is every
+     unique line.
+     A count that is 0 says "never". So "A and B are never both true" is a count with two where lines.
 
 
 -- STATEMENTS
@@ -180,7 +239,7 @@ M14  A statement is checked as follows. The checker brings the build to what "gi
      build through its platforms and never sees the code. "build" is a test that is part of the code of
      the build.
      A statement with no over line is refuted when one check of it finds what "refuted-when" says.
-     "about" names the part that the statement belongs to. It does not change the check. Rule R24 reads
+     "about" names the part that the statement belongs to. It does not change the check. Rule R25 reads
      it.
 
 M15  A statement with an over line has one check, as in M14, for each item of the list. The TEXT of the
@@ -198,8 +257,9 @@ M16  The claims of a package are:
        package       The store starts empty (M5).
        flow          For each flow: every change that adds a run of it is a Start.
        step before   For each step: when a run goes over it, M10 was true before.
-       step after    For each step: when a run goes over it, M11 is true after, without its always lines
-                     and end lines.
+       step after    For each step: when a run goes over it, M11 is true after, without its always
+                     lines, unique lines and end lines.
+       unique line   For each unique line: it is true in every store after a change.
        always line   For each always line: it is true for every instance of its thing, in every store
                      after a change.
        end line      For each end line with a condition: it is true when a run of its flow becomes done.
@@ -226,7 +286,10 @@ M18  Any check that sees that a claim is false refutes it. A check that sees no 
        step before   The store before a run went over the step, with the inputs. Or the answer of the
                      build to a request for the step when M10 is not true.
        step after    The store before and after a run went over the step.
-       always line   For one instance, every member that the line names.
+       unique line   The answer of the build to a request that would make two instances the same. Or
+                     two instances in one store, with every member of the line.
+       always line   For one instance, every member that the line names. With a count or a sum, also
+                     every instance of the thing of the count or the sum.
        end line      The store right after a run of the flow became done.
        thing         The store before and after a change, with an instance of the thing in it.
        giving        The answer of the build to a request for what an instance of the thing holds, when
@@ -252,8 +315,13 @@ M20  A build has one of three results for a package:
      called "correct".
 
 M21  What a valid package does not state is the choice of the one who makes the build. A build is not
-     refuted for such a choice. Two examples: which instance the build picks for a step of an agent, a
+     refuted for such a choice. So a build can do more than the package says, and a package need not list
+     all that a product does. One limit stays: the data that the package describes changes only through a
+     flow of the package (M16, "thing"), and is given only as M12 says. Two examples: which instance the
+     build picks for a step of an agent, a
      clock or a watch when more than one makes M10 true, and what a member holds when no line fixes it.
+     The second one is also true of a value that a person types: it is stored as typed only when an
+     ensures line says so, with "asked".
 
 
 -- WHAT VERSION 1 DOES NOT SAY
@@ -262,5 +330,7 @@ M22  Nothing says that a move that is allowed does happen. The one exception is 
      nothing says that a run reaches its end, that a watch starts a run, or that a clock handles every
      instance.
 
-M23  Time is not in the store. The only sentence about time is the clock in M8. Nothing is said about
+M23  The present moment is not in the store. It is an input of a move (M7). When time passes and no move
+     happens, nothing in the store changes. An instance whose time is over stays until a step removes it.
+     A requires line or an access rule with "now" can stop a step that would read it. Nothing is said about
      speed, load, cost, or how long the product is up.

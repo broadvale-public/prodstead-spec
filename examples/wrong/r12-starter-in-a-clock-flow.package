@@ -6,7 +6,7 @@ platform web
   form website
 
 person writer
-  identity signed-in
+  identity known
   uses web
 
 clock nightly
