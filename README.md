@@ -94,8 +94,8 @@ Do not use it when:
 
 - **You want a way of working for your coding agent today.** The language and the skills describe a
   product. They have no commands for planning, no tasks and no form for a change of a package.
-- **You want a tool that tests your build.** `check` reads only the package. There is no tool here yet that compares a
-  package with a build.
+- **You want a test tool that works at once.** [`verify`](verify/README.md) compares a build with its package, but somebody
+  must first write a small adapter for the product. It is new, and was tried on few products.
 - **The hard part of the product is not in its data and flows**, such as a game, a video tool, or a page where only the
   look matters.
 - **You need something that many people have used.** This is a draft. We wrote packages for five open source products
@@ -110,7 +110,7 @@ They are good, and one of them may fit you better.
 | [OpenSpec](https://github.com/Fission-AI/OpenSpec) | Requirements and scenarios in Markdown, and a way to propose, make and archive each change | You have a code base and want your agent to agree with you on each change before it writes code |
 | [Spec Kit](https://github.com/github/spec-kit) | Steps for a coding agent: from a spec to a plan, to tasks, to code | You want a guided way from an idea to code, and prose is exact enough |
 | [Kiro](https://kiro.dev) | A code editor that makes requirements, a design and tasks before the code | You want all of this inside one editor |
-| [Allium](https://github.com/juxt/allium) | A language for behaviour, with a checker, and skills that make tests from a spec. **The nearest to this one.** | You want tests from your spec now |
+| [Allium](https://github.com/juxt/allium) | A language for behaviour, with a checker, and skills that make tests from a spec. **The nearest to this one.** | You want your agent to write tests from your spec |
 | [Gherkin](https://cucumber.io/docs/gherkin/) | Examples as given, when, then, which Cucumber runs as tests | A set of examples says enough, and you want to run them |
 | [Quint](https://github.com/quint-co/quint), [TLA+](https://lamport.azurewebsites.net/tla/tla.html), [Alloy](https://alloytools.org) | Languages with tools that search a design for a state that breaks a rule | The hard part is the design itself, such as many machines that must agree |
 
@@ -151,7 +151,8 @@ through a flow of the package.
 | `grammar/proposed-vocabulary.txt` | Word lists for the proposed parts |
 | `book/` | Teaches the language, in nine short chapters |
 | `check/` | The tool that reads a package and says if it is valid |
-| `skills/` | `read-repo` writes a package from a repo. `write-docs` writes the documents. |
+| [`verify/`](verify/README.md) | The tool that compares a running build with a package. Its code is in `check/`. |
+| `skills/` | `read-repo` writes a package from a repo. `write-docs` writes the documents. `verify-build` compares a package with a running build. |
 | `samples/` | What the skills wrote for five open source products |
 | `examples/right/` | Valid packages |
 | `examples/wrong/` | Packages that are not valid. The first line of each names what it fails. |
@@ -203,6 +204,19 @@ code is 0 when all packages are valid, 1 when one or more are not, and 2 when a 
 `check` reads only the package. It never looks at a build.
 
 The language does not depend on the skills. You can use it alone, and write your own skills for it.
+
+## Compare a build with its package
+
+```
+cargo run --release --manifest-path check/Cargo.toml --bin verify -- my.package --requests 2000 -- python3 adapter.py
+```
+
+`verify` makes random requests to a running build, as every kind of person in the package. After each one it looks at the data
+before and after, and says which claim the build breaks. The adapter knows your product; the skill `verify-build` writes it with
+you. [verify/README.md](verify/README.md) says how it works.
+
+We tried it on [Memos](samples/memos/verify). Our package was valid, and still wrong in five places. After we corrected it, `verify`
+found nothing in Memos itself, and it found each of ten faults that we planted in copies of Memos.
 
 ## Licence
 

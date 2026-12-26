@@ -1,4 +1,5 @@
 -- Memos as its code works today. This package was read out of the code. It is not the plan of its makers.
+-- It was then compared with a running Memos. evidence.md says how, and what still differs.
 -- It covers memos, files, comments, reactions, accounts, preferences and webhooks.
 -- evidence.md has the place in the code for each part, and names the parts that are left out.
 
@@ -95,6 +96,7 @@ thing webhook
   link owner to member one
 
 access visitor creates account
+access visitor creates preferences
 access admin changes account
 access member creates memo
   when memo.creator = starter
@@ -108,12 +110,15 @@ access member reads memo
   when memo.audience = public
 access member changes memo
   when memo.creator = starter
+-- The comments of other members go away with the memo, so this line has no condition. The flow has it.
 access member removes memo
-  when memo.creator = starter
 -- An admin opens, changes and removes a memo by its name. The lists of an admin follow the audience.
 access admin reads memo
 access admin changes memo
 access admin removes memo
+access admin changes attachment
+access admin removes attachment
+access admin removes reaction
 access visitor reads memo
   when memo.state = active
   when memo.audience = public
@@ -138,10 +143,12 @@ flow register
     asks email text optional
     finds instance
     creates account
+    creates preferences
     requires instance.registration-open = yes
     ensures account.username = asked.username
     ensures account.email = asked.email
     ensures account.role = user
+    ensures preferences.first-audience = private
   end account.state = active
 
 flow archive-an-account
@@ -168,7 +175,6 @@ flow write-a-memo
     ensures memo.changed-on = now
   end memo.state = active
 
--- A pin, and a change of only the audience, keep the time of the last change.
 flow edit-a-memo
   starter member
   step open
@@ -181,6 +187,27 @@ flow edit-a-memo
     ensures memo.content = asked.content
     ensures memo.audience = asked.audience
     ensures memo.changed-on = now
+  end done
+
+-- A script can change a memo and keep the time of the last change. The web app does it for a change of only the audience.
+flow edit-and-keep-the-time
+  starter member
+  step save
+    asks content text
+    asks audience one-of audience
+    changes memo content audience
+    requires memo.creator = starter
+    ensures memo.content = asked.content
+    ensures memo.audience = asked.audience
+  end done
+
+flow pin-a-memo
+  starter member
+  step pin
+    asks pinned yes-or-no
+    changes memo pinned
+    requires memo.creator = starter
+    ensures memo.pinned = asked.pinned
   end done
 
 flow archive-a-memo
@@ -238,6 +265,70 @@ flow read-public-memos
       where m.audience = public
       where m.parent = nothing
     requires instance.visitors-allowed = yes
+  end done
+
+flow open-a-public-memo
+  starter visitor
+  step open
+    finds instance
+    reads memo
+    requires instance.visitors-allowed = yes
+  end done
+
+-- An admin can do with the memo of another member what the creator can do.
+flow look-after-a-memo
+  starter admin
+  step open
+    reads memo
+  step save
+    changes memo content audience pinned changed-on
+  end done
+
+flow archive-a-memo-of-a-member
+  starter admin
+  step archive
+    changes memo state
+    requires memo.state = active
+    ensures memo.state = archived
+  end memo.state = archived
+
+flow bring-back-a-memo-of-a-member
+  starter admin
+  step restore
+    changes memo state
+    requires memo.state = archived
+    ensures memo.state = active
+  end memo.state = active
+
+flow add-a-file-for-a-member
+  starter admin
+  step save-the-memo
+    changes memo changed-on
+    changes attachment of-memo
+    ensures memo.changed-on = now
+    ensures attachment.of-memo = memo
+  end done
+
+flow remove-a-memo-of-a-member
+  starter admin
+  step remove
+    removes memo
+    removes-each memo as c
+      where c.parent = memo
+    removes-each attachment as a
+      where a.of-memo = memo
+    removes-each attachment as b
+      where b.of-memo.parent = memo
+    removes-each reaction as r
+      where r.on-memo = memo
+    removes-each reaction as s
+      where s.on-memo.parent = memo
+  end done
+
+flow take-back-a-reaction-of-a-member
+  starter admin
+  step take-back
+    removes reaction
   end done
 
 flow add-a-file

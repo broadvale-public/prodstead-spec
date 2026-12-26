@@ -16,6 +16,19 @@ pub struct Part {
     pub block: Vec<Part>,
 }
 
+impl std::fmt::Display for Part {
+    fn fmt(&self, f: &mut std::fmt::Formatter) -> std::fmt::Result {
+        for (index, piece) in self.pieces.iter().enumerate() {
+            let space = if index == 0 { "" } else { " " };
+            match piece {
+                Piece::Word(word) => write!(f, "{space}{word}")?,
+                Piece::Text(text) => write!(f, "{space}\"{text}\"")?,
+            }
+        }
+        Ok(())
+    }
+}
+
 impl Part {
     /// The first piece when it is a word. A TEXT is no key word.
     pub fn key(&self) -> &str {

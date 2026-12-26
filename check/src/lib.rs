@@ -1,9 +1,12 @@
 //! Reads a package written in prodstead-spec, version 1, and says if it is valid.
 //!
 //! `text` follows notation.txt, parts 1 and 2. `form` follows grammar.txt and vocabulary.txt.
-//! `rules` follows rules.txt. Nothing here says anything about a build: that is meaning.txt.
+//! `rules` follows rules.txt. These three are the tool `check`, and they say nothing about a build.
+//! `judge` follows meaning.txt. The tool `verify` uses it on a running build.
 
 pub mod form;
+pub mod json;
+pub mod judge;
 pub mod rules;
 pub mod text;
 

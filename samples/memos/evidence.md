@@ -81,6 +81,11 @@ The start commands (`memos`, `memos version`, and `memos config` with `validate`
 - set-preferences: only for oneself | [`server/api/user_service_settings.go:73-76`](https://github.com/usememos/memos/blob/d45e355dfd0b7c292b8e25dfdbf005816b562613/server/api/user_service_settings.go#L73-L76) | `Only allow user to update their own settings`
 - add-a-webhook: the server makes the secret when none is given | [`server/api/user_service_webhooks.go:89-90`](https://github.com/usememos/memos/blob/d45e355dfd0b7c292b8e25dfdbf005816b562613/server/api/user_service_webhooks.go#L89-L90) | `if signingSecret == "" {`
 
+- look-after-a-memo, archive-a-memo-of-a-member, bring-back-a-memo-of-a-member, remove-a-memo-of-a-member, add-a-file-for-a-member, take-back-a-reaction-of-a-member: an admin can do what the creator can do | [`core/access/memo.go:83`](https://github.com/usememos/memos/blob/d45e355dfd0b7c292b8e25dfdbf005816b562613/core/access/memo.go#L83) | `return IsActiveUser(actor) && (actor.ID == creatorID || actor.Role == store.RoleAdmin)`
+- edit-and-keep-the-time: a new text does not move the time by itself | [`server/api/memo_service.go:452`](https://github.com/usememos/memos/blob/d45e355dfd0b7c292b8e25dfdbf005816b562613/server/api/memo_service.go#L452) | `update.Content = &nextMemo.Content`
+- pin-a-memo: a pin changes only the pin | [`server/api/memo_service.go:459`](https://github.com/usememos/memos/blob/d45e355dfd0b7c292b8e25dfdbf005816b562613/server/api/memo_service.go#L459) | `update.Pinned = &request.Memo.Pinned`
+- open-a-public-memo: a visitor can open one memo by its name | [`core/access/memo.go:125`](https://github.com/usememos/memos/blob/d45e355dfd0b7c292b8e25dfdbf005816b562613/core/access/memo.go#L125) | `if ctx.AllowAnonymous {`
+
 ## Outside
 
 - One of three databases, chosen at the start | [`store/db/db.go:18-25`](https://github.com/usememos/memos/blob/d45e355dfd0b7c292b8e25dfdbf005816b562613/store/db/db.go#L18-L25) | `switch profile.Driver {`
@@ -98,7 +103,6 @@ The start commands (`memos`, `memos version`, and `memos config` with `validate`
 
 ## Nearly exact
 
-- An admin removes a memo and takes back a reaction like its owner; the package has the access lines and no flow | [`core/access/memo.go:61-63`](https://github.com/usememos/memos/blob/d45e355dfd0b7c292b8e25dfdbf005816b562613/core/access/memo.go#L61-L63) | `IsInstanceAdmin reports whether the user is an active application ADMIN.`
 - The very first account becomes an admin, also when registration is closed; `register` says role user | [`server/api/user_service.go:246`](https://github.com/usememos/memos/blob/d45e355dfd0b7c292b8e25dfdbf005816b562613/server/api/user_service.go#L246) | `roleToAssign = store.RoleAdmin`
 - The last active admin cannot be archived or removed; `archive-an-account` does not say it | [`server/api/user_service.go:541`](https://github.com/usememos/memos/blob/d45e355dfd0b7c292b8e25dfdbf005816b562613/server/api/user_service.go#L541) | `const lastInstanceAdminMessage = "the instance must retain an active administrator"`
 - A new memo can carry its own times; `write-a-memo` says now | [`server/api/memo_create_helpers.go:58-63`](https://github.com/usememos/memos/blob/d45e355dfd0b7c292b8e25dfdbf005816b562613/server/api/memo_create_helpers.go#L58-L63) | `if input.CreateTime != nil && input.CreateTime.IsValid() {`
@@ -106,6 +110,17 @@ The start commands (`memos`, `memos version`, and `memos config` with `validate`
 - `add-a-file` uploads before the save; a call to the API can upload straight into a memo | [`server/api/attachment_service.go:157`](https://github.com/usememos/memos/blob/d45e355dfd0b7c292b8e25dfdbf005816b562613/server/api/attachment_service.go#L157) | `create.MemoID = &memo.ID`
 - The kind of a reaction is a free text that is not empty | [`server/api/reaction_service.go:68`](https://github.com/usememos/memos/blob/d45e355dfd0b7c292b8e25dfdbf005816b562613/server/api/reaction_service.go#L68) | `if strings.TrimSpace(request.Reaction.ReactionType) == "" {`
 - A pinned memo comes first when the caller asks for it; `browse-my-memos` has no order | [`server/api/memo_service_query.go:39-42`](https://github.com/usememos/memos/blob/d45e355dfd0b7c292b8e25dfdbf005816b562613/server/api/memo_service_query.go#L39-L42) | `case "pinned":`
+
+- `register` creates the preferences; the code stores a row only at the first change, and uses start values until then | [`server/api/user_service.go:596`](https://github.com/usememos/memos/blob/d45e355dfd0b7c292b8e25dfdbf005816b562613/server/api/user_service.go#L596) | `MemoVisibility: "PRIVATE",`
+
+## Compared with the running product
+
+A program made 7,500 random requests to the API of Memos, as an admin, as members and as visitors, in a closed
+network. After each one it compared the change of the data, or the answer, with the package.
+
+It found no change and no answer that the package does not allow, when no comment has a reply. It found no fault in the
+four statements. With replies to comments there is one difference: the replies go away too, and the package says it for
+one level. The web app, the content of files, MySQL and PostgreSQL were not compared.
 
 ## Left out
 

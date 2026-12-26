@@ -235,7 +235,7 @@ impl<'a> Rules<'a> {
             left,
             Type::Value(Kind::Number | Kind::Money | Kind::Span | Kind::Moment | Kind::Date | Kind::Time)
         );
-        if test.compare == Compare::Order && !ordered {
+        if test.compare.orders() && !ordered {
             return self.fail(test.line, "R11", "only \"=\" and \"!=\" can stand beside a left side of this kind");
         }
         self.right(test, left, optional, place);
@@ -261,12 +261,12 @@ impl<'a> Rules<'a> {
     fn right(&mut self, test: &'a Test, left: Type<'a>, optional: bool, place: &Place<'a>) {
         let line = test.line;
         match &test.right {
-            Operand::Text => {
+            Operand::Text(_) => {
                 if !matches!(left, Type::Value(Kind::Text | Kind::TextAnyCase)) {
                     self.fail(line, "R11", "a TEXT stands on the right, and the left side is not of kind text");
                 }
             }
-            Operand::YesOrNo => {
+            Operand::YesOrNo(_) => {
                 if left != Type::Value(&Kind::YesOrNo) {
                     self.fail(
                         line,
@@ -276,7 +276,7 @@ impl<'a> Rules<'a> {
                 }
             }
             Operand::Nothing => {
-                if test.compare == Compare::Order || !optional {
+                if test.compare.orders() || !optional {
                     self.fail(
                         line,
                         "R11",
@@ -346,8 +346,8 @@ impl<'a> Rules<'a> {
 
     fn term(&mut self, line: usize, term: &'a Term, place: &Place<'a>) -> Option<Side<'a>> {
         let path = match term {
-            Term::Number => return Some(Side::Number),
-            Term::Span => return Some(Side::Of(Type::Value(&Kind::Span))),
+            Term::Number(_) => return Some(Side::Number),
+            Term::Span(_) => return Some(Side::Of(Type::Value(&Kind::Span))),
             Term::Now | Term::Today => {
                 let (word, kind) =
                     if matches!(term, Term::Now) { ("now", &Kind::Moment) } else { ("today", &Kind::Date) };

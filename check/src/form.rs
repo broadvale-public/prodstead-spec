@@ -213,6 +213,8 @@ pub struct Over {
 #[derive(Debug)]
 pub struct Test {
     pub line: usize,
+    /// The line as it stands in the package, without its block.
+    pub words: String,
     pub left: Left,
     pub compare: Compare,
     pub right: Operand,
@@ -237,14 +239,23 @@ pub struct Path {
 pub enum Compare {
     Same,
     NotSame,
+    Less,
+    LessOrSame,
+    More,
+    MoreOrSame,
+}
+
+impl Compare {
     /// One of < <= > >=
-    Order,
+    pub fn orders(self) -> bool {
+        !matches!(self, Compare::Same | Compare::NotSame)
+    }
 }
 
 #[derive(Debug)]
 pub enum Operand {
-    Text,
-    YesOrNo,
+    Text(String),
+    YesOrNo(bool),
     Nothing,
     Starter,
     Name(String),
@@ -262,8 +273,9 @@ pub enum Sign {
 pub enum Term {
     Path(Path),
     Before(Path),
-    Number,
-    Span,
+    Number(f64),
+    /// In seconds.
+    Span(f64),
     Now,
     Today,
 }
@@ -282,7 +294,7 @@ const PLATFORM_FORMS: [&str; 9] = [
     "inside-a-host-product",
     "software-on-a-device",
 ];
-const UNITS: [&str; 4] = ["seconds", "minutes", "hours", "days"];
+const UNITS: [(&str, f64); 4] = [("seconds", 1.0), ("minutes", 60.0), ("hours", 3600.0), ("days", 86400.0)];
 const MANY: usize = usize::MAX;
 
 type Line<T> = Result<T, Problem>;
@@ -398,15 +410,19 @@ impl<'a> Pieces<'a> {
         Ok(match self.one_of(&["=", "!=", "<", "<=", ">", ">="])? {
             "=" => Compare::Same,
             "!=" => Compare::NotSame,
-            _ => Compare::Order,
+            "<" => Compare::Less,
+            "<=" => Compare::LessOrSame,
+            ">" => Compare::More,
+            _ => Compare::MoreOrSame,
         })
     }
 
     fn operand(&mut self) -> Line<Operand> {
         let operand = match self.part.pieces.get(self.at) {
-            Some(Piece::Text(_)) => Some(Operand::Text),
+            Some(Piece::Text(text)) => Some(Operand::Text(text.clone())),
             Some(Piece::Word(word)) => match word.as_str() {
-                "yes" | "no" => Some(Operand::YesOrNo),
+                "yes" => Some(Operand::YesOrNo(true)),
+                "no" => Some(Operand::YesOrNo(false)),
                 "nothing" => Some(Operand::Nothing),
                 "starter" => Some(Operand::Starter),
                 name if is_name(name) => Some(Operand::Name(name.to_string())),
@@ -437,11 +453,13 @@ impl<'a> Pieces<'a> {
             "now" => Term::Now,
             "today" => Term::Today,
             number if is_number(number) => {
-                if self.peek_word().is_some_and(|unit| UNITS.contains(&unit)) {
-                    self.at += 1;
-                    Term::Span
-                } else {
-                    Term::Number
+                let number: f64 = number.parse().unwrap_or(f64::NAN);
+                match self.peek_word().and_then(|unit| UNITS.iter().find(|(name, _)| *name == unit)) {
+                    Some((_, seconds)) => {
+                        self.at += 1;
+                        Term::Span(number * seconds)
+                    }
+                    None => Term::Number(number),
                 }
             }
             _ => {
@@ -560,7 +578,8 @@ impl Reader {
     fn conditions(&mut self, part: &Part, key: &str) -> Vec<Test> {
         self.lines(part, key, |p| {
             let left = Left::Path(p.path()?);
-            Ok(Test { line: p.part.line, left, compare: p.compare()?, right: p.operand()?, wheres: Vec::new() })
+            let (compare, right) = (p.compare()?, p.operand()?);
+            Ok(Test { line: p.part.line, words: p.part.to_string(), left, compare, right, wheres: Vec::new() })
         })
     }
 
@@ -580,7 +599,7 @@ impl Reader {
             pieces.end().map(|()| both)
         })();
         let (compare, right) = self.keep(rest)?;
-        Some(Test { line: part.line, left, compare, right, wheres })
+        Some(Test { line: part.line, words: part.to_string(), left, compare, right, wheres })
     }
 
     fn left(p: &mut Pieces) -> Line<Left> {

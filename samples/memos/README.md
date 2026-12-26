@@ -34,7 +34,7 @@ Where the picture comes from: [`web/src/hooks/useMemoQueries.ts:472-504`](https:
 | [docs/user-flows.md](docs/user-flows.md) | product owners, designers, new people | what happens to a note that you write without a network |
 | [docs/hld.md](docs/hld.md) | architects | how one program on one port does the work of an API, a web app and a file server |
 | [docs/lld.md](docs/lld.md) | engineers who will change the code | how the order of the files in a memo is kept without a column for it |
-| [product.package](product.package) | people and tools that need exact rules | 15 flows, each with what must be true before and after |
+| [product.package](product.package) | people and tools that need exact rules | 24 flows, each with what must be true before and after |
 | [questions.md](questions.md) | the makers of Memos | five points where two places do not say the same thing |
 | [evidence.md](evidence.md) | everybody who wants to check us | the line of code behind each fact |
 
@@ -46,12 +46,13 @@ Where the picture comes from: [`web/src/hooks/useMemoQueries.ts:472-504`](https:
 
 We counted 110 ways in: 98 API functions, 10 other web addresses and 2 background jobs. 21 are behind the flows of the package. 21 more are described in the documents. 68 are left out, and [evidence.md](evidence.md) names their groups.
 
-Everything here comes from reading the code. Nobody ran it for this.
+The documents come from reading the code. The package was also compared with a running Memos, and corrected in five
+places after that. [evidence.md](evidence.md) says what was compared.
 
 ## About this sample
 
 - **How it was made:** an AI agent used the two skills of [prodstead-spec](../../README.md) on the code. It read the code and
-  did not run it. A script checked that each place in the code exists. Then the agent opened the most important places a
+  did not run it. Later, a program [compared the package with the running product](verify/README.md). A script checked that each place in the code exists. Then the agent opened the most important places a
   second time. There can still be mistakes: when you find one, please open an issue.
 - **Version:** [`d45e355dfd0b`](https://github.com/usememos/memos/tree/d45e355dfd0b7c292b8e25dfdbf005816b562613) of 2026-12-26. The product has changed since then.
 - **No security document:** the skills can write one. We left it out on purpose. It says what to test first and where a check
