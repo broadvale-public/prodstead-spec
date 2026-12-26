@@ -22,7 +22,8 @@ rules.txt. Only a valid package has a meaning.
 
 Read a package in this order: N1, then N2 for each line, then N3, N4 and N5.
 
-N1  A package is one text in UTF-8. A line feed ends a line. A tab is not allowed anywhere in it. A
+N1  A package is one text in UTF-8. A line feed ends a line. The end of the text
+    also ends a line. A space is the character U+0020. A tab is not allowed anywhere in it. A
     carriage return is not allowed anywhere in it.
 
 N2  Read each line from left to right.
@@ -51,7 +52,7 @@ Each basic value is one piece.
 
   NAME     One or more groups, joined by single hyphens. A group is one or more of the small letters a
            to z and the digits 0 to 9. The first group starts with a letter. No other character stands
-           in a NAME. The hyphen is the character U+002D.
+           in a NAME. The hyphen is the character U+002D. A point, in a NUMBER or in a path, is U+002E.
            Examples: order, skip-a-day, step2. A reserved word is not a NAME.
   TEXT     See N2. A TEXT may be empty.
   NUMBER   An optional minus sign, then digits, then optionally a point and one or more digits. The

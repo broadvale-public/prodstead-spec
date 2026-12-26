@@ -1,4 +1,4 @@
--- prodstead-spec, version 1, draft 5.
+-- prodstead-spec, version 1, draft 6.
 -- The rules. Each rule is a test on a package that has the form in notation.txt and grammar.txt. The
 -- answer is yes or no. A program can find the answer from the text alone. A package that fails one rule
 -- is not valid.
@@ -7,7 +7,8 @@
 -- Two terms in this file.
 -- A known party is a person with identity "signed-in", a program, or an agent.
 -- A line names a thing when the NAME of the thing stands as the thing-ref of an effect, as the thing-ref
--- of a path, or alone as the right side of a condition. A member in a changes line names no thing.
+-- of a path, or alone as the right side of a condition when notation.txt, part 4, reads it as a
+-- thing-ref. The NAME of a member, a state or an item names no thing.
 
 
 -- NAMES

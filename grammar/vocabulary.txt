@@ -1,8 +1,8 @@
--- prodstead-spec, version 1, draft 5.
+-- prodstead-spec, version 1, draft 6.
 -- The vocabulary: the productions whose right side is only words. Read notation.txt first.
 -- A word names a kind. It never names a product or a provider.
 -- A comment here says what a word names. What a word claims about a build is in meaning.txt. For the
--- platform forms, M13 makes the sentence beside each word a claim.
+-- platform forms, a checker judges the sentence beside the word (M13).
 
 identity-word ::=
     "signed-in"                   -- The product can tell the persons apart. See M4.
@@ -10,14 +10,16 @@ identity-word ::=
 
 platform-form ::=
     "website"                     -- Pages that a browser opens.
-  | "installable-web-app"         -- A website that a person can install and open like an app.
-  | "native-app"                  -- An app made for one phone or tablet system.
+  | "installable-web-app"         -- A website that a browser can install, and that then opens in
+                                  -- its own window.
+  | "native-app"                  -- An app that is installed on a phone or a tablet.
   | "desktop-app"                 -- An app installed on a computer.
   | "command-line-tool"           -- A program that is run by a command in a terminal or a script.
   | "library"                     -- Code that another program calls inside itself.
-  | "service-with-no-screens"     -- A service that only programs call.
-  | "inside-a-host-product"       -- A bot or a plugin inside another product, such as a chat app.
-  | "software-on-a-device"        -- Software that runs on a machine made for one purpose.
+  | "service-with-no-screens"     -- A service that answers calls from programs and has no screens.
+  | "inside-a-host-product"       -- A bot or a plugin that runs inside another product.
+  | "software-on-a-device"        -- Software that runs on a machine that is not a computer, a phone
+                                  -- or a tablet.
 
 simple-kind ::=
     "text"                        -- Characters.

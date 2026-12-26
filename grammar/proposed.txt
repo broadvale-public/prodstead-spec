@@ -1,4 +1,4 @@
--- prodstead-spec, version 1, draft 5.
+-- prodstead-spec, version 1, draft 6.
 -- Proposed parts. They are NOT part of the language. A package that uses one is not valid.
 -- Each part says what it would add, and what it still needs before it can come in.
 -- A part comes in only with: its productions, its rules as yes-or-no tests, and its meaning.
@@ -108,8 +108,8 @@ P25  A package in more than one file. A TEXT of more than one line.
 
 P26  A line that says which instance a step takes, when "any instance for which the requires lines are
      true" (M9, M10) is not enough.
-     Two instances of one thing in one step. Today a thing stands for one instance in a step, so a link
-     from a thing to itself can only be set to the same instance.
+     Two instances of one thing in one step. Today a thing stands for one instance in a step, so no
+     line can say that a link from a thing to itself holds another instance.
      Needs: its form, and a rule that makes it agree with the binding of the run.
 
 P27  A list of the time zone names that a package may use, with its date.

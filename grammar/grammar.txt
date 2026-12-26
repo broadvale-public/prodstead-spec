@@ -1,4 +1,4 @@
--- prodstead-spec, version 1, draft 5.
+-- prodstead-spec, version 1, draft 6.
 -- The productions. Read notation.txt first.
 -- A comment here says where a part belongs. What a part claims about a build is only in meaning.txt.
 

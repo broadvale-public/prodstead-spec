@@ -10,13 +10,13 @@ A package makes claims about a build. `grammar/meaning.txt` lists them. A check 
 never prove one. A build that is checked gets one of three results:
 
 - **refuted**: one or more claims are refuted.
-- **passed**: every claim was checked one or more times, and no check refuted it. This is a record of the
+- **passed**: every claim was covered by one or more checks, and no check refuted it. This is a record of the
   checks that ran. It does not say that the claims are true.
 - **not checked**: every other case. This includes a build where only some claims were checked.
 
 No build is called correct. What a package does not state is the choice of the one who makes the build.
 
-**Status: version 1, draft 5. Not published.**
+**Status: version 1, draft 6. Not published.**
 
 ## What is here
 
