@@ -1,0 +1,53 @@
+-- prodstead-spec, version 1, draft.
+-- Proposed parts. They are NOT agreed and NOT part of the language. Each one is here to be judged.
+
+
+-- P1. MARKERS ON WORDS
+-- A vocabulary word, or a thing in a package, carries a marker. A rule speaks about the marker, not about
+-- each word. A new word gets its markers, and every rule applies to it with no new rule.
+
+marker ::=
+    "moves money"
+  | "outside our control"
+  | "personal data"
+  | "runs on the user's machine"
+
+-- Words that would carry a marker:
+--   "moves money"                 resource kind "payments"; a thing that the product owner marks
+--   "outside our control"         actor kind outside system; "email", "SMS", "chat channel", "payments",
+--                                 "AI model"
+--   "personal data"               a thing with that sensitivity
+--   "runs on the user's machine"  "native app", "desktop app", "command-line tool", "library"
+
+PR1  When a flow changes a thing that carries "moves money", the flow states safe-to-repeat, a
+     failure-path and together.
+
+PR2  When a flow uses a word that carries "outside our control", the flow states a failure-path for
+     "an outside system is down".
+
+PR3  When a thing carries "personal data", it states keep and place, and one flow removes it.
+
+PR4  When a platform carries "runs on the user's machine", each person who uses it states network.
+
+
+-- P2. A STEP AS AN ACTION WITH ITS ROLES
+-- Today "does" is a free sentence. With this part a step names an action from a short list, and the roles
+-- of the action. Then a rule can know what a step does to a thing.
+
+act    ::= action thing-ref? when? receiver? knows? on-platform*
+action ::= "create" | "read" | "change" | "remove" | "send" | "wait" | "decide" | "pay"
+when     ::= condition
+receiver ::= actor-ref
+
+
+-- P3. A CONDITION AS AN EXPRESSION
+-- Today a condition is a free sentence. With this part it can also be an expression that a program
+-- evaluates, with no loops and no assignments. The sentence form stays valid.
+
+condition ::= TEXT | expression
+
+
+-- P4. NEW WORDS FROM OLD WORDS
+-- A package defines a word once and uses it in many places.
+
+definition ::= NAME "means" TEXT

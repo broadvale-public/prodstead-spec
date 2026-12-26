@@ -1,0 +1,78 @@
+-- prodstead-spec, version 1, draft.
+-- The rules. They say what a production cannot say. Read notation.txt first.
+
+
+-- HOW TO READ A PACKAGE
+
+R1   The order of the parts in a package does not matter.
+
+R2   A part that the package does not state is the coding agent's decision. A build cannot be called wrong
+     for it.
+
+R3   A package names kinds, not products. A statement may fix a product when the user cares about it.
+
+R4   When two parts of a package conflict, the more specific one wins. A step is more specific than its
+     flow. A flow is more specific than the product.
+
+
+-- NAMES
+
+R5   Every x-ref names an x that the package defines.
+
+R6   No two things of the same kind have the same NAME.
+
+
+-- ACTORS AND FLOWS
+
+R7   A flow has exactly one starter.
+
+R8   An actor of kind person or calling program names at least one platform. So does an AI agent that is
+     outside the product.
+
+R9   General: a flow works on every platform of its starter.
+     Exception: a flow that names platforms works only on those.
+
+R10  General: a step is the same on every platform.
+     Exception: a step that has on-platform differs on that platform.
+
+R11  A flow with a watch step ends when the actor leaves, or when the thing reaches a state that no change
+     leaves.
+
+R12  A flow has no screen words in does, knows and end: "page", "screen", "tab", "popup", "button",
+     "click".
+
+R13  What an actor may do is the list of the flows it starts, and nothing else. For an AI agent it is the
+     list in may-do and may-propose.
+
+
+-- STATEMENTS
+
+R14  Every statement can be refuted. Its refuted-when says what is observed, with a number where one
+     applies.
+
+R15  An "always" statement holds after every change, from any flow.
+
+R16  A quality-over-set statement names its example set and the count that must pass, such as "9 of 10".
+
+
+-- DATA
+
+R17  A change names two states of the same thing.
+
+R18  Who sees and who changes a thing is stated only in security, as access rules.
+
+
+-- PLATFORM AND OPERATIONS
+
+R19  A product with a platform that runs on our servers states uptime in operations, when operations is
+     stated.
+
+R20  A product with a platform that runs on the user's machine or inside a host states the version rule in
+     operations, when operations is stated.
+
+
+-- OUTSIDE THE PACKAGE
+
+R21  The screens and the look are not in a package. They are in the UI package, which is made after it.
+
+R22  What happens to old data when the data changes shape is not in a package. It is in each change.

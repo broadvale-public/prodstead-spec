@@ -1,0 +1,178 @@
+-- prodstead-spec, version 1, draft.
+-- The productions. Read notation.txt first.
+
+package ::= idea actor+ flow+ platform+
+            thing* fixed-list* statement*
+            architecture? algorithm* security? operations? approach? ai-job*
+
+
+-- 1. IDEA. Decided by: product owner.
+
+idea        ::= TEXT | problem who outcome will-not-do*
+problem     ::= TEXT
+who         ::= TEXT
+outcome     ::= TEXT
+will-not-do ::= TEXT
+
+
+-- 2. ACTORS. Decided by: product owner.
+-- An actor is everything that starts a flow.
+
+actor      ::= NAME actor-kind limit* platform-ref*
+actor-kind ::= person | calling-program | ai-agent
+             | outside-system | scheduled-job | data-condition
+limit      ::= MEASURE                        -- how often or how much the actor may do
+
+person        ::= "person" identity device+ how-many language* time-zone* accessibility? network?
+how-many      ::= MEASURE
+language      ::= NAME
+time-zone     ::= NAME
+accessibility ::= TEXT
+
+calling-program ::= "calling program" proof? contract
+proof           ::= TEXT                      -- how it proves who it is
+contract        ::= contract-file error* change-rule caller-language?
+contract-file   ::= TEXT                      -- a file that a machine can read
+error           ::= NAME TEXT
+change-rule     ::= TEXT                      -- how the contract changes without breaking callers
+caller-language ::= NAME                      -- only for a library
+
+ai-agent    ::= "AI agent" agent-place started-by may-do* may-propose* limit+ judged-by
+agent-place ::= "inside the product" | "outside the product" acts-for
+acts-for    ::= actor-ref
+started-by  ::= actor-ref
+may-do      ::= flow-ref
+may-propose ::= flow-ref
+judged-by   ::= statement-ref+
+
+outside-system ::= "outside system" resource-kind sends+
+sends          ::= TEXT                       -- what it sends to the product, and when
+
+scheduled-job   ::= "scheduled job" ( clock-time | time-from-event )
+clock-time      ::= TIME repeat
+repeat          ::= TEXT
+time-from-event ::= SPAN ( "after" | "before" ) event
+event           ::= TEXT
+
+data-condition ::= "condition in the data" condition
+condition      ::= TEXT
+
+
+-- 3. FLOWS. Decided by: product owner and UX engineer.
+-- The steps are the steps of the starter.
+
+flow    ::= NAME starter step+ end
+            platform-ref* network? live-need? failure-path* safe-to-repeat? together? limit* signal?
+starter ::= actor-ref
+step    ::= act | watch | send
+end     ::= TEXT                              -- what is true when the flow is done
+
+act         ::= does knows? on-platform*
+does        ::= TEXT                          -- what the actor does
+knows       ::= TEXT                          -- what the actor must know at this point
+on-platform ::= platform-ref does knows?      -- the step on one platform, when it differs
+
+watch        ::= "stays and watches" thing-ref fresh-within
+fresh-within ::= SPAN
+
+send ::= "the product sends" TEXT "to" actor-ref
+
+live-need      ::= TEXT                       -- "sees a new order without reloading"
+failure-path   ::= failure TEXT               -- what happens then
+safe-to-repeat ::= TEXT                       -- what must not happen twice
+together       ::= TEXT                       -- what happens together or not at all
+signal         ::= TEXT                       -- what is measured in live use
+
+
+-- 4. STATEMENTS. Any role writes one. The test engineer adds refuted-when and checked-by.
+
+statement ::= NAME about form refuted-when checked-by
+about     ::= "the product" | actor-ref | flow-ref | step-ref | thing-ref | platform-ref
+form      ::= case | number-under-load | always | quality-over-set
+
+case              ::= given do
+given             ::= TEXT
+do                ::= TEXT
+number-under-load ::= TEXT MEASURE load
+load              ::= TEXT
+always            ::= "always" condition
+quality-over-set  ::= TEXT MEASURE example-set
+example-set       ::= TEXT
+
+refuted-when ::= TEXT
+
+
+-- 5. DATA. Decided by: product owner for the meaning, staff data engineer for the form.
+
+thing ::= NAME field+ link* states? sensitivity* keep? place* on-device? conflict-rule?
+          access-pattern* backup?
+field ::= NAME value-kind
+link  ::= NAME thing-ref ( "one" | "many" )
+
+states ::= state+ change*
+state  ::= NAME
+change ::= state-ref "to" state-ref condition?
+
+keep           ::= SPAN | "for good"
+place          ::= NAME                       -- a country
+on-device      ::= TEXT                       -- what is kept on the device
+conflict-rule  ::= TEXT                       -- the outcome: "the server's price wins"
+access-pattern ::= TEXT MEASURE               -- "a customer's orders open in 1 second with 1 million orders"
+backup         ::= may-lose back-within
+may-lose       ::= SPAN
+back-within    ::= SPAN
+
+fixed-list ::= NAME item+
+item       ::= TEXT
+
+
+-- 6. PLATFORM. Decided by: CTO and software architect.
+
+platform        ::= NAME platform-form runs-on device* smallest-screen? oldest-system?
+smallest-screen ::= MEASURE
+oldest-system   ::= TEXT
+
+
+-- 7. ARCHITECTURE AT KIND LEVEL. Decided by: software architect.
+
+architecture ::= entry-point* connection* resource*
+entry-point  ::= actor-ref platform-ref?
+connection   ::= flow-ref connection-kind
+resource     ::= resource-kind source
+
+
+-- 8. ALGORITHMS AND DATA STRUCTURES. Decided by: staff software engineer.
+
+algorithm ::= NAME TEXT statement-ref*
+
+
+-- 9. SECURITY. Decided by: security engineer.
+
+security    ::= sign-in* access-rule* secret* record?
+sign-in     ::= actor-ref TEXT
+access-rule ::= actor-ref ( "sees" | "changes" ) thing-ref condition?
+secret      ::= NAME
+record      ::= TEXT                          -- the record of who did what
+
+
+-- 10. OPERATIONS. Decided by: infrastructure engineer.
+
+operations   ::= environment* uptime? scaling? release? alert* version-rule?
+environment  ::= NAME
+uptime       ::= MEASURE
+scaling      ::= TEXT
+release      ::= TEXT                         -- release and rollback
+alert        ::= condition
+version-rule ::= TEXT                         -- for a product that does not run on our servers
+
+
+-- 11. OVERALL APPROACH. Decided by: CTO.
+
+approach ::= TEXT reason+
+reason   ::= TEXT
+
+
+-- 12. ONLY FOR SOME PRODUCTS.
+-- AI engineer: one job that a model does. A domain expert writes statements and needs no part of its own.
+
+ai-job ::= NAME TEXT judged-by

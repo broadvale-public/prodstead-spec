@@ -1,0 +1,39 @@
+HOW TO READ THE GRAMMAR
+
+The language is defined in Pāṇini-Backus form. The form has two layers.
+
+  Productions   They say what a package is made of.
+  Rules         They say what a production cannot say. Each rule has a number.
+
+The files
+
+  grammar.txt      The productions.
+  vocabulary.txt   The productions whose right side is only words. Each word has its meaning.
+  rules.txt        The rules.
+  proposed.txt     Parts that are proposed and not yet agreed. They are not part of the language.
+
+A package is one sentence of this language. Each part of a package is decided by one role. The grammar names
+that role in a comment above the part.
+
+PRODUCTIONS
+
+  name ::= parts     A name is made of these parts.
+  a b                a and b. In a package the order of the parts does not matter.
+  a?                 a is optional.
+  a*                 Any number of a, also none.
+  a+                 One or more of a.
+  a | b              a or b.
+  ( a b )            A group.
+  "word"             A vocabulary word, written as it is.
+  x-ref              The NAME of an x that the package defines.
+  -- text            A comment.
+
+BASIC VALUES
+
+  NAME       A short name. No two things of the same kind in one package have the same name.
+  TEXT       One or more plain sentences.
+  MEASURE    A number with its unit: "500 ms", "10 per day", "200 orders in one hour".
+  TIME       A clock time with a time zone.
+  SPAN       A length of time: "15 minutes", "30 days".
+
+A step has no name. A step-ref is the NAME of a flow and the number of the step in it.
