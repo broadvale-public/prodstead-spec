@@ -131,7 +131,7 @@ R19  Each member in a reads, reads-each, changes or changes-each line is a field
      thing has states. No member stands twice in one line.
 
 R20  An ensures line whose left side is a state uses "=".
-     For a creates or creates-each line, the state on the right is the start state.
+     For a creates or creates-each line, the right side is the NAME of the start state.
      When a changes line lists "state": the step has exactly one ensures line whose left side is the
      state of that thing, and exactly one requires line whose left side is the state of that thing. Both
      use "=" and have the NAME of a state on the right. The thing has a change from the state in the

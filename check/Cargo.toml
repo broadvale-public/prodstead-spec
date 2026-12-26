@@ -1,0 +1,16 @@
+[package]
+name = "prodstead-check"
+version = "0.1.0"
+edition = "2024"
+description = "Reads a package written in prodstead-spec and says if it is valid."
+license = "MIT"
+publish = false
+
+[lib]
+name = "prodstead_check"
+
+[[bin]]
+name = "check"
+path = "src/main.rs"
+
+[dependencies]
